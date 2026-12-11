@@ -52,6 +52,35 @@ ASTAT = {
  'estab_var': dict(tema='empresas', nome='Crescimento dos estabelecimentos desde 2022', un='%', fonte='Conta Astat: unidades locais (CEMPRE, IBGE)'),
 }
 
+# ---------- contas públicas (Siconfi, dados_fixos/siconfi/<ano>.parquet)
+EXTRA = {}
+sic = sorted(glob.glob('dados_fixos/siconfi/*.parquet'))
+if sic:
+    X = pd.concat([pd.read_parquet(f) for f in sic], ignore_index=True)
+    X['nivel'] = X.esfera.map({'M': 'MU', 'E': 'UF', 'D': 'UF'}); X['codigo'] = X.codigo.astype(str)
+    X.loc[X.nivel == 'UF', 'codigo'] = X.loc[X.nivel == 'UF', 'codigo'].str[:2]
+    X['valor'] = X.valor / 1000; X['recorte'] = ''      # reais → R$ mil
+    D = pd.concat([D, X[['indicador', 'nivel', 'codigo', 'periodo', 'valor', 'recorte']]], ignore_index=True)
+    FS = 'Tesouro Nacional, Siconfi: Declaração de Contas Anuais (DCA)'
+    for k, nm in {'receita_total': 'Receita total', 'receita_corrente': 'Receita corrente', 'receita_tributaria': 'Receita de impostos, taxas e contribuições de melhoria',
+                  'transferencias_correntes': 'Transferências correntes recebidas', 'receita_capital': 'Receita de capital', 'despesa_total': 'Despesa total (liquidada)',
+                  'despesa_pessoal': 'Despesa com pessoal e encargos (liquidada)', 'despesa_capital': 'Despesa de capital (liquidada)', 'investimentos': 'Investimentos (liquidados)'}.items():
+        EXTRA[k] = dict(tema='contas_publicas', nome=nm, un='R$ mil', fonte=FS + ', anexos I-C e I-D',
+                        nota='Prefeituras (municípios) e governos estaduais (UFs). Receitas líquidas das deduções (como o FUNDEB). Entes que não entregaram a declaração ficam sem dado.')
+    sv = lambda ind: D[(D.indicador == ind) & (D.recorte == '')].set_index(['nivel', 'codigo', 'periodo'])['valor']
+    conta(sv('transferencias_correntes'), sv('receita_corrente'), 'dependencia_transf', 100)
+    conta(sv('despesa_pessoal'), sv('despesa_total'), 'pessoal_pct', 100)
+    conta(sv('receita_tributaria'), pop, 'receita_propria_pc', 1000)
+    conta(sv('despesa_pessoal'), pop, 'pessoal_pc', 1000)
+    D = pd.concat([D] + ast[-4:], ignore_index=True)
+    ASTAT.update({
+     'dependencia_transf': dict(tema='contas_publicas', nome='Dependência de transferências', un='%', fonte='Conta Astat: transferências correntes ÷ receita corrente (Siconfi, Tesouro Nacional)', nota='Quanto da receita corrente vem de transferências da União e do estado. Quanto maior, menos a prefeitura depende de arrecadação própria.'),
+     'pessoal_pct': dict(tema='contas_publicas', nome='Peso do pessoal na despesa', un='%', fonte='Conta Astat: despesa com pessoal ÷ despesa total, liquidadas (Siconfi)', nota='Não é o limite da Lei de Responsabilidade Fiscal, que usa a receita corrente líquida.'),
+     'receita_propria_pc': dict(tema='contas_publicas', nome='Arrecadação própria por habitante', un='R$', fonte='Conta Astat: impostos, taxas e contribuições de melhoria (Siconfi) ÷ população estimada (IBGE)'),
+     'pessoal_pc': dict(tema='contas_publicas', nome='Despesa com pessoal por habitante', un='R$', fonte='Conta Astat: despesa com pessoal (Siconfi) ÷ população estimada (IBGE)'),
+    })
+    print('Siconfi:', len(X), 'linhas, exercícios', sorted(X.periodo.unique()))
+
 # ---------- estudos da Astat (arquivos fixos em dados_fixos/estudos)
 E = 'dados_fixos/estudos/'
 ic = pd.read_csv(E + 'indice001_cidades.csv', sep=';', decimal=',', encoding='utf-8-sig', dtype={'Código IBGE': str})
@@ -104,10 +133,10 @@ ruins = resumo[(resumo.dif_pct > 2) & ~((resumo.indicador == 'nascimentos') & (r
 # ---------- catálogo e arquivos
 cat = []
 for ind in D.indicador.unique():
-    s = SPEC.get(ind); a = ASTAT.get(ind)
+    s = SPEC.get(ind); a = ASTAT.get(ind) or EXTRA.get(ind)
     x = D[D.indicador == ind]
     base = dict(id=ind, tema=(s or a)['tema'], tema_nome=TEMAS[(s or a)['tema']], nome=(s or a)['nome'], unidade=(s or a)['un'] if s else a['un'],
-                tipo='oficial' if s else 'astat', niveis=sorted(x.nivel.unique().tolist()), periodos=[x.periodo.min(), x.periodo.max()],
+                tipo='oficial' if (s or ind in EXTRA) else 'astat', niveis=sorted(x.nivel.unique().tolist()), periodos=[x.periodo.min(), x.periodo.max()],
                 recortes=sorted(r for r in x.recorte.unique() if r))
     if s:
         base['fonte'] = f"IBGE, tabela {s['t']} (SIDRA), variável {s['v']}"; base['tabela'] = s['t']

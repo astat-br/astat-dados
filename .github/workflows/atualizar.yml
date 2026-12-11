@@ -1,6 +1,9 @@
 # Baixa os dados das fontes, faz as contas da Astat, confere e publica o site com os dados.
 name: Atualizar dados
 on:
+  push:
+    branches: [main]
+    paths: ['dados_fixos/**', 'pipeline/**']
   schedule:
     - cron: '17 9 3,18 * *'   # dias 3 e 18 de cada mês, 06h17 em Brasília
   workflow_dispatch:
