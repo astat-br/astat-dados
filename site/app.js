@@ -1,0 +1,341 @@
+/* Base de dados Astat · aplicação (sem dependências; JSZip só é carregado ao baixar vários temas) */
+(() => {
+'use strict';
+const D = 'dados/';
+const TEMAS = {
+  populacao: { nome: 'População', cor: '#1C3AA9', desc: 'Estimativas anuais, Censo 2022 por idade e sexo, domicílios e nascimentos.' },
+  economia: { nome: 'Economia e PIB', cor: '#0B4D35', desc: 'PIB, PIB por habitante e o peso de cada setor na economia local.' },
+  empresas: { nome: 'Empresas e trabalho', cor: '#F2551D', desc: 'Estabelecimentos, pessoal ocupado e salário médio, município a município.' },
+  comercio: { nome: 'Comércio e serviços', cor: '#F9B21B', claro: true, desc: 'Vendas do varejo e receita dos serviços, mês a mês, por estado.' },
+  contas_publicas: { nome: 'Contas públicas', cor: '#005F73', desc: 'Receita, despesa, pessoal e dependência de transferências das prefeituras.' },
+  estudos: { nome: 'Estudos Astat', cor: '#6E1A24', desc: 'Índices e indicadores de autoria da Astat, com método aberto.' },
+  educacao: { nome: 'Educação', cor: '#C0272D', breve: 'janeiro de 2027', desc: 'IDEB por rede de ensino.' },
+  assistencia: { nome: 'Assistência social', cor: '#A9D3F0', breve: 'janeiro de 2027', desc: 'Famílias no Bolsa Família e valor repassado.' },
+};
+const EM_BREVE = { empresas: 'Empresas abertas e fechadas (Receita Federal) chega em janeiro de 2027.' };
+const NIV = { BR: 'Brasil', UF: 'Unidade da Federação', MU: 'Município' };
+const EXT = new Set(['pessoas', 'unidades', 'domicílios', 'nascimentos', 'R$ mil', 'km²']);   // grandezas que somam (sem comparação direta)
+const KPIS = ['pop', 'pib_pc', 'estab_mil', 'salario_medio_sm'];
+let CAT, IND = {}, TER = [], TMAP = {}, UFS = [];
+const $ = (s, e = document) => e.querySelector(s);
+const app = $('#app');
+const cache = {};
+const get = (f) => cache[f] || (cache[f] = fetch(D + f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }));
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// ---------- números
+const nf = (d) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+function abrev(v, pre = '', d = 1) {
+  const a = Math.abs(v);
+  if (a >= 1e12) return pre + nf(d).format(v / 1e12) + ' tri';
+  if (a >= 1e9) return pre + nf(d).format(v / 1e9) + ' bi';
+  if (a >= 1e6) return pre + nf(d).format(v / 1e6) + ' mi';
+  return pre + nf(0).format(v);
+}
+function fmt(v, un, curto) {
+  if (v == null || isNaN(v)) return '–';
+  switch (un) {
+    case 'R$ mil': return abrev(v * 1000, 'R$ ');
+    case 'R$': return 'R$ ' + nf(v >= 1000 ? 0 : 2).format(v);
+    case '%': return nf(1).format(v) + '%';
+    case 'índice': case 'hab./km²': case 'por mil hab.': return nf(1).format(v);
+    case 'salários mínimos': case 'moradores por domicílio': return nf(2).format(v);
+    case 'pessoas': case 'unidades': case 'domicílios': case 'nascimentos': return curto ? abrev(v) : nf(0).format(v);
+    case 'km²': return nf(0).format(v);
+    default: return nf(Math.abs(v) < 10 ? 2 : 0).format(v);
+  }
+}
+const UNL = { 'R$ mil': 'reais', 'R$': 'reais', '%': '', 'índice': 'índice', 'salários mínimos': 'salários mínimos', 'por mil hab.': 'por mil habitantes', 'hab./km²': 'hab. por km²' };
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const per = (p) => (String(p).length === 6 ? MES[+String(p).slice(4) - 1] + '/' + String(p).slice(0, 4) : String(p));
+// ---------- gráficos (SVG próprio)
+function linhas(series, un, { w = 760, h = 280 } = {}) {
+  const P = [...new Set(series.flatMap(s => s.pts.map(p => p[0])))].sort();
+  if (P.length < 2) return '';
+  const vals = series.flatMap(s => s.pts.map(p => p[1])).filter(v => v != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (lo > 0 && lo / hi < 0.6) lo = 0;
+  const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.1 || 1; lo -= lo === 0 ? 0 : pad; hi += pad;
+  const L = 66, R = 96, T = 16, B = 34, X = (i) => L + (w - L - R) * i / (P.length - 1), Y = (v) => T + (h - T - B) * (1 - (v - lo) / (hi - lo));
+  let g = '';
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4, y = Y(v);
+    g += `<line x1="${L}" x2="${w - R}" y1="${y}" y2="${y}" stroke="#DDE3E6" stroke-width="1"/><text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#5B6670">${esc(fmt(v, un, true))}</text>`;
+  }
+  const ix = [0, Math.floor((P.length - 1) / 2), P.length - 1].filter((v, i, a) => a.indexOf(v) === i);
+  ix.forEach(i => g += `<text x="${X(i)}" y="${h - 10}" text-anchor="${i === 0 ? 'start' : i === P.length - 1 ? 'end' : 'middle'}" font-size="11" fill="#5B6670">${esc(per(P[i]))}</text>`);
+  const pos = Object.fromEntries(P.map((p, i) => [p, i]));
+  series.forEach(s => {
+    const pts = s.pts.filter(p => p[1] != null);
+    if (!pts.length) return;
+    const d = pts.map((p, j) => (j ? 'L' : 'M') + X(pos[p[0]]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
+    const u = pts[pts.length - 1];
+    g += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="${s.forte ? 3.2 : 2}" stroke-linejoin="round" stroke-linecap="round"${s.forte ? '' : ' opacity=".85"'}/>`;
+    g += `<circle cx="${X(pos[u[0]])}" cy="${Y(u[1])}" r="4.5" fill="${s.cor}"/><text x="${X(pos[u[0]]) + 8}" y="${Y(u[1]) + 4}" font-size="11.5" font-weight="700" fill="${s.cor}">${esc(fmt(u[1], un, true))}</text>`;
+  });
+  return `<svg class="graf" viewBox="0 0 ${w} ${h}" role="img">${g}</svg>`;
+}
+function spark(pts, cor) {
+  pts = pts.filter(p => p[1] != null);
+  if (pts.length < 2) return '<span class="sp"></span>';
+  const v = pts.map(p => p[1]), lo = Math.min(...v), hi = Math.max(...v), w = 140, h = 34;
+  const d = v.map((x, i) => (i ? 'L' : 'M') + (2 + (w - 4) * i / (v.length - 1)).toFixed(1) + ' ' + (h - 3 - (h - 6) * (hi === lo ? .5 : (x - lo) / (hi - lo))).toFixed(1)).join(' ');
+  return `<svg class="sp" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="${cor}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+// ---------- dados
+async function iniciar() {
+  [CAT, TER] = await Promise.all([get('catalogo.json'), get('territorios.json')]);
+  CAT.indicadores.forEach(i => IND[i.id] = i);
+  TER.forEach(t => TMAP[t.codigo] = t);
+  UFS = TER.filter(t => t.nivel === 'UF').sort((a, b) => a.uf.localeCompare(b.uf));
+  window.addEventListener('hashchange', rota); rota();
+}
+const ser = (t, k) => { const s = t && t.s[k]; return s ? s[0].map((p, i) => [p, s[1][i]]) : []; };
+const ult = (pts) => { for (let i = pts.length - 1; i >= 0; i--) if (pts[i][1] != null) return pts[i]; return null; };
+const valEm = (pts, p) => { const x = pts.find(q => q[0] === p); return x ? x[1] : null; };
+function navOn(k) { document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === k)); }
+function rota() {
+  const h = location.hash.replace(/^#\/?/, ''); const [cam, qs] = h.split('?'); const parts = cam.split('/');
+  const q = Object.fromEntries(new URLSearchParams(qs || ''));
+  window.scrollTo(0, 0); navOn(parts[0]);
+  const r = ({ '': home, temas: temasPg, tema: () => temaPg(parts[1]), i: () => indPg(parts[1], q), t: () => terPg(parts[1]), baixar: baixarPg, metodo: metodoPg })[parts[0]] || home;
+  Promise.resolve(r()).catch(e => { console.error(e); app.innerHTML = `<div class="wrap sec"><h2>Não encontramos esta página.</h2><p class="mut">${esc(e.message)}</p><a class="btn" href="#/">Voltar ao início</a></div>`; });
+}
+const temasComDados = () => Object.keys(TEMAS).filter(k => CAT.indicadores.some(i => i.tema === k));
+// ---------- páginas
+function home() {
+  const nInd = CAT.indicadores.length, ativos = temasComDados();
+  const at = ['1', '35', '3550308', '5300108', '3304557', '2304400', '3106200', '4106902', '1302603'];
+  app.innerHTML = `
+  <section class="hero"><div class="wrap">
+    <div class="k">Base de dados Astat</div>
+    <h1>Os números do Brasil, de cada estado e de cada município.</h1>
+    <p>Indicadores oficiais e contas da Astat, com fonte e método, para consultar, comparar e baixar.</p>
+    <div class="hero-busca" onclick="Astat.abrirBusca()"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#14245E" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="#14245E" stroke-width="2.4" stroke-linecap="round"/></svg><span>Busque uma cidade, um estado ou um indicador</span><button class="btn yl" type="button">Buscar</button></div>
+    <div class="atalhos">${at.map(c => TMAP[c] ? `<a href="#/t/${c}">${esc(TMAP[c].nome)}${TMAP[c].nivel === 'MU' ? ' · ' + TMAP[c].uf : TMAP[c].nivel === 'UF' ? ' (estado)' : ''}</a>` : '').join('')}</div>
+    <div class="nums"><div><b>${nInd}</b><span>indicadores</span></div><div><b>${ativos.length}</b><span>temas</span></div><div><b>27</b><span>UFs</span></div><div><b>5.570</b><span>municípios</span></div></div>
+  </div></section>
+  <section class="wrap sec"><div class="k" style="color:var(--mut)">Temas</div><h2 style="margin-top:8px">Por onde você quer começar?</h2>${temasGrid()}</section>`;
+}
+function temasGrid() {
+  return `<div class="temas">${Object.entries(TEMAS).map(([k, t]) => {
+    const n = CAT.indicadores.filter(i => i.tema === k).length;
+    if (!n) return `<div class="tema breve"><span class="pill">${t.breve ? 'Em breve · ' + esc(t.breve) : 'Em preparação'}</span><h3>${esc(t.nome)}</h3><p>${esc(t.desc)}</p></div>`;
+    return `<a class="tema${t.claro ? ' claro' : ''}" style="--c:${t.cor}" href="#/tema/${k}"><span class="n">${n} indicadores</span><h3>${esc(t.nome)}</h3><p>${esc(t.desc)}</p></a>`;
+  }).join('')}</div>`;
+}
+function temasPg() { app.innerHTML = `<section class="wrap sec"><div class="crumb"><a href="#/">Início</a> / Temas</div><h1>Temas</h1>${temasGrid()}</section>`; }
+function temaPg(k) {
+  const t = TEMAS[k]; if (!t) throw new Error('Tema não encontrado');
+  const ii = CAT.indicadores.filter(i => i.tema === k);
+  app.innerHTML = `<section class="wrap sec" style="--tc:${t.cor}"><div class="crumb"><a href="#/">Início</a> / <a href="#/temas">Temas</a> / ${esc(t.nome)}</div>
+    <h1>${esc(t.nome)}</h1><p class="mut" style="font-size:19px;max-width:700px">${esc(t.desc)}</p>
+    ${EM_BREVE[k] ? `<p class="pill" style="background:var(--cz)">Em breve · ${esc(EM_BREVE[k])}</p>` : ''}
+    <div class="inds">${ii.map(i => `<a class="ind" href="#/i/${i.id}"><h3>${esc(i.nome)}${i.tipo === 'astat' ? '<span class="tag as">Conta Astat</span>' : ''}</h3>
+      <p>${esc(i.unidade)} · ${i.niveis.map(n => NIV[n]).join(', ')} · ${esc(per(i.periodos[0]))} a ${esc(per(i.periodos[1]))}</p></a>`).join('')}</div>
+    <div style="margin-top:28px"><a class="btn sec2" href="#/baixar?temas=${k}">Baixar o tema ${esc(t.nome)}</a></div></section>`;
+}
+async function terPg(cod) {
+  const t0 = TMAP[cod]; if (!t0) throw new Error('Território não encontrado');
+  app.innerHTML = `<div class="wrap carregando">Carregando ${esc(t0.nome)}…</div>`;
+  const [t, uf, br] = await Promise.all([get(`t/${cod}.json`), t0.nivel === 'MU' ? get(`t/${t0.uf_codigo}.json`) : null, cod === '1' ? null : get('t/1.json')]);
+  const comp = (k) => [t0.nivel === 'MU' && uf ? { nome: uf.nome, d: uf } : null, br ? { nome: 'Brasil', d: br } : null].filter(Boolean);
+  const kp = KPIS.filter(k => IND[k] && t.s[k]).map(k => {
+    const i = IND[k], u = ult(ser(t, k)); if (!u) return '';
+    let cmp = '';
+    if (EXT.has(i.unidade)) { const ufv = uf && valEm(ser(uf, k), u[0]), brv = br && valEm(ser(br, k), u[0]); cmp = ufv ? `<b>${nf(1).format(u[1] / ufv * 100)}%</b> da UF` : brv ? `<b>${nf(2).format(u[1] / brv * 100)}%</b> do Brasil` : ''; }
+    else cmp = comp(k).map(c => `${esc(c.nome)}: <b>${esc(fmt(valEm(ser(c.d, k), u[0]), i.unidade))}</b>`).join(' · ');
+    return `<div class="kpi" onclick="Astat.verInd('${k}')"><span class="l">${esc(i.nome)}</span><span class="v">${esc(fmt(u[1], i.unidade))}</span><span class="u">${esc(UNL[i.unidade] ?? i.unidade)} · ${esc(per(u[0]))}</span>${cmp ? `<span class="cmp">${cmp}</span>` : ''}</div>`;
+  }).join('');
+  const temas = temasComDados().filter(k => CAT.indicadores.some(i => i.tema === k && t.s[i.id]));
+  const sub = t0.nivel === 'MU' ? `Município · ${esc(UFS.find(u => u.uf === t0.uf)?.nome || t0.uf)}` : t0.nivel === 'UF' ? 'Unidade da Federação' : 'País';
+  app.innerHTML = `<section class="wrap th"><div class="crumb"><a href="#/">Início</a> / ${t0.nivel === 'MU' ? `<a href="#/t/${t0.uf_codigo}">${esc(t0.uf)}</a> / ` : ''}${esc(t0.nome)}</div>
+    <div class="th-l"><div><div class="k" style="color:var(--mut)">${t0.nivel === 'MU' ? 'Município' : t0.nivel === 'UF' ? 'Estado' : 'Brasil'} · código IBGE ${esc(cod)}</div><h1 style="margin-top:10px">${esc(t0.nome)}</h1><div class="sub">${sub}</div></div>
+    <button class="btn sec2" onclick="Astat.baixarTer('${cod}')">Baixar dados de ${esc(t0.nome)} (CSV)</button></div>
+    <div class="kpis">${kp}</div>
+    <div class="tabs" role="tablist">${temas.map((k, j) => `<button role="tab" data-t="${k}" class="${j ? '' : 'on'}" style="--tc:${TEMAS[k].cor}">${esc(TEMAS[k].nome)}</button>`).join('')}</div>
+    <div id="tab"></div><div id="painel"></div></section>`;
+  const mostra = (k) => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === k));
+    const ii = CAT.indicadores.filter(i => i.tema === k && t.s[i.id]);
+    let h = `<div class="lista" style="--tc:${TEMAS[k].cor}">` + ii.map(i => {
+      const pts = ser(t, i.id), u = ult(pts);
+      return `<div class="linha" data-i="${i.id}"><div class="nm">${esc(i.nome)}${i.tipo === 'astat' ? '<span class="tag as">Conta Astat</span>' : ''}<small>${esc(UNL[i.unidade] ?? i.unidade)}</small></div>${spark(pts.slice(-24), TEMAS[k].cor)}<div class="vl">${esc(fmt(u && u[1], i.unidade))}<small>${esc(u ? per(u[0]) : '')}</small></div><div class="pr"><a href="#/i/${i.id}?n=${t0.nivel === 'BR' ? 'UF' : t0.nivel}${t0.nivel === 'MU' ? '&uf=' + t0.uf : ''}" onclick="event.stopPropagation()">ver ranking →</a></div></div>`;
+    }).join('') + '</div>';
+    if (k === 'populacao') h += piramide(t);
+    $('#tab').innerHTML = h; $('#painel').innerHTML = '';
+    document.querySelectorAll('.linha').forEach(l => l.onclick = () => painel(l.dataset.i));
+  };
+  const painel = (k) => {
+    const i = IND[k], cor = TEMAS[i.tema].cor;
+    const s = [{ nome: t0.nome, cor: cor === '#F9B21B' ? '#B07A00' : cor, forte: true, pts: ser(t, k) }];
+    if (!EXT.has(i.unidade)) comp(k).forEach((c, j) => s.push({ nome: c.nome, cor: j || !uf || t0.nivel !== 'MU' ? '#8A949C' : '#14245E', pts: ser(c.d, k) }));
+    const g = linhas(s, i.unidade);
+    $('#painel').innerHTML = `<div class="painel"><div class="painel-h"><div><h3>${esc(i.nome)}</h3><div class="leg">${s.map(x => `<span><i style="background:${x.cor}"></i>${esc(x.nome)}</span>`).join('')}</div></div><button class="btn sec2" onclick="document.getElementById('painel').innerHTML=''">Fechar</button></div>
+      ${g || '<p class="mut">Só há um período nesta série.</p>'}<p class="nota">Fonte: ${esc(i.fonte)}.${i.nota ? ' ' + esc(i.nota) : ''}${EXT.has(i.unidade) ? ' Em valores absolutos, a comparação com a UF e o Brasil não aparece no gráfico.' : ''}</p></div>`;
+    $('#painel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  Astat.verInd = (k) => { const tm = IND[k].tema; mostra(tm); painel(k); };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => mostra(b.dataset.t));
+  if (temas.length) mostra(temas[0]);
+}
+function piramide(t) {
+  const ks = Object.keys(t.s).filter(k => k.startsWith('pop_idade_sexo|'));
+  if (!ks.length) return '';
+  const M = {};
+  ks.forEach(k => { const ps = k.split('|')[1].split(' · '), sx = ps.find(x => x === 'Homens' || x === 'Mulheres'), id = ps.find(x => x !== sx); if (sx && id) (M[id] = M[id] || {})[sx] = t.s[k][1][0] || 0; });
+  const ids = Object.keys(M).sort((a, b) => parseInt(b) - parseInt(a));
+  const tot = ids.reduce((a, id) => a + (M[id].Homens || 0) + (M[id].Mulheres || 0), 0) || 1;
+  const mx = Math.max(...ids.flatMap(id => [M[id].Homens || 0, M[id].Mulheres || 0])) / tot * 100 || 1;
+  return `<div class="painel"><h3>Pirâmide etária · Censo 2022</h3><div class="leg"><span><i style="background:var(--az)"></i>Homens</span><span><i style="background:var(--or)"></i>Mulheres</span><span class="mut">% da população total, por idade em anos</span></div>
+   <div class="pir">${ids.map(id => { const h = (M[id].Homens || 0) / tot * 100, m = (M[id].Mulheres || 0) / tot * 100;
+     return `<div class="b h" style="width:${h / mx * 100}%" title="Homens, ${esc(id)}: ${nf(1).format(h)}%"></div><div class="id">${esc(id)}</div><div class="b m" style="width:${m / mx * 100}%" title="Mulheres, ${esc(id)}: ${nf(1).format(m)}%"></div>`; }).join('')}</div></div>`;
+}
+async function indPg(id, q) {
+  const i = IND[id]; if (!i) throw new Error('Indicador não encontrado');
+  const tm = TEMAS[i.tema], nivs = i.niveis.filter(n => n !== 'BR');
+  const n = nivs.includes(q.n) ? q.n : (nivs.includes('MU') ? 'MU' : nivs[0]);
+  app.innerHTML = `<div class="wrap carregando">Carregando…</div>`;
+  const [r, br] = await Promise.all([get(`r/${id}_${n}.json`), get('t/1.json')]);
+  const p = r.periodos.includes(q.p) ? q.p : r.periodos[r.periodos.length - 1];
+  const vals = r.v[r.periodos.indexOf(p)];
+  let rows = r.codigos.map((c, j) => ({ c, v: vals[j], t: TMAP[c] })).filter(x => x.v != null && x.t);
+  if (n === 'MU' && q.uf) rows = rows.filter(x => x.t.uf === q.uf);
+  rows.sort((a, b) => b.v - a.v); rows.forEach((x, j) => x.pos = j + 1);
+  const brv = valEm(ser(br, id), p), mx = Math.max(...rows.map(x => Math.abs(x.v)), Math.abs(brv || 0)) || 1;
+  const set = (k, v) => { const o = { n, p, uf: q.uf || '', ...{ [k]: v } }; if (k === 'n') { o.uf = ''; } location.hash = `#/i/${id}?` + new URLSearchParams(Object.entries(o).filter(([, x]) => x)).toString(); };
+  Astat.set = set;
+  let lim = 60;
+  const desenha = (filtro = '') => {
+    const f = norm(filtro), lista = rows.filter(x => !f || norm(x.t.nome).includes(f));
+    $('#rank').innerHTML = (brv != null && !f ? `<div class="rk ref"><span class="p">BR</span><span class="n">Brasil</span><span class="bar"><i style="width:${Math.abs(brv) / mx * 100}%;background:#14245E"></i></span><span class="v">${esc(fmt(brv, i.unidade))}</span></div>` : '') +
+      lista.slice(0, lim).map(x => `<a class="rk" href="#/t/${x.c}"><span class="p">${x.pos}º</span><span class="n">${esc(x.t.nome)}${n === 'MU' ? `<small>${esc(x.t.uf)}</small>` : ''}</span><span class="bar"><i style="width:${Math.abs(x.v) / mx * 100}%"></i></span><span class="v">${esc(fmt(x.v, i.unidade))}</span></a>`).join('') +
+      (lista.length > lim ? `<button class="btn sec2 mais" onclick="Astat.mais()">Mostrar mais (${lista.length - lim} restantes)</button>` : '') +
+      (!lista.length ? '<p class="mut">Nenhum resultado.</p>' : '');
+  };
+  Astat.mais = () => { lim += 200; desenha($('#filtro').value); };
+  const tit = n === 'MU' ? (q.uf ? `Municípios de ${UFS.find(u => u.uf === q.uf)?.nome}` : 'Todos os municípios') : 'Estados';
+  app.innerHTML = `<section class="wrap sec" style="--tc:${tm.cor === '#F9B21B' ? '#D99A00' : tm.cor}">
+    <div class="crumb"><a href="#/">Início</a> / <a href="#/tema/${i.tema}">${esc(tm.nome)}</a> / ${esc(i.nome)}</div>
+    <span class="pill" style="background:${tm.cor};color:${tm.claro ? '#141414' : '#fff'}">${esc(tm.nome)}</span>${i.tipo === 'astat' ? ' <span class="pill" style="background:var(--yl)">Conta Astat</span>' : ''}
+    <h1 style="margin-top:14px;font-size:clamp(32px,4.4vw,56px)">${esc(i.nome)}</h1>
+    <div class="info"><div>
+      <div class="ctrl">
+        ${nivs.length > 1 ? `<div class="seg">${nivs.map(x => `<button class="${x === n ? 'on' : ''}" onclick="Astat.set('n','${x}')">${x === 'MU' ? 'Municípios' : 'Estados'}</button>`).join('')}</div>` : ''}
+        <select aria-label="Período" onchange="Astat.set('p',this.value)">${r.periodos.slice().reverse().map(x => `<option value="${x}"${x === p ? ' selected' : ''}>${esc(per(x))}</option>`).join('')}</select>
+        ${n === 'MU' ? `<select aria-label="UF" onchange="Astat.set('uf',this.value)"><option value="">Todas as UFs</option>${UFS.map(u => `<option value="${u.uf}"${u.uf === q.uf ? ' selected' : ''}>${esc(u.uf)} · ${esc(u.nome)}</option>`).join('')}</select>` : ''}
+        <input id="filtro" class="inp" type="search" placeholder="Filtrar pelo nome" aria-label="Filtrar pelo nome">
+      </div>
+      <p class="mut" style="margin:6px 0 0;font-size:14px">${esc(tit)} · ${esc(per(p))} · ${rows.length.toLocaleString('pt-BR')} com dado · ${esc(UNL[i.unidade] ?? i.unidade)}</p>
+      <div id="rank" class="rank"></div>
+    </div>
+    <aside><dl class="ficha"><dt>Fonte</dt><dd>${esc(i.fonte)}</dd><dt>Tipo</dt><dd>${i.tipo === 'astat' ? 'Conta da Astat, com dados oficiais' : 'Dado oficial'}</dd>
+      <dt>Unidade</dt><dd>${esc(i.unidade)}</dd><dt>Cobertura</dt><dd>${i.niveis.map(x => NIV[x]).join(', ')}<br>${esc(per(i.periodos[0]))} a ${esc(per(i.periodos[1]))}</dd>
+      ${i.nota ? `<dt>Nota</dt><dd>${esc(i.nota)}</dd>` : ''}<dt>Atualizado em</dt><dd>${esc(CAT.atualizado.split('-').reverse().join('/'))}</dd></dl>
+      <button class="btn" style="margin-top:14px;width:100%;justify-content:center" onclick="Astat.baixarRank()">Baixar esta tabela (CSV)</button></aside></div></section>`;
+  desenha(); $('#filtro').oninput = (e) => desenha(e.target.value);
+  Astat.baixarRank = () => csv(`${id}_${n}${q.uf ? '_' + q.uf : ''}_${p}.csv`, [['posicao', 'codigo', 'nome', 'uf', 'periodo', id + ' (' + i.unidade + ')']].concat(rows.map(x => [x.pos, x.c, x.t.nome, x.t.uf, p, x.v])));
+}
+// ---------- baixar
+function baixarPg() {
+  const q = Object.fromEntries(new URLSearchParams(location.hash.split('?')[1] || ''));
+  const ativos = temasComDados(), pre = new Set((q.temas || '').split(',').filter(Boolean));
+  const st = { temas: new Set(pre.size ? [...pre].filter(k => ativos.includes(k)) : []), niv: new Set(['BR', 'UF']), ufs: new Set() };
+  app.innerHTML = `<section class="wrap sec"><div class="crumb"><a href="#/">Início</a> / Baixar dados</div><h1>Baixar dados</h1>
+    <p class="mut" style="font-size:19px;max-width:720px">Escolha um ou mais temas e o recorte. Você recebe um arquivo .zip com um CSV por tema, o dicionário das colunas e a forma de citar.</p>
+    <div class="bx"><div>
+      <h3>1. Temas</h3><div class="opc" id="o-t" style="margin-top:12px">${Object.entries(TEMAS).map(([k, t]) => { const on = ativos.includes(k), n = CAT.indicadores.filter(i => i.tema === k).length;
+        return `<label class="${on ? '' : 'off'}"><input type="checkbox" value="${k}" ${on ? '' : 'disabled'} ${st.temas.has(k) ? 'checked' : ''}><span>${esc(t.nome)}<small>${on ? n + ' indicadores' : t.breve ? 'em breve · ' + esc(t.breve) : 'em preparação'}</small></span></label>`; }).join('')}</div>
+      <h3 style="margin-top:30px">2. Recorte</h3><div class="opc" id="o-n" style="margin-top:12px">
+        <label><input type="checkbox" value="BR" checked><span>Brasil<small>1 linha por indicador e período</small></span></label>
+        <label><input type="checkbox" value="UF" checked><span>Estados<small>as 27 UFs</small></span></label>
+        <label><input type="checkbox" value="MU"><span>Municípios<small>escolha as UFs abaixo, ou todas</small></span></label></div>
+      <div id="o-u" hidden style="margin-top:14px"><div class="mut" style="font-size:14px">Municípios de quais UFs? (nenhuma marcada = todas)</div><div class="ufs">${UFS.map(u => `<button type="button" data-u="${u.uf}">${u.uf}</button>`).join('')}</div></div>
+    </div>
+    <aside class="resumo"><div class="k" style="color:var(--yl)">Seu arquivo</div><h3 style="margin:10px 0 6px">Resumo</h3><ul id="res"></ul><button id="go" class="btn yl" style="width:100%;justify-content:center;margin-top:6px">Baixar .zip</button><p id="st" style="font-size:13px;color:#C9D0EE;margin:12px 0 0">Licença CC BY 4.0: cite "Astat, Base de dados Astat".</p></aside></div></section>`;
+  const atual = () => {
+    const ufs = st.ufs.size ? [...st.ufs].join(', ') : 'todas as UFs';
+    $('#res').innerHTML = `<li>${st.temas.size ? [...st.temas].map(k => TEMAS[k].nome).join(', ') : '<i>nenhum tema escolhido</i>'}</li><li>${[...st.niv].map(n => n === 'MU' ? 'Municípios (' + ufs + ')' : NIV[n] === 'Unidade da Federação' ? 'Estados' : NIV[n]).join(' · ') || '<i>nenhum recorte</i>'}</li><li>CSV separado por vírgula, ponto decimal</li>`;
+    $('#go').disabled = !st.temas.size || !st.niv.size; $('#o-u').hidden = !st.niv.has('MU');
+  };
+  $('#o-t').onchange = (e) => { e.target.checked ? st.temas.add(e.target.value) : st.temas.delete(e.target.value); atual(); };
+  $('#o-n').onchange = (e) => { e.target.checked ? st.niv.add(e.target.value) : st.niv.delete(e.target.value); atual(); };
+  document.querySelectorAll('.ufs button').forEach(b => b.onclick = () => { const u = b.dataset.u; st.ufs.has(u) ? st.ufs.delete(u) : st.ufs.add(u); b.classList.toggle('on'); atual(); });
+  $('#go').onclick = async () => {
+    const go = $('#go'), sm = $('#st'); go.disabled = true;
+    try {
+      sm.textContent = 'Preparando…';
+      if (!window.JSZip) await new Promise((ok, err) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'; s.onload = ok; s.onerror = err; document.head.appendChild(s); });
+      const z = new JSZip(), ufs = st.ufs.size ? [...st.ufs] : UFS.map(u => u.uf);
+      for (const k of st.temas) {
+        const arqs = [...(st.niv.has('BR') ? ['BR'] : []), ...(st.niv.has('UF') ? ['UF'] : []), ...(st.niv.has('MU') ? ufs.map(u => 'MU-' + u) : [])];
+        let saida = '', n = 0;
+        for (const a of arqs) {
+          sm.textContent = `Baixando ${TEMAS[k].nome} · ${a}…`;
+          const r = await fetch(`${D}csv/${k}/${a}.csv`); if (!r.ok) continue;
+          const txt = await r.text(); saida += n++ ? txt.slice(txt.indexOf('\n') + 1) : txt;
+        }
+        if (saida) z.file(`${k}.csv`, saida);
+      }
+      const dic = [['indicador', 'nome', 'tema', 'unidade', 'tipo', 'fonte', 'nota']].concat(CAT.indicadores.filter(i => st.temas.has(i.tema)).map(i => [i.id, i.nome, TEMAS[i.tema].nome, i.unidade, i.tipo === 'astat' ? 'conta Astat' : 'oficial', i.fonte, i.nota || '']));
+      z.file('dicionario.csv', dic.map(l => l.map(c => /[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',')).join('\n'));
+      z.file('LEIA-ME.txt', `Base de dados Astat · dados.astat.com.br\nGerado em ${new Date().toLocaleDateString('pt-BR')} · dados atualizados em ${CAT.atualizado}\n\nColunas: indicador, nivel (BR, UF, MU), codigo (IBGE), nome, uf, periodo (ano ou AAAAMM), recorte (ex.: sexo e idade), valor.\nO significado e a unidade de cada indicador estão em dicionario.csv.\n\nLicença CC BY 4.0. Como citar: Astat. Base de dados Astat. Brasília: Astat, ${new Date().getFullYear()}. Disponível em: dados.astat.com.br.\n`);
+      sm.textContent = 'Compactando…';
+      const b = await z.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+      salvar(b, `astat-dados-${[...st.temas].join('-')}.zip`); sm.textContent = 'Pronto. Licença CC BY 4.0: cite "Astat, Base de dados Astat".';
+    } catch (e) { console.error(e); sm.textContent = 'Não foi possível montar o arquivo. Tente de novo.'; }
+    go.disabled = false;
+  };
+  atual();
+}
+function metodoPg() {
+  app.innerHTML = `<section class="wrap sec met"><div class="crumb"><a href="#/">Início</a> / Método</div><h1>Método</h1>
+  <h3>De onde vêm os dados</h3><p>As séries oficiais são baixadas direto das fontes: o IBGE (pelo SIDRA, o banco de tabelas do instituto) e o Tesouro Nacional (Siconfi). Cada indicador informa a tabela e a variável de origem. Nenhum valor oficial é alterado.</p>
+  <h3>Contas da Astat</h3><p>Algumas séries são contas feitas pela Astat com dados oficiais, como o PIB por habitante e os estabelecimentos por mil habitantes. Elas aparecem com o selo <span class="tag as">Conta Astat</span> e a conta descrita na fonte. Quando não há estimativa de população no ano (como em 2022, ano do Censo), usamos a população do Censo.</p>
+  <h3>Atualização e conferência</h3><p>Uma rotina automática baixa os dados duas vezes por mês. Antes de publicar, ela confere que a soma dos municípios bate com a da UF e que a soma das UFs bate com o Brasil nas séries que somam. Diferenças esperadas, como nos nascimentos, aparecem na nota do indicador.</p>
+  <h3>Códigos e níveis</h3><p>Os territórios usam os códigos do IBGE: 1 para o Brasil, 2 dígitos para as UFs e 7 dígitos para os municípios.</p>
+  <h3>Licença e citação</h3><p>Os dados estão sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>: você pode usar, inclusive comercialmente, desde que cite a fonte. Como citar: <b>Astat. Base de dados Astat. Brasília: Astat, ${new Date().getFullYear()}. Disponível em: dados.astat.com.br.</b> Cite também a fonte original de cada série.</p>
+  <h3>Encontrou um erro?</h3><p>Escreva para <a href="mailto:contato@astat.com.br">contato@astat.com.br</a>.</p></section>`;
+}
+// ---------- utilidades
+function salvar(blob, nome) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function csv(nome, linhas) { salvar(new Blob(['﻿' + linhas.map(l => l.map(c => c == null ? '' : /[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',')).join('\n')], { type: 'text/csv' }), nome); }
+async function baixarTer(cod) {
+  const t = await get(`t/${cod}.json`), L = [['indicador', 'nome_indicador', 'unidade', 'recorte', 'periodo', 'valor']];
+  Object.entries(t.s).forEach(([k, s]) => { const [ind, rec] = k.split('|'); s[0].forEach((p, j) => L.push([ind, IND[ind]?.nome, IND[ind]?.unidade, rec || '', p, s[1][j]])); });
+  csv(`astat-${cod}-${norm(t.nome).replace(/[^a-z0-9]+/g, '-')}.csv`, L);
+}
+// ---------- busca
+let sel = 0, res = [];
+function abrirBusca() { $('#busca').hidden = false; const i = $('#busca-q'); i.value = ''; buscar(''); setTimeout(() => i.focus(), 20); }
+function fecharBusca() { $('#busca').hidden = true; }
+function buscar(q) {
+  const f = norm(q.trim());
+  if (!f) { res = ['1', '35', '3550308', '5300108', '3304557'].map(c => ({ tipo: 't', t: TMAP[c] })).filter(x => x.t); }
+  else {
+    const ts = TER.map(t => ({ t, n: norm(t.nome) })).filter(x => x.n.includes(f) || (x.t.uf && norm(x.t.nome + ' ' + x.t.uf).includes(f)))
+      .sort((a, b) => (b.n.startsWith(f) - a.n.startsWith(f)) || ({ BR: 0, UF: 1, MU: 2 }[a.t.nivel] - { BR: 0, UF: 1, MU: 2 }[b.t.nivel]) || a.n.length - b.n.length).slice(0, 8).map(x => ({ tipo: 't', t: x.t }));
+    const is = CAT.indicadores.filter(i => norm(i.nome + ' ' + TEMAS[i.tema].nome).includes(f)).slice(0, 6).map(i => ({ tipo: 'i', i }));
+    res = [...ts, ...is];
+  }
+  sel = 0; desenhaBusca();
+}
+function desenhaBusca() {
+  $('#busca-r').innerHTML = res.length ? res.map((r, j) => r.tipo === 't'
+    ? `<li class="${j === sel ? 'on' : ''}"><a href="#/t/${r.t.codigo}"><span class="ic" style="background:${r.t.nivel === 'MU' ? '#1C3AA9' : r.t.nivel === 'UF' ? '#0B4D35' : '#14245E'}">${r.t.nivel === 'MU' ? r.t.uf : r.t.nivel === 'UF' ? r.t.uf : 'BR'}</span><span><span class="t">${esc(r.t.nome)}</span><br><span class="s">${r.t.nivel === 'MU' ? 'Município' : r.t.nivel === 'UF' ? 'Estado' : 'País'}</span></span></a></li>`
+    : `<li class="${j === sel ? 'on' : ''}"><a href="#/i/${r.i.id}"><span class="ic" style="background:${TEMAS[r.i.tema].cor}">${r.i.tipo === 'astat' ? 'A' : 'i'}</span><span><span class="t">${esc(r.i.nome)}</span><br><span class="s">Indicador · ${esc(TEMAS[r.i.tema].nome)}</span></span></a></li>`).join('')
+    : '<li class="vazio">Nada encontrado. Tente o nome da cidade sem acento ou o nome do indicador.</li>';
+  document.querySelectorAll('#busca-r a').forEach(a => a.onclick = fecharBusca);
+}
+document.addEventListener('keydown', (e) => {
+  const aberto = !$('#busca').hidden;
+  if (e.key === '/' && !aberto && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); abrirBusca(); }
+  else if (aberto && e.key === 'Escape') fecharBusca();
+  else if (aberto && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + res.length) % res.length; desenhaBusca(); }
+  else if (aberto && e.key === 'Enter' && res[sel]) { e.preventDefault(); location.hash = $('#busca-r li.on a').getAttribute('href'); fecharBusca(); }
+});
+$('#busca-q').addEventListener('input', (e) => buscar(e.target.value));
+$('#busca').addEventListener('click', (e) => { if (e.target.id === 'busca') fecharBusca(); });
+window.Astat = { abrirBusca, fecharBusca, baixarTer };
+iniciar().catch(e => { app.innerHTML = `<div class="wrap sec"><h2>Não foi possível carregar a base.</h2><p class="mut">${esc(e.message)}</p></div>`; });
+})();

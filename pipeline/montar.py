@@ -98,3 +98,33 @@ json.dump(dict(atualizado=datetime.date.today().isoformat(), temas=TEMAS, indica
 resumo.to_json(f'{OUT}/conferencia.json', orient='records', force_ascii=False)
 if len(ruins):
     print('\nATENÇÃO: diferenças acima de 2%'); print(ruins.to_string(index=False))
+
+# ---------- pedaços leves para o site (um arquivo por território, por indicador e por tema/UF)
+import shutil
+for sub in ('t', 'r', 'csv'):
+    shutil.rmtree(f'{OUT}/{sub}', ignore_errors=True); os.makedirs(f'{OUT}/{sub}', exist_ok=True)
+CAT = {c['id']: c for c in cat}
+D['tema'] = D.indicador.map({c['id']: c['tema'] for c in cat})
+num = lambda v: None if pd.isna(v) else (round(float(v), 4) if abs(v) < 1000 else round(float(v), 1))
+# 1) ficha de cada território: todas as séries, período a período
+for cod, g in D.groupby('codigo'):
+    se = {}
+    for (ind, rec), h in g.groupby(['indicador', 'recorte']):
+        h = h.sort_values('periodo'); k = ind if not rec else f'{ind}|{rec}'
+        se[k] = [h.periodo.tolist(), [num(v) for v in h.valor]]
+    t = T[T.codigo == cod].iloc[0]
+    json.dump(dict(codigo=cod, nome=t['nome'], nivel=t['nivel'], uf=t['uf'], s=se), open(f'{OUT}/t/{cod}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+# 2) ranking: cada indicador × nível, com todos os períodos (só séries sem recorte)
+for (ind, niv), g in D[D.recorte == ''].groupby(['indicador', 'nivel']):
+    if niv == 'BR': continue
+    pv = g.pivot_table(index='codigo', columns='periodo', values='valor', aggfunc='first')
+    json.dump(dict(periodos=pv.columns.tolist(), codigos=pv.index.tolist(), v=[[num(x) for x in pv[c]] for c in pv.columns]),
+              open(f'{OUT}/r/{ind}_{niv}.json', 'w'), separators=(',', ':'))
+# 3) downloads: um CSV por tema e recorte territorial (Brasil, UFs, municípios de cada UF)
+for tema, g in D.groupby('tema'):
+    os.makedirs(f'{OUT}/csv/{tema}', exist_ok=True)
+    cols = ['indicador', 'nivel', 'codigo', 'nome', 'uf', 'periodo', 'recorte', 'valor']
+    g[g.nivel == 'BR'][cols].to_csv(f'{OUT}/csv/{tema}/BR.csv', index=False)
+    g[g.nivel == 'UF'][cols].to_csv(f'{OUT}/csv/{tema}/UF.csv', index=False)
+    for uf, h in g[g.nivel == 'MU'].groupby('uf'): h[cols].to_csv(f'{OUT}/csv/{tema}/MU-{uf}.csv', index=False)
+print('pedaços:', len(os.listdir(f'{OUT}/t')), 'territórios,', len(os.listdir(f'{OUT}/r')), 'rankings')
