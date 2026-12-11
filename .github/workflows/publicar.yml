@@ -1,32 +1,36 @@
-# Publica a pasta site/ no GitHub Pages (dados.astat.com.br)
+# Publica mudanças do site (layout, textos) reaproveitando os dados da última atualização bem-sucedida.
 name: Publicar site
 on:
   push:
     branches: [main]
     paths: ['site/**', '.github/workflows/publicar.yml']
   workflow_dispatch:
-  workflow_run:
-    workflows: ['Atualizar dados']
-    types: [completed]
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   publicar:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Trazer os dados da última atualização
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          workflow: atualizar.yml
+          workflow_conclusion: success
+          name: dados
+          path: site/dados
+          search_artifacts: true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
+        with: { path: site }
       - id: deploy
         uses: actions/deploy-pages@v4
