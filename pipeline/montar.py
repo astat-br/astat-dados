@@ -34,6 +34,8 @@ def serie(ind, nivel=None):
     return x.set_index(['nivel', 'codigo', 'periodo'])['valor']
 ast = []
 pop, pib, ul = serie('pop'), serie('pib'), serie('unidades_locais')
+# denominador: estimativa anual; em 2022 (sem estimativa, ano do Censo) usa a população do Censo
+pop = pd.concat([pop, serie('pop_censo')[lambda x: ~x.index.isin(pop.index)]]).sort_index()
 def conta(num, den, ind, k):
     j = pd.concat([num.rename('n'), den.rename('d')], axis=1, join='inner').dropna()
     j = j[j.d > 0]; v = (j.n / j.d * k).rename('valor').reset_index(); v['indicador'] = ind; v['recorte'] = ''; ast.append(v)
@@ -68,6 +70,8 @@ if len(C):
     print('PIORES CASOS (municípios = UF):')
     print(C[C.teste == 'municípios = UF'].sort_values('dif_pct', ascending=False).head(12).to_string(index=False))
 resumo = C.groupby(['indicador', 'teste']).dif_pct.max().round(3).reset_index() if len(C) else C
+cob = D.groupby(['indicador', 'nivel']).agg(ini=('periodo', 'min'), fim=('periodo', 'max'), n=('codigo', 'nunique')).reset_index()
+print('COBERTURA:'); print(cob.to_string(index=False))
 print('CONFERÊNCIA (maior diferença, %):'); print(resumo.to_string(index=False) if len(resumo) else '  nada a conferir')
 ruins = resumo[(resumo.dif_pct > 2) & ~((resumo.indicador == 'nascimentos') & (resumo.teste == 'municípios = UF'))] if len(resumo) else resumo
 # ---------- catálogo e arquivos
