@@ -17,12 +17,7 @@
    "acesso": "SIDRA 6579",
    "esforco": "baixo",
    "fase": "lançamento",
-   "tema": "População",
-   "publicos": [
-    "empresas",
-    "lojistas",
-    "gestão pública"
-   ]
+   "tema": "População"
   },
   {
    "id": "pop_censo_idade_sexo",
@@ -39,12 +34,7 @@
    "acesso": "SIDRA (tabela a confirmar)",
    "esforco": "baixo",
    "fase": "lançamento",
-   "tema": "População",
-   "publicos": [
-    "empresas",
-    "lojistas",
-    "gestão pública"
-   ]
+   "tema": "População"
   },
   {
    "id": "nascimentos",
@@ -61,11 +51,7 @@
    "acesso": "SIDRA 2609",
    "esforco": "baixo",
    "fase": "lançamento",
-   "tema": "População",
-   "publicos": [
-    "gestão pública",
-    "empresas"
-   ]
+   "tema": "População"
   },
   {
    "id": "domicilios",
@@ -82,12 +68,7 @@
    "acesso": "SIDRA (tabela a confirmar)",
    "esforco": "baixo",
    "fase": "lançamento",
-   "tema": "População",
-   "publicos": [
-    "empresas",
-    "lojistas",
-    "gestão pública"
-   ]
+   "tema": "População"
   },
   {
    "id": "cempre",
@@ -104,12 +85,7 @@
    "acesso": "SIDRA 9509",
    "esforco": "baixo",
    "fase": "lançamento",
-   "tema": "Empresas e trabalho",
-   "publicos": [
-    "empresas",
-    "lojistas",
-    "gestão pública"
-   ]
+   "tema": "Empresas e trabalho"
   },
   {
    "id": "pib",
@@ -126,11 +102,7 @@
    "acesso": "SIDRA 5938",
    "esforco": "baixo",
    "fase": "lançamento",
-   "tema": "Economia e PIB",
-   "publicos": [
-    "empresas",
-    "gestão pública"
-   ]
+   "tema": "Economia e PIB"
   },
   {
    "id": "pib_setores",
@@ -147,11 +119,7 @@
    "acesso": "SIDRA 5938",
    "esforco": "baixo",
    "fase": "lançamento",
-   "tema": "Economia e PIB",
-   "publicos": [
-    "empresas",
-    "gestão pública"
-   ]
+   "tema": "Economia e PIB"
   },
   {
    "id": "pmc",
@@ -167,11 +135,7 @@
    "acesso": "SIDRA 8880",
    "esforco": "baixo",
    "fase": "lançamento",
-   "tema": "Comércio e serviços",
-   "publicos": [
-    "lojistas",
-    "empresas"
-   ]
+   "tema": "Comércio e serviços"
   },
   {
    "id": "pms",
@@ -187,10 +151,7 @@
    "acesso": "SIDRA (tabela a confirmar)",
    "esforco": "baixo",
    "fase": "lançamento",
-   "tema": "Comércio e serviços",
-   "publicos": [
-    "empresas"
-   ]
+   "tema": "Comércio e serviços"
   },
   {
    "id": "cnpj_abertas_fechadas",
@@ -207,12 +168,7 @@
    "acesso": "arquivos mensais da Receita",
    "esforco": "alto",
    "fase": "janeiro de 2027",
-   "tema": "Empresas e trabalho",
-   "publicos": [
-    "empresas",
-    "lojistas",
-    "gestão pública"
-   ]
+   "tema": "Empresas e trabalho"
   },
   {
    "id": "siconfi_contas",
@@ -228,10 +184,7 @@
    "acesso": "API Siconfi",
    "esforco": "médio",
    "fase": "lançamento",
-   "tema": "Contas públicas",
-   "publicos": [
-    "gestão pública"
-   ]
+   "tema": "Contas públicas"
   },
   {
    "id": "siconfi_transferencias",
@@ -246,10 +199,7 @@
    "acesso": "API Siconfi",
    "esforco": "médio",
    "fase": "lançamento",
-   "tema": "Contas públicas",
-   "publicos": [
-    "gestão pública"
-   ]
+   "tema": "Contas públicas"
   },
   {
    "id": "ideb",
@@ -266,10 +216,7 @@
    "acesso": "planilhas do INEP",
    "esforco": "médio",
    "fase": "lançamento",
-   "tema": "Educação",
-   "publicos": [
-    "gestão pública"
-   ]
+   "tema": "Educação"
   },
   {
    "id": "bolsa_familia",
@@ -286,10 +233,7 @@
    "acesso": "dados abertos (a confirmar)",
    "esforco": "médio",
    "fase": "lançamento",
-   "tema": "Assistência social",
-   "publicos": [
-    "gestão pública"
-   ]
+   "tema": "Assistência social"
   },
   {
    "id": "astat_estab_mil",
@@ -306,11 +250,7 @@
    "acesso": "derivada",
    "esforco": "baixo",
    "fase": "lançamento",
-   "tema": "Empresas e trabalho",
-   "publicos": [
-    "empresas",
-    "lojistas"
-   ]
+   "tema": "Empresas e trabalho"
   },
   {
    "id": "astat_indice_001",
@@ -326,10 +266,7 @@
    "acesso": "pronto",
    "esforco": "pronto",
    "fase": "lançamento",
-   "tema": "Estudos Astat",
-   "publicos": [
-    "gestão pública"
-   ]
+   "tema": "Estudos Astat"
   },
   {
    "id": "astat_indicador_001",
@@ -344,11 +281,7 @@
    "acesso": "pronto",
    "esforco": "pronto",
    "fase": "lançamento",
-   "tema": "Estudos Astat",
-   "publicos": [
-    "gestão pública",
-    "empresas"
-   ]
+   "tema": "Estudos Astat"
   },
   {
    "id": "astat_salario_sm",
@@ -364,11 +297,7 @@
    "acesso": "derivada",
    "esforco": "baixo",
    "fase": "lançamento",
-   "tema": "Empresas e trabalho",
-   "publicos": [
-    "empresas",
-    "gestão pública"
-   ]
+   "tema": "Empresas e trabalho"
   }
  ],
  "temas": [
@@ -380,10 +309,5 @@
   "Educação",
   "Assistência social",
   "Estudos Astat"
- ],
- "publicos": [
-  "empresas",
-  "lojistas",
-  "gestão pública"
  ]
 }
