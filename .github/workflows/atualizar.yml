@@ -34,8 +34,11 @@ jobs:
         run: python pipeline/montar.py
       - uses: actions/upload-artifact@v4
         with: { name: dados, path: site/dados, retention-days: 30 }
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - if: ${{ !inputs.series }}
+        uses: actions/configure-pages@v5
+      - if: ${{ !inputs.series }}
+        uses: actions/upload-pages-artifact@v3
         with: { path: site }
-      - id: deploy
+      - if: ${{ !inputs.series }}
+        id: deploy
         uses: actions/deploy-pages@v4

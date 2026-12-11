@@ -60,8 +60,13 @@ for ind, s in SPEC.items():
         if len(uf) and br: conf.append(dict(indicador=ind, periodo=per, recorte=rec, teste='UFs = Brasil', dif_pct=abs(uf.sum() / br - 1) * 100))
         if len(mu) and len(uf):
             j = pd.concat([uf.rename('uf'), mu.rename('mu')], axis=1).dropna()
-            if len(j): conf.append(dict(indicador=ind, periodo=per, recorte=rec, teste='municípios = UF', dif_pct=float((abs(j.mu / j.uf - 1) * 100).max())))
+            if len(j):
+                d_ = (j.mu / j.uf - 1) * 100; k = d_.abs().idxmax()
+                conf.append(dict(indicador=ind, periodo=per, recorte=rec, teste='municípios = UF', dif_pct=float(abs(d_[k])), uf_pior=k, sinal=round(float(d_[k]), 3)))
 C = pd.DataFrame(conf)
+if len(C):
+    print('PIORES CASOS (municípios = UF):')
+    print(C[C.teste == 'municípios = UF'].sort_values('dif_pct', ascending=False).head(12).to_string(index=False))
 resumo = C.groupby(['indicador', 'teste']).dif_pct.max().round(3).reset_index() if len(C) else C
 print('CONFERÊNCIA (maior diferença, %):'); print(resumo.to_string(index=False) if len(resumo) else '  nada a conferir')
 ruins = resumo[resumo.dif_pct > 2] if len(resumo) else resumo
