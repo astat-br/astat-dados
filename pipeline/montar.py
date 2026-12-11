@@ -138,6 +138,12 @@ for ind in D.indicador.unique():
     base = dict(id=ind, tema=(s or a)['tema'], tema_nome=TEMAS[(s or a)['tema']], nome=(s or a)['nome'], unidade=(s or a)['un'] if s else a['un'],
                 tipo='oficial' if (s or ind in EXTRA) else 'astat', niveis=sorted(x.nivel.unique().tolist()), periodos=[x.periodo.min(), x.periodo.max()],
                 recortes=sorted(r for r in x.recorte.unique() if r))
+    ps = sorted(x.periodo.unique().tolist()); base['n_periodos'] = len(ps)
+    if len(ps[0]) == 6: base['periodicidade'] = 'Mensal'
+    elif len(ps) == 1: base['periodicidade'] = 'Ano único'
+    elif int(ps[-1]) - int(ps[0]) + 1 == len(ps): base['periodicidade'] = 'Anual'
+    else: base['periodicidade'] = 'Irregular'
+    base['niveis_n'] = {n: int(x[x.nivel == n].codigo.nunique()) for n in base['niveis']}
     if s:
         base['fonte'] = f"IBGE, tabela {s['t']} (SIDRA), variável {s['v']}"; base['tabela'] = s['t']
     else:

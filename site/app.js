@@ -3,21 +3,25 @@
 'use strict';
 const D = 'dados/';
 const TEMAS = {
-  populacao: { nome: 'População', cor: '#1C3AA9', desc: 'Estimativas anuais, Censo 2022 por idade e sexo, domicílios e nascimentos.' },
-  economia: { nome: 'Economia e PIB', cor: '#0B4D35', desc: 'PIB, PIB por habitante e o peso de cada setor na economia local.' },
-  empresas: { nome: 'Empresas e trabalho', cor: '#F2551D', desc: 'Estabelecimentos, pessoal ocupado e salário médio, município a município.' },
-  comercio: { nome: 'Comércio e serviços', cor: '#F9B21B', claro: true, desc: 'Vendas do varejo e receita dos serviços, mês a mês, por estado.' },
-  contas_publicas: { nome: 'Contas públicas', cor: '#005F73', desc: 'Receita, despesa, pessoal e dependência de transferências das prefeituras.' },
-  estudos: { nome: 'Estudos Astat', cor: '#6E1A24', desc: 'Índices e indicadores de autoria da Astat, com método aberto.' },
-  educacao: { nome: 'Educação', cor: '#C0272D', breve: 'janeiro de 2027', desc: 'IDEB por rede de ensino.' },
-  assistencia: { nome: 'Assistência social', cor: '#A9D3F0', breve: 'janeiro de 2027', desc: 'Famílias no Bolsa Família e valor repassado.' },
+  populacao: { nome: 'População', cor: '#1C3AA9' },
+  economia: { nome: 'Economia e PIB', cor: '#0B4D35' },
+  empresas: { nome: 'Empresas e trabalho', cor: '#F2551D' },
+  comercio: { nome: 'Comércio e serviços', cor: '#F9B21B', claro: true },
+  contas_publicas: { nome: 'Contas públicas', cor: '#005F73' },
+  estudos: { nome: 'Estudos Astat', cor: '#6E1A24' },
+  educacao: { nome: 'Educação', cor: '#C0272D', breve: 'janeiro de 2027', itens: ['IDEB por rede de ensino'] },
+  assistencia: { nome: 'Assistência social', cor: '#A9D3F0', breve: 'janeiro de 2027', itens: ['Famílias no Bolsa Família', 'Valor repassado pelo Bolsa Família'] },
 };
-const EM_BREVE = { empresas: 'Empresas abertas e fechadas (Receita Federal) chega em janeiro de 2027.' };
-const NIV = { BR: 'Brasil', UF: 'Unidade da Federação', MU: 'Município' };
-const EXT = new Set(['pessoas', 'unidades', 'domicílios', 'nascimentos', 'R$ mil', 'km²']);   // grandezas que somam (sem comparação direta)
-const KPIS = ['pop', 'pib_pc', 'estab_mil', 'salario_medio_sm'];
-let CAT, IND = {}, TER = [], TMAP = {}, UFS = [];
+const BREVE_EXTRA = { empresas: ['Empresas abertas e fechadas (Receita Federal) · janeiro de 2027'] };
+const NIVN = { BR: 'Brasil', UF: 'UF', MU: 'Município' };
+const CORES = ['#14245E', '#F2551D', '#1C3AA9', '#0B4D35', '#D99A00', '#C0272D', '#005F73', '#6E1A24', '#7A8590', '#4E9BC9', '#D9783F', '#3E6B50'];
+const MAXG = 12;
+const POS = { RR: [2, 0], AP: [4, 0], AM: [1, 1], RO: [2, 1], PA: [3, 1], MA: [4, 1], CE: [5, 1], RN: [6, 1], AC: [1, 2], MT: [2, 2], TO: [3, 2], PI: [4, 2], PE: [5, 2], PB: [6, 2],
+  MS: [2, 3], GO: [3, 3], BA: [4, 3], SE: [5, 3], AL: [6, 3], DF: [3, 4], MG: [4, 4], ES: [5, 4], SP: [3, 5], RJ: [4, 5], PR: [3, 6], SC: [3, 7], RS: [3, 8] };
+const ESCALA = ['#DCEAF6', '#A9D3F0', '#5E8FD0', '#1C3AA9', '#14245E'];
+let CAT, IND = {}, TER = [], TMAP = {}, UFS = [], MUS = {};
 const $ = (s, e = document) => e.querySelector(s);
+const $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const app = $('#app');
 const cache = {};
 const get = (f) => cache[f] || (cache[f] = fetch(D + f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }));
@@ -30,260 +34,407 @@ function abrev(v, pre = '', d = 1) {
   if (a >= 1e12) return pre + nf(d).format(v / 1e12) + ' tri';
   if (a >= 1e9) return pre + nf(d).format(v / 1e9) + ' bi';
   if (a >= 1e6) return pre + nf(d).format(v / 1e6) + ' mi';
+  if (a >= 1e4) return pre + nf(d).format(v / 1e3) + ' mil';
   return pre + nf(0).format(v);
 }
 function fmt(v, un, curto) {
   if (v == null || isNaN(v)) return '–';
   switch (un) {
-    case 'R$ mil': return abrev(v * 1000, 'R$ ');
+    case 'R$ mil': return curto ? abrev(v * 1000, 'R$ ') : 'R$ ' + nf(0).format(v * 1000);
     case 'R$': return 'R$ ' + nf(v >= 1000 ? 0 : 2).format(v);
     case '%': return nf(1).format(v) + '%';
     case 'índice': case 'hab./km²': case 'por mil hab.': return nf(1).format(v);
     case 'salários mínimos': case 'moradores por domicílio': return nf(2).format(v);
     case 'pessoas': case 'unidades': case 'domicílios': case 'nascimentos': return curto ? abrev(v) : nf(0).format(v);
-    case 'km²': return nf(0).format(v);
+    case 'km²': return curto ? abrev(v) : nf(0).format(v);
     case 'posição': return nf(0).format(v) + 'º';
     case 'índice 0 a 1': return nf(2).format(v);
-    default: return nf(Math.abs(v) < 10 ? 2 : 0).format(v);
+    default: return curto && Math.abs(v) >= 1e4 ? abrev(v) : nf(Math.abs(v) < 10 ? 2 : 0).format(v);
   }
 }
-const UNL = { 'posição': 'posição (1 = melhor)', 'índice 0 a 1': 'de 0 a 1',  'R$ mil': 'reais', 'R$': 'reais', '%': 'percentual', 'índice': 'índice', 'salários mínimos': 'salários mínimos', 'por mil hab.': 'por mil habitantes', 'hab./km²': 'hab. por km²' };
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const per = (p) => (String(p).length === 6 ? MES[+String(p).slice(4) - 1] + '/' + String(p).slice(0, 4) : String(p));
-// ---------- gráficos (SVG próprio)
-function linhas(series, un, { w = 760, h = 280 } = {}) {
-  const P = [...new Set(series.flatMap(s => s.pts.map(p => p[0])))].sort();
-  if (P.length < 2) return '';
-  const vals = series.flatMap(s => s.pts.map(p => p[1])).filter(v => v != null);
-  let lo = Math.min(...vals), hi = Math.max(...vals);
-  if (lo > 0 && lo / hi < 0.6) lo = 0;
-  const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.1 || 1; lo -= lo === 0 ? 0 : pad; hi += pad;
-  const L = 66, R = 96, T = 16, B = 34, X = (i) => L + (w - L - R) * i / (P.length - 1), Y = (v) => T + (h - T - B) * (1 - (v - lo) / (hi - lo));
-  let g = '';
-  for (let k = 0; k <= 4; k++) {
-    const v = lo + (hi - lo) * k / 4, y = Y(v);
-    g += `<line x1="${L}" x2="${w - R}" y1="${y}" y2="${y}" stroke="#DDE3E6" stroke-width="1"/><text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#5B6670">${esc(fmt(v, un, true))}</text>`;
-  }
-  const ix = [0, Math.floor((P.length - 1) / 2), P.length - 1].filter((v, i, a) => a.indexOf(v) === i);
-  ix.forEach(i => g += `<text x="${X(i)}" y="${h - 10}" text-anchor="${i === 0 ? 'start' : i === P.length - 1 ? 'end' : 'middle'}" font-size="11" fill="#5B6670">${esc(per(P[i]))}</text>`);
-  const pos = Object.fromEntries(P.map((p, i) => [p, i]));
-  series.forEach(s => {
-    const pts = s.pts.filter(p => p[1] != null);
-    if (!pts.length) return;
-    const d = pts.map((p, j) => (j ? 'L' : 'M') + X(pos[p[0]]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
-    const u = pts[pts.length - 1];
-    g += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="${s.forte ? 3.2 : 2}" stroke-linejoin="round" stroke-linecap="round"${s.forte ? '' : ' opacity=".85"'}/>`;
-    g += `<circle cx="${X(pos[u[0]])}" cy="${Y(u[1])}" r="4.5" fill="${s.cor}"/><text x="${X(pos[u[0]]) + 8}" y="${Y(u[1]) + 4}" font-size="11.5" font-weight="700" fill="${s.cor}">${esc(fmt(u[1], un, true))}</text>`;
-  });
-  return `<svg class="graf" viewBox="0 0 ${w} ${h}" role="img">${g}</svg>`;
-}
-function spark(pts, cor) {
-  pts = pts.filter(p => p[1] != null);
-  if (pts.length < 2) return '<span class="sp"></span>';
-  const v = pts.map(p => p[1]), lo = Math.min(...v), hi = Math.max(...v), w = 140, h = 34;
-  const d = v.map((x, i) => (i ? 'L' : 'M') + (2 + (w - 4) * i / (v.length - 1)).toFixed(1) + ' ' + (h - 3 - (h - 6) * (hi === lo ? .5 : (x - lo) / (hi - lo))).toFixed(1)).join(' ');
-  return `<svg class="sp" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${cor}" stroke-width="2" stroke-linejoin="round"/></svg>`;
-}
-// ---------- dados
+const periodic = (i) => i.periodicidade || (String(i.periodos[0]).length === 6 ? 'Mensal' : i.periodos[0] === i.periodos[1] ? 'Ano único' : 'Anual');
+const disp = (i) => i.periodos[0] === i.periodos[1] ? per(i.periodos[0]) : `${per(i.periodos[0])}–${per(i.periodos[1])}`;
+const pk = (p) => String(p).length === 4 ? p + '00' : String(p), pkF = (p) => String(p).length === 4 ? p + '99' : String(p);
+const corTema = (k) => TEMAS[k].cor === '#F9B21B' ? '#D99A00' : TEMAS[k].cor;
+// ---------- início
 async function iniciar() {
   [CAT, TER] = await Promise.all([get('catalogo.json'), get('territorios.json')]);
   CAT.indicadores.forEach(i => IND[i.id] = i);
-  TER.forEach(t => TMAP[t.codigo] = t);
-  UFS = TER.filter(t => t.nivel === 'UF').sort((a, b) => a.uf.localeCompare(b.uf));
+  TER.forEach(t => { TMAP[t.codigo] = t; if (t.nivel === 'MU') (MUS[t.uf] = MUS[t.uf] || []).push(t); });
+  Object.values(MUS).forEach(a => a.sort((x, y) => x.nome.localeCompare(y.nome, 'pt')));
+  UFS = TER.filter(t => t.nivel === 'UF').sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
   window.addEventListener('hashchange', rota); rota();
 }
-const ser = (t, k) => { const s = t && t.s[k]; return s ? s[0].map((p, i) => [p, s[1][i]]) : []; };
-const ult = (pts) => { for (let i = pts.length - 1; i >= 0; i--) if (pts[i][1] != null) return pts[i]; return null; };
-const valEm = (pts, p) => { const x = pts.find(q => q[0] === p); return x ? x[1] : null; };
-function navOn() { }
 function rota() {
   const h = location.hash.replace(/^#\/?/, ''); const [cam, qs] = h.split('?'); const parts = cam.split('/');
   const q = Object.fromEntries(new URLSearchParams(qs || ''));
-  window.scrollTo(0, 0); navOn(parts[0]);
-  const r = ({ '': () => lugarPg('1', q), temas: () => lugarPg('1', q), tema: () => lugarPg('1', { ...q, tema: parts[1] }), i: () => indPg(parts[1], q), t: () => lugarPg(parts[1], q), baixar: baixarPg, metodo: metodoPg })[parts[0]] || (() => lugarPg('1', q));
-  Promise.resolve(r()).catch(e => { console.error(e); app.innerHTML = `<div class="wrap sec"><h2>Não encontramos esta página.</h2><p class="mut">${esc(e.message)}</p><a class="btn" href="#/">Voltar</a></div>`; });
+  window.scrollTo(0, 0); fecharBusca();
+  const r = ({ i: () => indPg(parts[1] || '', q), baixar: baixarPg, metodo: metodoPg, tema: () => listaPg({ tema: parts[1] }) })[parts[0]] || (() => listaPg(q));
+  Promise.resolve(r()).catch(e => { console.error(e); app.innerHTML = `<div class="wrap sec"><h2>Não encontramos esta página.</h2><p class="mut">${esc(e.message)}</p><a class="btn" href="#/">Voltar para os indicadores</a></div>`; });
 }
-// ---------- páginas
-const temasComDados = () => Object.keys(TEMAS).filter(k => CAT.indicadores.some(i => i.tema === k));
-const ATALHOS = ['35', '3550308', '5300108', '3304557', '2304400', '3106200', '4106902', '2927408', '1302603'];
-function contar(el) {   // números sobem até o valor final
-  const alvo = +el.dataset.v, un = el.dataset.u; if (isNaN(alvo)) return;
-  const t0 = performance.now(), dur = 650;
-  const passo = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(alvo * e, un); if (k < 1) requestAnimationFrame(passo); else el.textContent = fmt(alvo, un); };
-  requestAnimationFrame(passo);
+// ---------- lista de indicadores
+function listaPg(q) {
+  const temas = Object.keys(TEMAS);
+  let filtro = temas.includes(q.tema) ? q.tema : '';
+  app.innerHTML = `<section class="wrap lp">
+    <div class="lp-h"><div><div class="k">Base de dados Astat</div><h1>Indicadores</h1>
+      <p class="mut">${CAT.indicadores.length} indicadores para o Brasil, as 27 UFs e os 5.570 municípios. Clique no indicador para escolher os territórios, ver os gráficos e baixar a série histórica.</p></div></div>
+    <div class="lp-f"><input id="lf" class="inp" type="search" placeholder="Filtrar pelo nome, fonte ou tabela" aria-label="Filtrar indicadores">
+      <div class="chips"><button data-f="" class="on">Todos</button>${temas.map(k => `<button data-f="${k}" style="--tc:${corTema(k)}">${esc(TEMAS[k].nome)}</button>`).join('')}</div></div>
+    <table class="lt"><thead><tr><th>Indicador</th><th>Disponível</th><th>Periodicidade</th><th>Agregações</th></tr></thead><tbody id="lb"></tbody></table>
+    <p class="mut lp-n">Agregações: <b>Brasil</b> (total do país), <b>UF</b> (27 unidades da Federação), <b>Município</b> (5.570 municípios). Códigos do IBGE.</p></section>`;
+  const desenha = () => {
+    const f = norm($('#lf').value.trim());
+    let h = '';
+    temas.filter(k => !filtro || k === filtro).forEach(k => {
+      const ii = CAT.indicadores.filter(i => i.tema === k && (!f || norm(i.nome + ' ' + i.fonte + ' ' + i.id).includes(f)));
+      const br = [...(TEMAS[k].itens || []), ...(BREVE_EXTRA[k] || [])].filter(x => !f || norm(x).includes(f));
+      if (!ii.length && !br.length) return;
+      h += `<tr class="tg"><td colspan="4"><span class="dot" style="background:${TEMAS[k].cor}"></span>${esc(TEMAS[k].nome)} <small>${ii.length ? ii.length + ' indicador' + (ii.length > 1 ? 'es' : '') : 'em breve'}</small></td></tr>`;
+      h += ii.map(i => `<tr class="li" data-id="${i.id}"><td><a href="#/i/${i.id}">${esc(i.nome)}</a>${i.tipo === 'astat' ? '<span class="tag as">Astat</span>' : ''}${i.recortes?.length ? '<span class="tag of">com recortes</span>' : ''}<small>${esc(i.fonte)}</small></td>
+        <td class="mono">${esc(disp(i))}</td><td>${esc(periodic(i))}</td><td class="ags">${['BR', 'UF', 'MU'].map(n => `<span class="ag${i.niveis.includes(n) ? ' on' : ''}">${NIVN[n]}</span>`).join('')}</td></tr>`).join('');
+      h += br.map(x => `<tr class="li off"><td>${esc(x.split(' · ')[0])}<span class="tag eb">em breve</span></td><td class="mono">–</td><td>–</td><td class="mut">${esc(x.split(' · ')[1] || TEMAS[k].breve || '')}</td></tr>`).join('');
+    });
+    $('#lb').innerHTML = h || '<tr><td colspan="4" class="mut" style="padding:24px 8px">Nenhum indicador com esse nome.</td></tr>';
+  };
+  $$('.lp-f .chips button').forEach(b => { b.classList.toggle('on', b.dataset.f === filtro); b.onclick = () => { filtro = b.dataset.f; $$('.lp-f .chips button').forEach(x => x.classList.toggle('on', x === b)); history.replaceState(null, '', filtro ? '#/?tema=' + filtro : '#/'); desenha(); }; });
+  $('#lf').oninput = desenha;
+  $('#lb').onclick = (e) => { const tr = e.target.closest('tr.li[data-id]'); if (tr && !e.target.closest('a')) location.hash = '#/i/' + tr.dataset.id; };
+  desenha();
 }
-async function lugarPg(cod, q) {
-  const t0 = TMAP[cod]; if (!t0) throw new Error('Lugar não encontrado');
-  const vs = q.vs && TMAP[q.vs] && q.vs !== cod ? q.vs : null;
-  if (!app.querySelector('.lugar')) app.innerHTML = `<div class="wrap esq"><i class="e1"></i><i class="e2"></i><div class="kpis">${'<i class="e3"></i>'.repeat(4)}</div><div class="cards">${'<i class="e4"></i>'.repeat(6)}</div></div>`;
-  const [t, uf, br, b] = await Promise.all([get(`t/${cod}.json`), t0.nivel === 'MU' ? get(`t/${t0.uf_codigo}.json`) : null, cod === '1' ? null : get('t/1.json'), vs ? get(`t/${vs}.json`) : null]);
-  const ufT = t0.nivel === 'MU' ? TMAP[t0.uf_codigo] : null;
-  const refs = [vs ? { nome: TMAP[vs].nome + (TMAP[vs].nivel === 'MU' ? ' · ' + TMAP[vs].uf : ''), d: b, cor: '#F2551D', vs: true } : null, uf ? { nome: uf.nome, d: uf, cor: '#14245E' } : null, br ? { nome: 'Brasil', d: br, cor: '#8A949C' } : null].filter(Boolean);
-  const temas = temasComDados().filter(k => CAT.indicadores.some(i => i.tema === k && t.s[i.id]));
-  const filtro = temasComDados().includes(q.tema) ? q.tema : 'todos';
-  const inicio = cod === '1' && !vs;
-  const comparar = (i, u) => {
-    if (vs) { const v = valEm(ser(b, i.id), u[0]); return v != null ? `<span class="cmp vs"><i></i>${esc(TMAP[vs].nome)}: <b>${esc(fmt(v, i.unidade))}</b></span>` : `<span class="cmp vs"><i></i>${esc(TMAP[vs].nome)}: sem dado</span>`; }
-    if (EXT.has(i.unidade)) { const ufv = uf && valEm(ser(uf, i.id), u[0]); return ufv ? `<span class="cmp"><b>${nf(1).format(u[1] / ufv * 100)}%</b> do total da UF</span>` : ''; }
-    if (i.unidade === 'posição') return '';
-    return refs.filter(r => !r.vs).map(r => { const v = valEm(ser(r.d, i.id), u[0]); if (v == null) return '';
-      const d = v ? (u[1] / v - 1) * 100 : 0, pp = i.unidade === '%' ? u[1] - v : null;
-      const dif = pp != null ? (Math.abs(pp) < 0.05 ? 'igual' : `${nf(1).format(Math.abs(pp))} p.p. ${pp > 0 ? 'acima' : 'abaixo'}`) : (Math.abs(d) < 0.5 ? 'igual' : `${nf(0).format(Math.abs(d))}% ${d > 0 ? 'acima' : 'abaixo'}`);
-      const cl = dif === 'igual' ? '' : (pp ?? d) > 0 ? 'up' : 'dn';
-      return `<span class="cmp"><em class="${cl}">${dif === 'igual' ? '=' : cl === 'up' ? '▲' : '▼'} ${dif}</em> ${r.nome === 'Brasil' ? (dif === 'igual' ? 'ao Brasil' : 'do Brasil') : (dif === 'igual' ? 'à UF' : 'da UF')} (${esc(fmt(v, i.unidade))})</span>`; }).join('');
-  };
-  const kp = KPIS.filter(k => IND[k] && t.s[k]).map(k => {
-    const i = IND[k], u = ult(ser(t, k)); if (!u) return '';
-    return `<button class="kpi" style="--tc:${TEMAS[i.tema].cor}" onclick="Astat.abrir('${k}')"><span class="l">${esc(i.nome)}</span><span class="v" data-v="${u[1]}" data-u="${esc(i.unidade)}">${esc(fmt(u[1], i.unidade))}</span><span class="u">${esc(UNL[i.unidade] ?? i.unidade)} · ${esc(per(u[0]))}</span><span class="cmps">${comparar(i, u)}</span></button>`;
-  }).join('');
-  const cards = temas.map(k => {
-    const ii = CAT.indicadores.filter(i => i.tema === k && t.s[i.id]);
-    const tc = TEMAS[k].cor;
-    return `<div class="grupo" data-t="${k}"><div class="g-h"><span class="dot" style="background:${tc}"></span><h3>${esc(TEMAS[k].nome)}</h3></div><div class="cards">` + ii.map(i => {
-      const pts = ser(t, i.id), u = ult(pts); if (!u) return '';
-      return `<div class="card" data-i="${i.id}" style="--tc:${tc}" tabindex="0" role="button" aria-expanded="false"><div class="c-top"><span class="c-n">${esc(i.nome)}</span>${i.tipo === 'astat' ? '<span class="tag as">Astat</span>' : ''}</div>
-        <div class="c-v">${esc(fmt(u[1], i.unidade))}</div><div class="c-u">${esc(UNL[i.unidade] ?? i.unidade)} · ${esc(per(u[0]))}</div>${spark(pts.slice(-30), tc === '#F9B21B' ? '#D99A00' : tc)}<div class="c-c">${comparar(i, u)}</div><div class="c-x"></div></div>`;
-    }).join('') + (k === 'populacao' ? `<div class="card larga">${piramide(t)}</div>` : '') + '</div></div>';
-  }).join('');
-  const soUF = t0.nivel === 'MU' ? temasComDados().filter(k => !temas.includes(k) && CAT.indicadores.some(i => i.tema === k && i.niveis.includes('UF'))) : [];
-  const avisoUF = soUF.map(k => `<div class="grupo" data-t="${k}"><div class="g-h"><span class="dot" style="background:${TEMAS[k].cor}"></span><h3>${esc(TEMAS[k].nome)}</h3></div><a class="aviso" href="#/t/${t0.uf_codigo}?tema=${k}">Estes dados só existem por UF. Ver ${esc(TEMAS[k].nome.toLowerCase())} de ${esc(ufT?.nome || t0.uf)} →</a></div>`).join('');
-  const sub = t0.nivel === 'MU' ? `Município de ${esc(ufT?.nome || t0.uf)}` : t0.nivel === 'UF' ? 'UF' : `${CAT.indicadores.length} indicadores · 27 UFs · 5.570 municípios`;
-  app.innerHTML = `<div class="lugar">
-    ${inicio ? `<section class="hero"><div class="wrap"><div class="k">Base de dados Astat</div><h1>Os números do Brasil, de cada estado e de cada município.</h1>
-      <div class="hero-busca" onclick="Astat.abrirBusca()"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#14245E" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="#14245E" stroke-width="2.4" stroke-linecap="round"/></svg><span>Digite sua cidade ou seu estado</span><button class="btn yl" type="button">Buscar</button></div>
-      <div class="atalhos">${(() => { let u = null; try { u = localStorage.getItem('astat-ultimo'); } catch (e) { } return u && TMAP[u] ? `<a class="ult" href="#/t/${u}">↩ Voltar para ${esc(TMAP[u].nome)}</a>` : ''; })()}${ATALHOS.map(c => TMAP[c] ? `<a href="#/t/${c}">${esc(TMAP[c].nome)}${TMAP[c].nivel === 'MU' ? ' · ' + TMAP[c].uf : ' · UF'}</a>` : '').join('')}</div></div></section>` : ''}
-    <section class="wrap lh">
-      <div class="trilha"><a href="#/" class="${cod === '1' ? 'on' : ''}">Brasil</a>${ufT ? `<span>›</span><a href="#/t/${ufT.codigo}">${esc(ufT.nome)}</a>` : t0.nivel === 'UF' ? `<span>›</span><a class="on">${esc(t0.nome)}</a>` : ''}${t0.nivel === 'MU' ? `<span>›</span><a class="on">${esc(t0.nome)}</a>` : ''}</div>
-      <div class="lh-l"><div><h1 class="nome">${esc(t0.nome)}${vs ? ` <span class="x">×</span> <span class="vsn">${esc(TMAP[vs].nome)}</span>` : ''}</h1><div class="sub">${sub}</div></div>
-        <div class="acoes">${vs ? `<a class="btn sec2" href="#/t/${cod}">Parar de comparar ✕</a>` : `<button class="btn sec2" onclick="Astat.abrirBusca('${cod}')">Comparar com…</button>`}<button class="btn sec2" onclick="Astat.copiar(this)">Copiar link</button><button class="btn sec2" onclick="Astat.baixarTer('${cod}')">CSV</button></div></div>
-      <div class="kpis">${kp}</div>
-    </section>
-    <div class="chips-w"><div class="wrap chips"><button data-f="todos" class="${filtro === 'todos' ? 'on' : ''}">Todos os temas</button>${[...temas, ...soUF].map(k => `<button data-f="${k}" style="--tc:${TEMAS[k].cor}" class="${filtro === k ? 'on' : ''}">${esc(TEMAS[k].nome)}${soUF.includes(k) ? ' · UF' : ''}</button>`).join('')}${Object.entries(TEMAS).filter(([k, x]) => x.breve).map(([k, x]) => `<span class="breve" title="Em breve: ${esc(x.breve)}">${esc(x.nome)} · em breve</span>`).join('')}</div></div>
-    <section class="wrap grupos">${cards}${avisoUF}</section></div>`;
-  app.querySelectorAll('.kpi .v').forEach(contar);
-  if (cod !== '1') try { localStorage.setItem('astat-ultimo', cod); } catch (e) { }
-  const filtra = (f) => {
-    app.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x.dataset.f === f));
-    app.querySelectorAll('.grupo').forEach(g => g.hidden = f !== 'todos' && g.dataset.t !== f);
-    history.replaceState(null, '', `#/${cod === '1' ? '' : 't/' + cod}?` + new URLSearchParams(Object.entries({ tema: f === 'todos' ? '' : f, vs: vs || '' }).filter(([, x]) => x)).toString());
-  };
-  app.querySelectorAll('.chips button').forEach(x => x.onclick = () => filtra(x.dataset.f));
-  filtra(filtro);
-  const abrir = async (id) => {
-    let c = app.querySelector(`.card[data-i="${id}"]`);
-    if (!c) { filtra('todos'); c = app.querySelector(`.card[data-i="${id}"]`); }
-    if (!c) return;
-    const ja = c.classList.contains('aberto');
-    app.querySelectorAll('.card.aberto').forEach(x => { x.classList.remove('aberto'); x.setAttribute('aria-expanded', 'false'); x.querySelector('.c-x').innerHTML = ''; });
-    if (ja) return;
-    c.classList.add('aberto'); c.setAttribute('aria-expanded', 'true');
-    const i = IND[id], tc = TEMAS[i.tema].cor === '#F9B21B' ? '#D99A00' : TEMAS[i.tema].cor;
-    const s = [{ nome: t0.nome, cor: tc, forte: true, pts: ser(t, id) }];
-    refs.forEach(r => { if (r.vs || !EXT.has(i.unidade)) s.push({ nome: r.nome, cor: r.cor, pts: ser(r.d, id) }); });
-    const g = linhas(s.filter(x => x.pts.length), i.unidade);
-    const nivR = t0.nivel === 'BR' ? null : t0.nivel;
-    c.querySelector('.c-x').innerHTML = `<div class="leg">${s.filter(x => x.pts.length).map(x => `<span><i style="background:${x.cor}"></i>${esc(x.nome)}</span>`).join('')}</div>${g || '<p class="mut">Só há um período nesta série.</p>'}
-      <div class="c-pe"><span class="pos"></span><span class="nota">Fonte: ${esc(i.fonte)}.${i.nota ? ' ' + esc(i.nota) : ''}</span>
-      <a class="btn sec2" href="#/i/${id}?n=${nivR || (i.niveis.includes('UF') ? 'UF' : 'MU')}${t0.nivel === 'MU' ? '&uf=' + t0.uf : ''}" onclick="event.stopPropagation()">Ranking completo →</a></div>`;
-    c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    if (nivR && i.niveis.includes(nivR)) {
-      try {
-        const r = await get(`r/${id}_${nivR}.json`), u = ult(ser(t, id)), j = r.periodos.indexOf(u[0]); if (j < 0) return;
-        const asc = i.ordem === 'asc', vals = r.codigos.map((x, k) => [x, r.v[j][k]]).filter(x => x[1] != null);
-        const pos = (arr) => 1 + arr.filter(x => asc ? x[1] < u[1] : x[1] > u[1]).length;
-        let txt = nivR === 'UF' ? `<b>${pos(vals)}º</b> entre ${vals.length} UFs` : `<b>${pos(vals).toLocaleString('pt-BR')}º</b> entre ${vals.length.toLocaleString('pt-BR')} municípios do Brasil`;
-        if (nivR === 'MU') { const no = vals.filter(x => TMAP[x[0]]?.uf === t0.uf); txt += ` · <b>${pos(no)}º</b> entre ${no.length} de ${esc(t0.uf)}`; }
-        const el = c.querySelector('.pos'); if (el) el.innerHTML = txt + ` (${esc(per(u[0]))})`;
-      } catch (e) { }
-    }
-  };
-  Astat.abrir = abrir;
-  app.querySelectorAll('.card[data-i]').forEach(c => { c.onclick = (e) => { if (!e.target.closest('a,button')) abrir(c.dataset.i); }; c.onkeydown = (e) => { if (e.key === 'Enter') abrir(c.dataset.i); }; });
+// ---------- acesso aos dados
+async function rdat(ind, niv) {
+  const r = await get(`r/${ind}_${niv}.json`);
+  if (!r._ix) { r._ix = {}; r.codigos.forEach((c, k) => r._ix[c] = k); }
+  return r;
 }
-
+const padraoRec = (i) => i.recortes.find(r => /total/i.test(r)) || i.recortes[0];
+async function serie(ind, cod, rec) {
+  const i = IND[ind], t = TMAP[cod];
+  if (!i || !t || !i.niveis.includes(t.nivel)) return null;
+  if (i.recortes?.length || t.nivel === 'BR') {
+    const d = await get(`t/${cod}.json`), s = d.s[rec ? ind + '|' + rec : ind];
+    return s ? s[0].map((p, j) => [String(p), s[1][j]]) : null;
+  }
+  const r = await rdat(ind, t.nivel), k = r._ix[cod];
+  if (k == null) return null;
+  return r.periodos.map((p, j) => [String(p), r.v[j][k]]);
+}
+async function selPadrao(i) {
+  if (i.niveis.includes('BR')) return ['1'];
+  if (i.niveis.includes('UF')) return UFS.map(u => u.codigo);
+  try {
+    const r = await rdat(i.id, 'MU'), j = r.periodos.length - 1;
+    const ok = r.codigos.map((c, k) => [c, r.v[j][k]]).filter(x => x[1] != null);
+    if (ok.length <= 60) return ok.map(x => x[0]);
+    return ok.sort((a, b) => i.ordem === 'asc' ? a[1] - b[1] : b[1] - a[1]).slice(0, 10).map(x => x[0]);
+  } catch (e) { return []; }
+}
+// ---------- gráficos
+function grafLinha(series, un) {
+  const P = [...new Set(series.flatMap(s => s.pts.filter(p => p[1] != null).map(p => p[0])))].sort((a, b) => pk(a) < pk(b) ? -1 : 1);
+  if (P.length < 2) return null;
+  const vals = series.flatMap(s => s.pts.map(p => p[1])).filter(v => v != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (lo > 0 && lo / hi < 0.55) lo = 0;
+  const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.1 || 1; if (lo !== 0) lo -= pad; hi += pad;
+  const cw = ($('#out') || {}).clientWidth || 880, w = Math.max(340, Math.min(880, cw - 40)), h = w < 600 ? 300 : 330, rot = series.length <= 4 && w >= 600, L = 74, R = rot ? 104 : 24, T = 14, B = 34;
+  const X = (k) => L + (w - L - R) * k / (P.length - 1), Y = (v) => T + (h - T - B) * (1 - (v - lo) / (hi - lo));
+  if (un === 'posição') { const y0 = Y; lo = Math.min(...vals) - 0.5; hi = Math.max(...vals) + 0.5; }
+  const Yp = un === 'posição' ? (v) => T + (h - T - B) * ((v - lo) / (hi - lo)) : Y;   // posição: 1º no alto
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, y = Yp(v); g += `<line x1="${L}" x2="${w - R}" y1="${y}" y2="${y}" stroke="#E3E8EB"/><text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#5B6670">${esc(fmt(v, un, true))}</text>`; }
+  const nt = Math.min(P.length, w < 600 ? 4 : 7), ix = [...new Set(Array.from({ length: nt }, (_, k) => Math.round(k * (P.length - 1) / (nt - 1))))];
+  ix.forEach(k => g += `<line x1="${X(k)}" x2="${X(k)}" y1="${h - B}" y2="${h - B + 5}" stroke="#AEB7BD"/><text x="${X(k)}" y="${h - 12}" text-anchor="${k === 0 ? 'start' : k === P.length - 1 ? 'end' : 'middle'}" font-size="11" fill="#5B6670">${esc(per(P[k]))}</text>`);
+  const pos = Object.fromEntries(P.map((p, k) => [p, k]));
+  series.forEach(s => {
+    const pts = s.pts.filter(p => p[1] != null && pos[p[0]] != null); if (!pts.length) return;
+    let d = '', ant = -2;
+    pts.forEach(p => { const k = pos[p[0]]; d += (k === ant + 1 ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Yp(p[1]).toFixed(1); ant = k; });
+    g += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (pts.length === 1 || P.length < 30) g += pts.map(p => `<circle cx="${X(pos[p[0]])}" cy="${Yp(p[1])}" r="${P.length < 15 ? 3 : 2}" fill="${s.cor}"/>`).join('');
+    if (rot) { const u = pts[pts.length - 1]; g += `<text x="${X(pos[u[0]]) + 8}" y="${Yp(u[1]) + 4}" font-size="11.5" font-weight="700" fill="${s.cor}">${esc(fmt(u[1], un, true))}</text>`; }
+  });
+  const html = `<div class="gw"><svg class="graf" viewBox="0 0 ${w} ${h}" role="img">${g}<line class="hx" x1="0" x2="0" y1="${T}" y2="${h - B}" stroke="#14245E" stroke-dasharray="3 3" visibility="hidden"/><rect class="hov" x="${L}" y="${T}" width="${w - L - R}" height="${h - T - B}" fill="transparent"/></svg><div class="tip" hidden></div></div>`;
+  const bind = (el) => {
+    const svg = $('svg', el), rect = $('.hov', el), ln = $('.hx', el), tip = $('.tip', el);
+    const mapa = series.map(s => Object.fromEntries(s.pts.map(p => [p[0], p[1]])));
+    const mover = (ev) => {
+      const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) * w / b.width;
+      const k = Math.max(0, Math.min(P.length - 1, Math.round((x - L) / (w - L - R) * (P.length - 1)))), p = P[k];
+      ln.setAttribute('x1', X(k)); ln.setAttribute('x2', X(k)); ln.setAttribute('visibility', 'visible');
+      const it = series.map((s, j) => ({ s, v: mapa[j][p] })).filter(x => x.v != null).sort((a, c) => un === 'posição' ? a.v - c.v : c.v - a.v);
+      tip.innerHTML = `<b>${esc(per(p))}</b>` + it.map(x => `<div><i style="background:${x.s.cor}"></i><span>${esc(x.s.nome)}</span><em>${esc(fmt(x.v, un))}</em></div>`).join('');
+      tip.hidden = false;
+      const px = X(k) / w * b.width; tip.style.left = (px > b.width * 0.6 ? px - tip.offsetWidth - 14 : px + 14) + 'px';
+    };
+    rect.addEventListener('mousemove', mover);
+    rect.addEventListener('mouseleave', () => { tip.hidden = true; ln.setAttribute('visibility', 'hidden'); });
+  };
+  return { html, bind };
+}
+function barras(itens, un, de, ate) {
+  if (!itens.length) return '<p class="mut">Sem dado no período escolhido.</p>';
+  const asc = un === 'posição';
+  itens.sort((a, b) => asc ? a.v - b.v : b.v - a.v);
+  const mx = Math.max(...itens.map(x => Math.abs(x.v))) || 1, temVar = itens.some(x => x.var != null);
+  return `<div class="bars">${temVar ? `<div class="br hd"><span></span><span></span><span>${esc(per(ate))}</span><span>${un === '%' ? 'dif.' : 'var.'} ${esc(per(de))}→${esc(per(ate))}</span></div>` : ''}` + itens.map((x, k) => `<div class="br"><span class="n"><em>${k + 1}</em><i style="background:${x.cor}"></i>${esc(x.nome)}${x.p !== ate ? ` <small>(${esc(per(x.p))})</small>` : ''}</span>
+    <span class="b"><i style="width:${Math.max(1, asc ? (mx - x.v + 1) / mx * 100 : Math.abs(x.v) / mx * 100)}%;background:${x.cor}"></i></span><span class="v">${esc(fmt(x.v, un))}</span>
+    <span class="x ${x.var == null ? '' : x.var > 0 ? 'up' : x.var < 0 ? 'dn' : ''}">${x.var == null ? '' : (x.var > 0 ? '+' : '') + nf(1).format(x.var) + (un === '%' ? ' p.p.' : '%')}</span></div>`).join('') + '</div>';
+}
+function quebras(vs) {   // 5 classes por quantis
+  const s = [...vs].sort((a, b) => a - b), q = (f) => s[Math.min(s.length - 1, Math.floor(f * s.length))];
+  return [q(.2), q(.4), q(.6), q(.8)];
+}
+function mapaUF(r, j, un, sel, ordem) {
+  const vals = r.codigos.map((c, k) => [c, r.v[j][k]]).filter(x => x[1] != null && TMAP[x[0]]);
+  if (!vals.length) return '<p class="mut">Sem dado por UF neste período.</p>';
+  const qb = quebras(vals.map(x => x[1])), cls = (v) => { let k = qb.filter(b => v >= b).length; if (ordem === 'asc') k = 4 - k; return k; };
+  const T = 64, G = 6, V = Object.fromEntries(vals);
+  const tiles = UFS.map(u => { const [c, rw] = POS[u.uf], v = V[u.codigo], k = v == null ? -1 : cls(v);
+    return `<button class="tl${sel.has(u.codigo) ? ' on' : ''}" data-uf="${u.codigo}" style="left:${c * (T + G)}px;top:${rw * (T + G)}px;background:${k < 0 ? '#EEF2F3' : ESCALA[k]};color:${k >= 2 ? '#fff' : '#141414'}" title="${esc(u.nome)}: ${esc(fmt(v, un))}"><b>${u.uf}</b><span>${esc(fmt(v, un, true))}</span></button>`; }).join('');
+  const lim = [Math.min(...vals.map(x => x[1])), ...qb, Math.max(...vals.map(x => x[1]))];
+  const leg = ESCALA.map((c, k) => { const kk = ordem === 'asc' ? 4 - k : k; return `<span><i style="background:${c}"></i>${esc(fmt(lim[kk], un, true))} a ${esc(fmt(lim[kk + 1], un, true))}</span>`; }).join('');
+  const rk = vals.slice().sort((a, b) => ordem === 'asc' ? a[1] - b[1] : b[1] - a[1]);
+  return `<div class="mapa"><div class="tiles" style="width:${7 * (T + G)}px;height:${9 * (T + G)}px">${tiles}</div>
+    <div class="m-l"><div class="leg2">${leg}</div><p class="mut" style="font-size:13px;margin:10px 0 0">Classes por quintis: cada cor reúne cerca de 1/5 das UFs. Clique numa UF para incluir ou tirar da seleção.</p>
+    <ol class="m-rk">${rk.map(([c, v]) => `<li class="${sel.has(c) ? 'on' : ''}"><span>${esc(TMAP[c].nome)}</span><b>${esc(fmt(v, un))}</b></li>`).join('')}</ol></div></div>`;
+}
 function piramide(t) {
   const ks = Object.keys(t.s).filter(k => k.startsWith('pop_idade_sexo|'));
-  if (!ks.length) return '';
+  if (!ks.length) return '<p class="mut">Sem dado.</p>';
   const M = {};
   ks.forEach(k => { const ps = k.split('|')[1].split(' · '), sx = ps.find(x => x === 'Homens' || x === 'Mulheres'), id = ps.find(x => x !== sx); if (sx && id) (M[id] = M[id] || {})[sx] = t.s[k][1][0] || 0; });
   const ids = Object.keys(M).sort((a, b) => parseInt(b) - parseInt(a));
   const tot = ids.reduce((a, id) => a + (M[id].Homens || 0) + (M[id].Mulheres || 0), 0) || 1;
   const mx = Math.max(...ids.flatMap(id => [M[id].Homens || 0, M[id].Mulheres || 0])) / tot * 100 || 1;
-  return `<div class="painel"><h3>Pirâmide etária · Censo 2022</h3><div class="leg"><span><i style="background:var(--az)"></i>Homens</span><span><i style="background:var(--or)"></i>Mulheres</span><span class="mut">% da população total, por idade em anos</span></div>
-   <div class="pir">${ids.map(id => { const h = (M[id].Homens || 0) / tot * 100, m = (M[id].Mulheres || 0) / tot * 100;
-     return `<div class="b h" style="width:${h / mx * 100}%" title="Homens, ${esc(id)}: ${nf(1).format(h)}%"></div><div class="id">${esc(id)}</div><div class="b m" style="width:${m / mx * 100}%" title="Mulheres, ${esc(id)}: ${nf(1).format(m)}%"></div>`; }).join('')}</div></div>`;
+  return `<div class="leg"><span><i style="background:var(--az)"></i>Homens</span><span><i style="background:var(--or)"></i>Mulheres</span><span class="mut">% da população, por idade</span></div><div class="pir">${ids.map(id => { const h = (M[id].Homens || 0) / tot * 100, m = (M[id].Mulheres || 0) / tot * 100;
+    return `<div class="b h" style="width:${h / mx * 100}%" title="Homens, ${esc(id)}: ${nf(1).format(h)}%"></div><div class="id">${esc(id)}</div><div class="b m" style="width:${m / mx * 100}%" title="Mulheres, ${esc(id)}: ${nf(1).format(m)}%"></div>`; }).join('')}</div>`;
 }
-async function indPg(id, q) {
-  const i = IND[id]; if (!i) throw new Error('Indicador não encontrado');
-  const tm = TEMAS[i.tema], nivs = i.niveis.filter(n => n !== 'BR');
-  const n = nivs.includes(q.n) ? q.n : (nivs.includes('MU') ? 'MU' : nivs[0]);
+// ---------- página do indicador
+let estado = null;
+async function indPg(ids, q) {
+  const inds = [...new Set(ids.split(','))].filter(x => IND[x]);
+  if (!inds.length) throw new Error('Indicador não encontrado');
   app.innerHTML = `<div class="wrap carregando">Carregando…</div>`;
-  const [r, br] = await Promise.all([get(`r/${id}_${n}.json`), get('t/1.json')]);
-  const p = r.periodos.includes(q.p) ? q.p : r.periodos[r.periodos.length - 1];
-  const vals = r.v[r.periodos.indexOf(p)];
-  let rows = r.codigos.map((c, j) => ({ c, v: vals[j], t: TMAP[c] })).filter(x => x.v != null && x.t);
-  if (n === 'MU' && q.uf) rows = rows.filter(x => x.t.uf === q.uf);
-  const asc = i.ordem === 'asc'; rows.sort((a, b) => asc ? a.v - b.v : b.v - a.v); rows.forEach((x, j) => x.pos = j + 1);
-  const brv = valEm(ser(br, id), p), mx = Math.max(...rows.map(x => Math.abs(x.v)), Math.abs(brv || 0)) || 1;
-  const larg = (v) => asc ? (mx - v + 1) / mx * 100 : Math.abs(v) / mx * 100;
-  const set = (k, v) => { const o = { n, p, uf: q.uf || '', ...{ [k]: v } }; if (k === 'n') { o.uf = ''; } location.hash = `#/i/${id}?` + new URLSearchParams(Object.entries(o).filter(([, x]) => x)).toString(); };
-  Astat.set = set;
-  let lim = 60;
-  const desenha = (filtro = '') => {
-    const f = norm(filtro), lista = rows.filter(x => !f || norm(x.t.nome).includes(f));
-    $('#rank').innerHTML = (brv != null && !f ? `<div class="rk ref"><span class="p">BR</span><span class="n">Brasil</span><span class="bar"><i style="width:${Math.abs(brv) / mx * 100}%;background:#14245E"></i></span><span class="v">${esc(fmt(brv, i.unidade))}</span></div>` : '') +
-      lista.slice(0, lim).map(x => `<a class="rk" href="#/t/${x.c}"><span class="p">${x.pos}º</span><span class="n">${esc(x.t.nome)}${n === 'MU' ? `<small>${esc(x.t.uf)}</small>` : ''}</span><span class="bar"><i style="width:${larg(x.v)}%"></i></span><span class="v">${esc(fmt(x.v, i.unidade))}</span></a>`).join('') +
-      (lista.length > lim ? `<button class="btn sec2 mais" onclick="Astat.mais()">Mostrar mais (${lista.length - lim} restantes)</button>` : '') +
-      (!lista.length ? '<p class="mut">Nenhum resultado.</p>' : '');
+  const i0 = IND[inds[0]];
+  const st = estado = { inds, sel: [], de: q.de || '', ate: q.ate || '', v: ['linha', 'comparar', 'tabela', 'mapa'].includes(q.v) ? q.v : 'linha', rec: {}, mp: q.mp || '', muUF: '', tok: 0 };
+  inds.forEach(id => { const i = IND[id]; if (i.recortes?.length) st.rec[id] = i.recortes.includes(q['r_' + id]) ? q['r_' + id] : padraoRec(i); });
+  st.sel = q.t != null ? q.t.split(',').filter(c => TMAP[c]) : await selPadrao(i0);
+  const niv = new Set(inds.flatMap(id => IND[id].niveis));
+  app.innerHTML = `<div class="wrap ip">
+    <div class="crumb"><a href="#/">Indicadores</a> / <a href="#/?tema=${i0.tema}">${esc(TEMAS[i0.tema].nome)}</a></div>
+    <div class="ip-h"><h1>${esc(i0.nome)}</h1>
+      <dl class="ficha2"><div><dt>Fonte</dt><dd>${esc(i0.fonte)}</dd></div><div><dt>Unidade</dt><dd>${esc(i0.unidade)}</dd></div><div><dt>Periodicidade</dt><dd>${esc(periodic(i0))}</dd></div>
+        <div><dt>Disponível</dt><dd>${esc(disp(i0))}</dd></div><div><dt>Agregações</dt><dd>${i0.niveis.map(n => NIVN[n]).join(' · ')}</dd></div><div><dt>Tipo</dt><dd>${i0.tipo === 'astat' ? 'Conta Astat' : 'Dado oficial'}</dd></div></dl>
+      ${i0.nota ? `<p class="nota">${esc(i0.nota)}</p>` : ''}${i0.id.startsWith('idx001') ? `<p class="nota">Dados por setor censitário: <a href="${D}indice001_setores.csv.gz">indice001_setores.csv.gz</a></p>` : ''}</div>
+    <div class="ip-g">
+      <aside class="sel" id="sel">
+        ${niv.has('BR') ? `<div class="s-b"><h4>Brasil</h4><label class="ck"><input type="checkbox" data-c="1"> Brasil</label></div>` : ''}
+        ${niv.has('UF') ? `<div class="s-b"><div class="s-h"><h4>Unidades da Federação</h4><button data-a="ufall">todas</button><button data-a="ufnone">nenhuma</button></div>
+          <div class="ufg">${UFS.slice().sort((a, b) => a.uf.localeCompare(b.uf)).map(u => `<button data-c="${u.codigo}" title="${esc(u.nome)}">${u.uf}</button>`).join('')}</div></div>` : ''}
+        ${niv.has('MU') ? `<div class="s-b"><h4>Municípios</h4>
+          <div class="mu-s"><input id="mu-q" class="inp" type="search" placeholder="Pesquisar pelo nome" autocomplete="off" aria-label="Pesquisar município"><ul id="mu-r" class="mu-r" hidden></ul></div>
+          <select id="mu-uf" aria-label="Escolher a UF"><option value="">ou escolha a UF…</option>${UFS.map(u => `<option value="${u.uf}">${esc(u.nome)} (${u.uf})</option>`).join('')}</select>
+          <div id="mu-l"></div></div>` : ''}
+        <p class="mut s-n">Os gráficos aparecem conforme você seleciona. Pode misturar Brasil, UFs e municípios.</p>
+      </aside>
+      <section class="res">
+        <div class="bx2"><span class="lb">Indicadores</span><div id="inds" class="pills"></div><button class="btn sm sec2" id="add">+ Adicionar indicador</button></div>
+        <div class="bx2"><span class="lb">Seleção</span><div id="chips" class="pills"></div></div>
+        <div id="tool" class="tool"></div>
+        <div id="out"></div>
+      </section></div></div>`;
+  // seleção
+  const tog = (c, on) => { const k = st.sel.indexOf(c); if (on == null) on = k < 0; if (on && k < 0) st.sel.push(c); if (!on && k >= 0) st.sel.splice(k, 1); };
+  const sinc = () => {
+    const S = new Set(st.sel);
+    $$('#sel [data-c]').forEach(e => e.type === 'checkbox' ? e.checked = S.has(e.dataset.c) : e.classList.toggle('on', S.has(e.dataset.c)));
+    $$('#sel .mu-r li[data-c]').forEach(e => e.classList.toggle('on', S.has(e.dataset.c)));
   };
-  Astat.mais = () => { lim += 200; desenha($('#filtro').value); };
-  const tit = n === 'MU' ? (q.uf ? `Municípios de ${UFS.find(u => u.uf === q.uf)?.nome}` : 'Todos os municípios') : 'Estados';
-  app.innerHTML = `<section class="wrap sec" style="--tc:${tm.cor === '#F9B21B' ? '#D99A00' : tm.cor}">
-    <div class="crumb"><a href="#/">Brasil</a> / <a href="#/?tema=${i.tema}">${esc(tm.nome)}</a> / ${esc(i.nome)}</div>
-    <span class="pill" style="background:${tm.cor};color:${tm.claro ? '#141414' : '#fff'}">${esc(tm.nome)}</span>${i.tipo === 'astat' ? ' <span class="pill" style="background:var(--yl)">Conta Astat</span>' : ''}
-    <h1 style="margin-top:14px;font-size:clamp(32px,4.4vw,56px)">${esc(i.nome)}</h1>
-    <div class="info"><div>
-      <div class="ctrl">
-        ${nivs.length > 1 ? `<div class="seg">${nivs.map(x => `<button class="${x === n ? 'on' : ''}" onclick="Astat.set('n','${x}')">${x === 'MU' ? 'Municípios' : 'Estados'}</button>`).join('')}</div>` : ''}
-        <select aria-label="Período" onchange="Astat.set('p',this.value)">${r.periodos.slice().reverse().map(x => `<option value="${x}"${x === p ? ' selected' : ''}>${esc(per(x))}</option>`).join('')}</select>
-        ${n === 'MU' ? `<select aria-label="UF" onchange="Astat.set('uf',this.value)"><option value="">Todas as UFs</option>${UFS.map(u => `<option value="${u.uf}"${u.uf === q.uf ? ' selected' : ''}>${esc(u.uf)} · ${esc(u.nome)}</option>`).join('')}</select>` : ''}
-        <input id="filtro" class="inp" type="search" placeholder="Filtrar pelo nome" aria-label="Filtrar pelo nome">
-      </div>
-      <p class="mut" style="margin:6px 0 0;font-size:14px">${esc(tit)} · ${esc(per(p))} · ${rows.length.toLocaleString('pt-BR')} com dado · ${esc(UNL[i.unidade] ?? i.unidade)}</p>
-      <div id="rank" class="rank"></div>
-    </div>
-    <aside><dl class="ficha"><dt>Fonte</dt><dd>${esc(i.fonte)}</dd><dt>Tipo</dt><dd>${i.tipo === 'astat' ? 'Conta da Astat, com dados oficiais' : 'Dado oficial'}</dd>
-      <dt>Unidade</dt><dd>${esc(i.unidade)}</dd><dt>Cobertura</dt><dd>${i.niveis.map(x => NIV[x]).join(', ')}<br>${esc(per(i.periodos[0]))} a ${esc(per(i.periodos[1]))}</dd>
-      ${i.nota ? `<dt>Nota</dt><dd>${esc(i.nota)}</dd>` : ''}${id.startsWith('idx001') ? `<dt>Dados por setor censitário</dt><dd><a href="${D}indice001_setores.csv.gz">indice001_setores.csv.gz</a></dd>` : ''}<dt>Atualizado em</dt><dd>${esc(CAT.atualizado.split('-').reverse().join('/'))}</dd></dl>
-      <button class="btn" style="margin-top:14px;width:100%;justify-content:center" onclick="Astat.baixarRank()">Baixar esta tabela (CSV)</button></aside></div></section>`;
-  desenha(); $('#filtro').oninput = (e) => desenha(e.target.value);
-  Astat.baixarRank = () => csv(`${id}_${n}${q.uf ? '_' + q.uf : ''}_${p}.csv`, [['posicao', 'codigo', 'nome', 'uf', 'periodo', id + ' (' + i.unidade + ')']].concat(rows.map(x => [x.pos, x.c, x.t.nome, x.t.uf, p, x.v])));
+  st.mudou = () => { sinc(); atualiza(); };
+  $('#sel').addEventListener('change', (e) => { if (e.target.dataset.c) { tog(e.target.dataset.c, e.target.checked); st.mudou(); } });
+  $('#sel').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.c) { tog(b.dataset.c); st.mudou(); }
+    else if (b.dataset.a === 'ufall') { UFS.forEach(u => tog(u.codigo, true)); st.mudou(); }
+    else if (b.dataset.a === 'ufnone') { UFS.forEach(u => tog(u.codigo, false)); st.mudou(); }
+    else if (b.dataset.a === 'muall') { muLista().forEach(t => tog(t.codigo, true)); st.mudou(); }
+    else if (b.dataset.a === 'munone') { (MUS[st.muUF] || []).forEach(t => tog(t.codigo, false)); st.mudou(); }
+  });
+  // municípios: com dado no indicador principal (quando há arquivo por município)
+  let muOk = null;
+  if (niv.has('MU')) {
+    const im = inds.map(x => IND[x]).find(i => i.niveis.includes('MU') && !i.recortes?.length);
+    if (im) try { const r = await rdat(im.id, 'MU'); muOk = new Set(r.codigos.filter((c, k) => r.v.some(l => l[k] != null))); } catch (e) { }
+    if (muOk && muOk.size === 0) muOk = null;
+  }
+  const muLista = () => (MUS[st.muUF] || []).filter(t => !muOk || muOk.has(t.codigo) || st.sel.includes(t.codigo));
+  const desenhaMu = () => {
+    const f = norm(($('#mu-f') || {}).value || ''), L = muLista().filter(t => !f || norm(t.nome).includes(f));
+    $('#mu-it').innerHTML = L.map(t => `<label class="ck"><input type="checkbox" data-c="${t.codigo}"${st.sel.includes(t.codigo) ? ' checked' : ''}> ${esc(t.nome)}</label>`).join('') || '<p class="mut" style="font-size:13px">Nenhum município.</p>';
+  };
+  if ($('#mu-uf')) {
+    $('#mu-uf').onchange = (e) => {
+      st.muUF = e.target.value;
+      if (!st.muUF) { $('#mu-l').innerHTML = ''; return; }
+      const n = muLista().length;
+      $('#mu-l').innerHTML = `<div class="mu-h"><input id="mu-f" class="inp" type="search" placeholder="Filtrar ${n} municípios de ${st.muUF}" aria-label="Filtrar municípios"><div><button data-a="muall">marcar todos</button><button data-a="munone">desmarcar</button></div></div><div id="mu-it" class="mu-l"></div>`;
+      $('#mu-f').oninput = desenhaMu; desenhaMu();
+    };
+    let ms = [];
+    const busca = () => {
+      const f = norm($('#mu-q').value.trim()), ul = $('#mu-r');
+      if (f.length < 2) { ul.hidden = true; return; }
+      ms = TER.filter(t => t.nivel === 'MU' && (!muOk || muOk.has(t.codigo)) && norm(t.nome).includes(f)).sort((a, b) => (norm(b.nome).startsWith(f) - norm(a.nome).startsWith(f)) || a.nome.length - b.nome.length).slice(0, 10);
+      ul.innerHTML = ms.map(t => `<li data-c="${t.codigo}" class="${st.sel.includes(t.codigo) ? 'on' : ''}">${esc(t.nome)} <small>${t.uf}</small></li>`).join('') || '<li class="vz">Nenhum município com dado.</li>';
+      ul.hidden = false;
+    };
+    $('#mu-q').oninput = busca; $('#mu-q').onfocus = busca;
+    $('#mu-r').onmousedown = (e) => { e.preventDefault(); const li = e.target.closest('li[data-c]'); if (li) { tog(li.dataset.c); st.mudou(); } };
+    $('#mu-q').onblur = () => setTimeout(() => $('#mu-r').hidden = true, 120);
+    $('#mu-q').onkeydown = (e) => { if (e.key === 'Enter' && ms[0]) { tog(ms[0].codigo, true); $('#mu-q').value = ''; $('#mu-r').hidden = true; st.mudou(); } };
+  }
+  $('#add').onclick = () => abrirBusca((id) => { if (!st.inds.includes(id)) { st.inds.push(id); const i = IND[id]; if (i.recortes?.length) st.rec[id] = padraoRec(i); } location.hash = urlEstado(); });
+  $('#inds').onclick = (e) => { const b = e.target.closest('[data-x]'); if (b) { st.inds = st.inds.filter(x => x !== b.dataset.x); location.hash = urlEstado(); } };
+  $('#chips').onclick = (e) => { const b = e.target.closest('[data-x]'); if (b) { tog(b.dataset.x, false); st.mudou(); } else if (e.target.closest('[data-a=limpar]')) { st.sel = []; st.mudou(); } };
+  sinc(); atualiza();
 }
-// ---------- baixar
+function urlEstado() {
+  const st = estado, o = { t: st.sel.join(','), de: st.de, ate: st.ate, v: st.v === 'linha' ? '' : st.v, mp: st.v === 'mapa' ? st.mp : '' };
+  Object.entries(st.rec).forEach(([k, r]) => { if (st.inds.includes(k)) o['r_' + k] = r; });
+  return `#/i/${st.inds.join(',')}?` + new URLSearchParams(Object.entries(o).filter(([k, x]) => x || k === 't')).toString();
+}
+async function atualiza() {
+  const st = estado, tok = ++st.tok;
+  history.replaceState(null, '', urlEstado());
+  const corDe = (c) => CORES[st.sel.indexOf(c) % CORES.length];
+  $('#inds').innerHTML = st.inds.map(id => `<span class="pl"><i style="background:${corTema(IND[id].tema)}"></i>${esc(IND[id].nome)}${st.inds.length > 1 ? `<button data-x="${id}" aria-label="Tirar">×</button>` : ''}</span>`).join('');
+  $('#chips').innerHTML = st.sel.length ? st.sel.map((c, k) => `<span class="pl"><i style="background:${k < MAXG ? corDe(c) : '#C5CDD2'}"></i>${esc(TMAP[c].nome)}${TMAP[c].nivel === 'MU' ? ` <small>${TMAP[c].uf}</small>` : TMAP[c].nivel === 'UF' ? ' <small>UF</small>' : ''}<button data-x="${c}" aria-label="Tirar">×</button></span>`).join('') + (st.sel.length > 1 ? '<button class="lk" data-a="limpar">limpar</button>' : '')
+    : '<span class="mut" style="font-size:14px">Nada selecionado. Marque à esquerda.</span>';
+  // dados
+  const temUF = st.inds.some(id => IND[id].niveis.includes('UF'));
+  const lim = (id) => IND[id].recortes?.length ? 60 : 5600;
+  const D2 = await Promise.all(st.inds.map(async id => {
+    const cods = st.sel.slice(0, lim(id));
+    const ss = await Promise.all(cods.map(async c => ({ c, pts: await serie(id, c, st.rec[id]).catch(() => null) })));
+    let mapa = null; if (temUF && IND[id].niveis.includes('UF') && !IND[id].recortes?.length) mapa = await rdat(id, 'UF').catch(() => null);
+    const pir = id === 'pop_idade_sexo' ? await Promise.all(st.sel.slice(0, 4).map(async c => ({ nome: TMAP[c].nome + (TMAP[c].nivel === 'MU' ? ' · ' + TMAP[c].uf : ''), t: await get(`t/${c}.json`) }))) : [];
+    return { id, ss, mapa, pir, cortado: st.sel.length > cods.length };
+  }));
+  if (tok !== st.tok) return;
+  const P = [...new Set(D2.flatMap(d => [...d.ss.flatMap(s => (s.pts || []).filter(p => p[1] != null).map(p => p[0])), ...(st.v === 'mapa' && d.mapa ? d.mapa.periodos.map(String) : [])]))].sort((a, b) => pk(a) < pk(b) ? -1 : pk(a) > pk(b) ? 1 : a.length - b.length);
+  if (st.de && !P.includes(st.de)) st.de = ''; if (st.ate && !P.includes(st.ate)) st.ate = '';
+  const de = st.de || P[0], ate = st.ate || P[P.length - 1];
+  const dentro = (p) => pk(p) >= pk(de) && pk(p) <= pkF(ate);
+  const views = [['linha', 'Linha'], ['comparar', 'Comparar'], ['tabela', 'Tabela'], ...(temUF ? [['mapa', 'Mapa das UFs']] : [])];
+  if (!temUF && st.v === 'mapa') st.v = 'linha';
+  $('#tool').innerHTML = `<div class="seg">${views.map(([k, n]) => `<button data-v="${k}" class="${st.v === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    ${P.length > 1 && st.v !== 'mapa' ? `<label class="pd">De <select id="de">${P.map(p => `<option value="${p}"${p === de ? ' selected' : ''}>${esc(per(p))}</option>`).join('')}</select></label><label class="pd">até <select id="ate">${P.map(p => `<option value="${p}"${p === ate ? ' selected' : ''}>${esc(per(p))}</option>`).join('')}</select></label>` : ''}
+    <span class="esp"></span><span class="dls"><button class="btn sm" id="dl"${st.sel.length ? '' : ' disabled'} title="Todos os períodos do intervalo, para os territórios selecionados">↓ CSV da seleção</button><button class="btn sm sec2" id="dla" title="Todos os territórios e todos os períodos">↓ Indicador completo</button><button class="btn sm sec2" id="cp">Copiar link</button></span>`;
+  $$('#tool [data-v]').forEach(b => b.onclick = () => { st.v = b.dataset.v; atualiza(); });
+  if ($('#de')) { $('#de').onchange = (e) => { st.de = e.target.value === P[0] ? '' : e.target.value; if (st.ate && pk(st.de) > pk(st.ate)) st.ate = ''; atualiza(); }; $('#ate').onchange = (e) => { st.ate = e.target.value === P[P.length - 1] ? '' : e.target.value; if (st.de && st.ate && pk(st.de) > pk(st.ate)) st.de = ''; atualiza(); }; }
+  $('#cp').onclick = (e) => copiar(e.target);
+  $('#dl').onclick = () => baixarSel(D2, de, ate);
+  $('#dla').onclick = (e) => baixarTudo(e.target);
+  // saída
+  const S = new Set(st.sel);
+  const blocos = D2.map(d => {
+    const i = IND[d.id], un = i.unidade;
+    const ok = d.ss.filter(s => s.pts && s.pts.some(p => p[1] != null && dentro(p[0])));
+    const sem = d.ss.filter(s => !s.pts || !s.pts.some(p => p[1] != null)).map(s => TMAP[s.c].nome);
+    const faltaNiv = [...new Set(d.ss.filter(s => !i.niveis.includes(TMAP[s.c].nivel)).map(s => TMAP[s.c].nivel))];
+    const cab = `<div class="pn-h">${st.inds.length > 1 ? `<h3><i style="background:${corTema(i.tema)}"></i>${esc(i.nome)}</h3>` : ''}<span class="un">${esc(un)}</span>
+      ${i.recortes?.length && (d.id !== 'pop_idade_sexo' || st.v === 'tabela') ? `<select data-rec="${d.id}" aria-label="Recorte">${i.recortes.map(r => `<option${r === st.rec[d.id] ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}</div>`;
+    let corpo = '', bind = null;
+    if (st.v === 'mapa') {
+      if (!d.mapa) corpo = `<p class="mut">${i.recortes?.length ? 'O mapa não está disponível para indicadores com recortes.' : 'Este indicador não existe por UF.'}</p>`;
+      else {
+        const ps = d.mapa.periodos.map(String), p = ps.includes(st.mp) ? st.mp : ps[ps.length - 1], j = ps.indexOf(p);
+        corpo = `${ps.length > 1 ? `<div class="mp-c"><button class="btn sm sec2" data-play="${d.id}">▶ Animar</button><input type="range" min="0" max="${ps.length - 1}" value="${j}" data-mp="${d.id}" aria-label="Período"><b class="mono">${esc(per(p))}</b></div>` : `<div class="mp-c"><b class="mono">${esc(per(p))}</b></div>`}` + mapaUF(d.mapa, j, un, S, i.ordem);
+      }
+    } else if (d.id === 'pop_idade_sexo' && st.v !== 'tabela') {
+      corpo = d.pir.length ? `<div class="pirs">${d.pir.map(x => `<div><h4>${esc(x.nome)}</h4>${piramide(x.t)}</div>`).join('')}</div>${st.sel.length > 4 ? '<p class="mut" style="font-size:13px">Pirâmides dos 4 primeiros da seleção. A tabela e o CSV trazem todos (escolha o recorte acima).</p>' : ''}` : '<p class="vazio">Selecione territórios ao lado.</p>';
+    } else if (!ok.length) corpo = `<p class="vazio">${st.sel.length ? 'Sem dado para a seleção neste período.' : 'Selecione Brasil, UFs ou municípios ao lado para ver o gráfico.'}</p>`;
+    else if (st.v === 'tabela') {
+      const ps = P.filter(dentro), rows = ok.map(s => ({ s, m: Object.fromEntries(s.pts) }));
+      corpo = `<div class="tw"><table class="tb"><thead><tr><th>Território</th><th>Código</th>${ps.map(p => `<th>${esc(per(p))}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 400).map(x => `<tr><td>${esc(TMAP[x.s.c].nome)}${TMAP[x.s.c].nivel === 'MU' ? ` <small>${TMAP[x.s.c].uf}</small>` : ''}</td><td class="mono">${x.s.c}</td>${ps.map(p => `<td>${esc(fmt(x.m[p], un))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length > 400 ? `<p class="mut" style="font-size:13px">Mostrando 400 de ${rows.length}. O CSV traz todos.</p>` : ''}`;
+    } else {
+      const umP = P.filter(dentro).length < 2;
+      if (st.v === 'comparar' || umP) {
+        const it = ok.map(s => { const pts = s.pts.filter(p => p[1] != null && dentro(p[0])), u = pts[pts.length - 1], a = pts[0];
+          const vr = a && u && a[0] !== u[0] ? (un === '%' ? u[1] - a[1] : un === 'posição' ? null : a[1] ? (u[1] / a[1] - 1) * 100 : null) : null;
+          return { nome: TMAP[s.c].nome + (TMAP[s.c].nivel === 'MU' ? ' · ' + TMAP[s.c].uf : ''), cor: st.sel.indexOf(s.c) < MAXG ? corDe(s.c) : '#8A949C', v: u[1], p: u[0], var: vr }; });
+        corpo = (umP && st.v === 'linha' ? '<p class="mut" style="font-size:13px">Só há um período no intervalo; mostrando a comparação.</p>' : '') + barras(it, un, de, ate);
+      } else {
+        const sg = ok.filter(s => st.sel.indexOf(s.c) < MAXG).map(s => ({ nome: TMAP[s.c].nome + (TMAP[s.c].nivel === 'MU' ? ' · ' + TMAP[s.c].uf : ''), cor: corDe(s.c), pts: s.pts.filter(p => dentro(p[0])) }));
+        const g = grafLinha(sg, un);
+        if (g) { corpo = `<div class="leg">${sg.map(x => `<span><i style="background:${x.cor}"></i>${esc(x.nome)}</span>`).join('')}</div>` + g.html + (ok.length > MAXG ? `<p class="mut" style="font-size:13px">O gráfico mostra os ${MAXG} primeiros da seleção. A tabela, a comparação e o CSV trazem todos os ${ok.length}.</p>` : ''); bind = g.bind; }
+      }
+    }
+    const avisos = [faltaNiv.length ? `Este indicador não existe por ${faltaNiv.map(n => NIVN[n].toLowerCase()).join(' nem por ')}.` : '', sem.length && !faltaNiv.length ? `Sem dado para: ${sem.slice(0, 8).join(', ')}${sem.length > 8 ? '…' : ''}.` : '', d.cortado ? 'Indicador com recortes: até 60 territórios por vez.' : ''].filter(Boolean).join(' ');
+    return { html: `<div class="pn" data-pn="${d.id}">${cab}${corpo}${avisos && st.v !== 'mapa' ? `<p class="aviso2">${esc(avisos)}</p>` : ''}<p class="fonte">Fonte: ${esc(i.fonte)}.${st.inds.length > 1 && i.nota ? ' ' + esc(i.nota) : ''}</p></div>`, bind, id: d.id };
+  });
+  $('#out').innerHTML = blocos.map(b => b.html).join('');
+  blocos.forEach(b => b.bind && b.bind($(`[data-pn="${b.id}"] .gw`)));
+  $$('#out [data-rec]').forEach(s => s.onchange = () => { st.rec[s.dataset.rec] = s.value; atualiza(); });
+  $$('#out .tl[data-uf]').forEach(b => b.onclick = () => { const c = b.dataset.uf, k = st.sel.indexOf(c); k < 0 ? st.sel.push(c) : st.sel.splice(k, 1); st.mudou(); });
+  $$('#out [data-mp]').forEach(r => r.oninput = () => { const d = D2.find(x => x.id === r.dataset.mp); st.mp = String(d.mapa.periodos[+r.value]); atualiza(); });
+  $$('#out [data-play]').forEach(b => b.onclick = () => {
+    const d = D2.find(x => x.id === b.dataset.play), ps = d.mapa.periodos.map(String); let j = 0;
+    clearInterval(st.anim); st.anim = setInterval(() => { if (estado !== st || st.v !== 'mapa') return clearInterval(st.anim); st.mp = ps[j]; atualiza(); if (++j >= ps.length) clearInterval(st.anim); }, ps.length > 60 ? 120 : 650);
+  });
+}
+// ---------- downloads do indicador
+const linhaCSV = (l) => l.map(c => c == null ? '' : /[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',');
+const CAB = ['indicador', 'nome_indicador', 'unidade', 'recorte', 'nivel', 'codigo', 'territorio', 'uf', 'periodo', 'valor'];
+function baixarSel(D2, de, ate) {
+  const st = estado, L = [CAB];
+  D2.forEach(d => { const i = IND[d.id]; d.ss.forEach(s => (s.pts || []).forEach(([p, v]) => { if (v != null && pk(p) >= pk(de) && pk(p) <= pkF(ate)) { const t = TMAP[s.c]; L.push([d.id, i.nome, i.unidade, st.rec[d.id] || '', t.nivel, t.codigo, t.nome, t.uf, p, v]); } })); });
+  csv(`astat-${st.inds.join('-')}-${de}-${ate}.csv`, L);
+}
+async function baixarTudo(b) {
+  const st = estado, L = [CAB], txt = b.textContent; b.disabled = true; b.textContent = 'Preparando…';
+  try {
+    for (const id of st.inds) {
+      const i = IND[id];
+      if (i.recortes?.length) { location.hash = `#/baixar?temas=${i.tema}`; return; }
+      if (i.niveis.includes('BR')) (await serie(id, '1') || []).forEach(([p, v]) => v != null && L.push([id, i.nome, i.unidade, '', 'BR', '1', 'Brasil', '', p, v]));
+      for (const n of ['UF', 'MU'].filter(n => i.niveis.includes(n))) {
+        const r = await rdat(id, n);
+        r.codigos.forEach((c, k) => { const t = TMAP[c]; if (t) r.periodos.forEach((p, j) => { const v = r.v[j][k]; if (v != null) L.push([id, i.nome, i.unidade, '', n, c, t.nome, t.uf, p, v]); }); });
+      }
+    }
+    csv(`astat-${st.inds.join('-')}-completo.csv`, L);
+  } finally { b.disabled = false; b.textContent = txt; }
+}
+// ---------- baixar vários temas
 function baixarPg() {
   const q = Object.fromEntries(new URLSearchParams(location.hash.split('?')[1] || ''));
-  const ativos = temasComDados(), pre = new Set((q.temas || '').split(',').filter(Boolean));
+  const ativos = Object.keys(TEMAS).filter(k => CAT.indicadores.some(i => i.tema === k)), pre = new Set((q.temas || '').split(',').filter(Boolean));
   const st = { temas: new Set(pre.size ? [...pre].filter(k => ativos.includes(k)) : []), niv: new Set(['BR', 'UF']), ufs: new Set() };
-  app.innerHTML = `<section class="wrap sec"><div class="crumb"><a href="#/">Brasil</a> / Baixar dados</div><h1>Baixar dados</h1>
-    <p class="mut" style="font-size:19px;max-width:720px">Escolha um ou mais temas e o recorte. Você recebe um arquivo .zip com um CSV por tema, o dicionário das colunas e a forma de citar.</p>
+  app.innerHTML = `<section class="wrap sec"><div class="crumb"><a href="#/">Indicadores</a> / Baixar vários temas</div><h1 class="h-t">Baixar vários temas</h1>
+    <p class="mut" style="font-size:17px;max-width:720px">Escolha um ou mais temas e o recorte. Você recebe um arquivo .zip com um CSV por tema, com a série histórica completa, o dicionário das colunas e a forma de citar.</p>
     <div class="bx"><div>
       <h3>1. Temas</h3><div class="opc" id="o-t" style="margin-top:12px">${Object.entries(TEMAS).map(([k, t]) => { const on = ativos.includes(k), n = CAT.indicadores.filter(i => i.tema === k).length;
         return `<label class="${on ? '' : 'off'}"><input type="checkbox" value="${k}" ${on ? '' : 'disabled'} ${st.temas.has(k) ? 'checked' : ''}><span>${esc(t.nome)}<small>${on ? n + ' indicadores' : t.breve ? 'em breve · ' + esc(t.breve) : 'em preparação'}</small></span></label>`; }).join('')}</div>
-      <h3 style="margin-top:30px">2. Recorte</h3><div class="opc" id="o-n" style="margin-top:12px">
-        <label><input type="checkbox" value="BR" checked><span>Brasil<small>1 linha por indicador e período</small></span></label>
-        <label><input type="checkbox" value="UF" checked><span>Estados<small>as 27 UFs</small></span></label>
-        <label><input type="checkbox" value="MU"><span>Municípios<small>escolha as UFs abaixo, ou todas</small></span></label></div>
-      <div id="o-u" hidden style="margin-top:14px"><div class="mut" style="font-size:14px">Municípios de quais UFs? (nenhuma marcada = todas)</div><div class="ufs">${UFS.map(u => `<button type="button" data-u="${u.uf}">${u.uf}</button>`).join('')}</div></div>
+      <h3 style="margin-top:30px">2. Agregações</h3><div class="opc" id="o-n" style="margin-top:12px">
+        <label><input type="checkbox" value="BR" checked><span>Brasil<small>total do país</small></span></label>
+        <label><input type="checkbox" value="UF" checked><span>UF<small>as 27 unidades da Federação</small></span></label>
+        <label><input type="checkbox" value="MU"><span>Município<small>escolha as UFs abaixo, ou todas</small></span></label></div>
+      <div id="o-u" hidden style="margin-top:14px"><div class="mut" style="font-size:14px">Municípios de quais UFs? (nenhuma marcada = todas)</div><div class="ufs">${UFS.slice().sort((a, b) => a.uf.localeCompare(b.uf)).map(u => `<button type="button" data-u="${u.uf}">${u.uf}</button>`).join('')}</div></div>
     </div>
     <aside class="resumo"><div class="k" style="color:var(--yl)">Seu arquivo</div><h3 style="margin:10px 0 6px">Resumo</h3><ul id="res"></ul><button id="go" class="btn yl" style="width:100%;justify-content:center;margin-top:6px">Baixar .zip</button><p id="st" style="font-size:13px;color:#C9D0EE;margin:12px 0 0">Licença CC BY 4.0: cite "Astat, Base de dados Astat".</p></aside></div></section>`;
   const atual = () => {
     const ufs = st.ufs.size ? [...st.ufs].join(', ') : 'todas as UFs';
-    $('#res').innerHTML = `<li>${st.temas.size ? [...st.temas].map(k => TEMAS[k].nome).join(', ') : '<i>nenhum tema escolhido</i>'}</li><li>${[...st.niv].map(n => n === 'MU' ? 'Municípios (' + ufs + ')' : NIV[n] === 'Unidade da Federação' ? 'Estados' : NIV[n]).join(' · ') || '<i>nenhum recorte</i>'}</li><li>CSV separado por vírgula, ponto decimal</li>`;
+    $('#res').innerHTML = `<li>${st.temas.size ? [...st.temas].map(k => TEMAS[k].nome).join(', ') : '<i>nenhum tema escolhido</i>'}</li><li>${[...st.niv].map(n => n === 'MU' ? 'Municípios (' + ufs + ')' : NIVN[n]).join(' · ') || '<i>nenhuma agregação</i>'}</li><li>CSV separado por vírgula, ponto decimal</li>`;
     $('#go').disabled = !st.temas.size || !st.niv.size; $('#o-u').hidden = !st.niv.has('MU');
   };
   $('#o-t').onchange = (e) => { e.target.checked ? st.temas.add(e.target.value) : st.temas.delete(e.target.value); atual(); };
   $('#o-n').onchange = (e) => { e.target.checked ? st.niv.add(e.target.value) : st.niv.delete(e.target.value); atual(); };
-  document.querySelectorAll('.ufs button').forEach(b => b.onclick = () => { const u = b.dataset.u; st.ufs.has(u) ? st.ufs.delete(u) : st.ufs.add(u); b.classList.toggle('on'); atual(); });
+  $$('.ufs button').forEach(b => b.onclick = () => { const u = b.dataset.u; st.ufs.has(u) ? st.ufs.delete(u) : st.ufs.add(u); b.classList.toggle('on'); atual(); });
   $('#go').onclick = async () => {
     const go = $('#go'), sm = $('#st'); go.disabled = true;
     try {
@@ -300,8 +451,8 @@ function baixarPg() {
         }
         if (saida) z.file(`${k}.csv`, saida);
       }
-      const dic = [['indicador', 'nome', 'tema', 'unidade', 'tipo', 'fonte', 'nota']].concat(CAT.indicadores.filter(i => st.temas.has(i.tema)).map(i => [i.id, i.nome, TEMAS[i.tema].nome, i.unidade, i.tipo === 'astat' ? 'conta Astat' : 'oficial', i.fonte, i.nota || '']));
-      z.file('dicionario.csv', dic.map(l => l.map(c => /[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',')).join('\n'));
+      const dic = [['indicador', 'nome', 'tema', 'unidade', 'periodicidade', 'tipo', 'fonte', 'nota']].concat(CAT.indicadores.filter(i => st.temas.has(i.tema)).map(i => [i.id, i.nome, TEMAS[i.tema].nome, i.unidade, periodic(i), i.tipo === 'astat' ? 'conta Astat' : 'oficial', i.fonte, i.nota || '']));
+      z.file('dicionario.csv', dic.map(linhaCSV).join('\n'));
       z.file('LEIA-ME.txt', `Base de dados Astat · dados.astat.com.br\nGerado em ${new Date().toLocaleDateString('pt-BR')} · dados atualizados em ${CAT.atualizado}\n\nColunas: indicador, nivel (BR, UF, MU), codigo (IBGE), nome, uf, periodo (ano ou AAAAMM), recorte (ex.: sexo e idade), valor.\nO significado e a unidade de cada indicador estão em dicionario.csv.\n\nLicença CC BY 4.0. Como citar: Astat. Base de dados Astat. Brasília: Astat, ${new Date().getFullYear()}. Disponível em: dados.astat.com.br.\n`);
       sm.textContent = 'Compactando…';
       const b = await z.generateAsync({ type: 'blob', compression: 'DEFLATE' });
@@ -312,55 +463,43 @@ function baixarPg() {
   atual();
 }
 function metodoPg() {
-  app.innerHTML = `<section class="wrap sec met"><div class="crumb"><a href="#/">Brasil</a> / Método</div><h1>Método</h1>
+  app.innerHTML = `<section class="wrap sec met"><div class="crumb"><a href="#/">Indicadores</a> / Método</div><h1 class="h-t">Método</h1>
   <h3>De onde vêm os dados</h3><p>As séries oficiais são baixadas direto das fontes: o IBGE (pelo SIDRA, o banco de tabelas do instituto) e o Tesouro Nacional (Siconfi). Cada indicador informa a tabela e a variável de origem. Nenhum valor oficial é alterado.</p>
-  <h3>Contas da Astat</h3><p>Algumas séries são contas feitas pela Astat com dados oficiais, como o PIB por habitante e os estabelecimentos por mil habitantes. Elas aparecem com o selo <span class="tag as">Conta Astat</span> e a conta descrita na fonte. Quando não há estimativa de população no ano (como em 2022, ano do Censo), usamos a população do Censo.</p>
+  <h3>Contas da Astat</h3><p>Algumas séries são contas feitas pela Astat com dados oficiais, como o PIB por habitante e os estabelecimentos por mil habitantes. Elas aparecem com o selo <span class="tag as">Astat</span> e a conta descrita na fonte. Quando não há estimativa de população no ano (como em 2022, ano do Censo), usamos a população do Censo.</p>
   <h3>Atualização e conferência</h3><p>Uma rotina automática baixa os dados duas vezes por mês. Antes de publicar, ela confere que a soma dos municípios bate com a da UF e que a soma das UFs bate com o Brasil nas séries que somam. Diferenças esperadas, como nos nascimentos, aparecem na nota do indicador.</p>
-  <h3>Códigos e níveis</h3><p>Os territórios usam os códigos do IBGE: 1 para o Brasil, 2 dígitos para as UFs e 7 dígitos para os municípios.</p>
+  <h3>Mapa das UFs</h3><p>O mapa usa um quadrado por UF, na posição aproximada do território, para que todas tenham o mesmo peso visual. As cores dividem as UFs em cinco classes com cerca de 1/5 das UFs cada (quintis) no período escolhido.</p>
+  <h3>Códigos e agregações</h3><p>Os territórios usam os códigos do IBGE: 1 para o Brasil, 2 dígitos para as UFs e 7 dígitos para os municípios.</p>
   <h3>Licença e citação</h3><p>Os dados estão sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>: você pode usar, inclusive comercialmente, desde que cite a fonte. Como citar: <b>Astat. Base de dados Astat. Brasília: Astat, ${new Date().getFullYear()}. Disponível em: dados.astat.com.br.</b> Cite também a fonte original de cada série.</p>
   <h3>Encontrou um erro?</h3><p>Escreva para <a href="mailto:contato@astat.com.br">contato@astat.com.br</a>.</p></section>`;
 }
 // ---------- utilidades
 function salvar(blob, nome) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
-function csv(nome, linhas) { salvar(new Blob(['﻿' + linhas.map(l => l.map(c => c == null ? '' : /[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',')).join('\n')], { type: 'text/csv' }), nome); }
-async function baixarTer(cod) {
-  const t = await get(`t/${cod}.json`), L = [['indicador', 'nome_indicador', 'unidade', 'recorte', 'periodo', 'valor']];
-  Object.entries(t.s).forEach(([k, s]) => { const [ind, rec] = k.split('|'); s[0].forEach((p, j) => L.push([ind, IND[ind]?.nome, IND[ind]?.unidade, rec || '', p, s[1][j]])); });
-  csv(`astat-${cod}-${norm(t.nome).replace(/[^a-z0-9]+/g, '-')}.csv`, L);
-}
-// ---------- busca
-let sel = 0, res = [];
-let modoVs = null;
-function abrirBusca(vs) { modoVs = vs || null; $('#busca').hidden = false; $('#busca-q').placeholder = vs ? 'Comparar com qual cidade ou estado?' : 'Digite uma cidade, um estado ou um indicador'; const i = $('#busca-q'); i.value = ''; buscar(''); setTimeout(() => i.focus(), 20); }
-function fecharBusca() { $('#busca').hidden = true; }
+function csv(nome, linhas) { salvar(new Blob(['﻿' + linhas.map(linhaCSV).join('\n')], { type: 'text/csv' }), nome); }
+async function copiar(b) { try { await navigator.clipboard.writeText(location.href); const t = b.textContent; b.textContent = 'Link copiado ✓'; setTimeout(() => b.textContent = t, 1800); } catch (e) { prompt('Copie o link:', location.href); } }
+// ---------- busca de indicadores (também usada para adicionar indicador)
+let sel = 0, res = [], aoEscolher = null;
+function abrirBusca(cb) { aoEscolher = typeof cb === 'function' ? cb : null; $('#busca').hidden = false; $('#busca-q').placeholder = aoEscolher ? 'Qual indicador adicionar?' : 'Buscar indicador pelo nome, fonte ou tabela'; const i = $('#busca-q'); i.value = ''; buscar(''); setTimeout(() => i.focus(), 20); }
+function fecharBusca() { const b = $('#busca'); if (b) b.hidden = true; }
 function buscar(q) {
-  const f = norm(q.trim());
-  if (!f) { res = ['1', '35', '3550308', '5300108', '3304557'].map(c => ({ tipo: 't', t: TMAP[c] })).filter(x => x.t); }
-  else {
-    const ts = TER.map(t => ({ t, n: norm(t.nome) })).filter(x => x.n.includes(f) || (x.t.uf && norm(x.t.nome + ' ' + x.t.uf).includes(f)))
-      .sort((a, b) => (b.n.startsWith(f) - a.n.startsWith(f)) || ({ BR: 0, UF: 1, MU: 2 }[a.t.nivel] - { BR: 0, UF: 1, MU: 2 }[b.t.nivel]) || a.n.length - b.n.length).slice(0, 8).map(x => ({ tipo: 't', t: x.t }));
-    const is = modoVs ? [] : CAT.indicadores.filter(i => norm(i.nome + ' ' + TEMAS[i.tema].nome).includes(f)).slice(0, 6).map(i => ({ tipo: 'i', i }));
-    res = [...ts, ...is];
-  }
+  const f = norm(q.trim()), ja = aoEscolher && estado ? estado.inds : [];
+  res = CAT.indicadores.filter(i => !ja.includes(i.id) && (!f || norm(i.nome + ' ' + TEMAS[i.tema].nome + ' ' + i.fonte + ' ' + i.id).includes(f))).slice(0, f ? 12 : 40);
   sel = 0; desenhaBusca();
 }
 function desenhaBusca() {
-  $('#busca-r').innerHTML = res.length ? res.map((r, j) => r.tipo === 't'
-    ? `<li class="${j === sel ? 'on' : ''}"><a href="${modoVs ? `#/t/${modoVs}?vs=${r.t.codigo}` : `#/t/${r.t.codigo}`}"><span class="ic" style="background:${r.t.nivel === 'MU' ? '#1C3AA9' : r.t.nivel === 'UF' ? '#0B4D35' : '#14245E'}">${r.t.nivel === 'MU' ? r.t.uf : r.t.nivel === 'UF' ? r.t.uf : 'BR'}</span><span><span class="t">${esc(r.t.nome)}</span><br><span class="s">${r.t.nivel === 'MU' ? 'Município' : r.t.nivel === 'UF' ? 'Estado' : 'País'}</span></span></a></li>`
-    : `<li class="${j === sel ? 'on' : ''}"><a href="#/i/${r.i.id}"><span class="ic" style="background:${TEMAS[r.i.tema].cor}">${r.i.tipo === 'astat' ? 'A' : 'i'}</span><span><span class="t">${esc(r.i.nome)}</span><br><span class="s">Indicador · ${esc(TEMAS[r.i.tema].nome)}</span></span></a></li>`).join('')
-    : '<li class="vazio">Nada encontrado. Tente o nome da cidade sem acento ou o nome do indicador.</li>';
-  document.querySelectorAll('#busca-r a').forEach(a => a.onclick = fecharBusca);
+  $('#busca-r').innerHTML = res.length ? res.map((i, j) => `<li class="${j === sel ? 'on' : ''}"><a href="#/i/${i.id}" data-id="${i.id}"><span class="ic" style="background:${TEMAS[i.tema].cor}">${i.tipo === 'astat' ? 'A' : 'i'}</span><span><span class="t">${esc(i.nome)}</span><br><span class="s">${esc(TEMAS[i.tema].nome)} · ${esc(disp(i))} · ${i.niveis.map(n => NIVN[n]).join(', ')}</span></span></a></li>`).join('')
+    : '<li class="vazio">Nenhum indicador com esse nome.</li>';
+  $$('#busca-r a').forEach(a => a.onclick = (e) => escolher(e, a.dataset.id));
 }
+function escolher(e, id) { if (aoEscolher) { e && e.preventDefault(); const cb = aoEscolher; fecharBusca(); cb(id); } else fecharBusca(); }
 document.addEventListener('keydown', (e) => {
   const aberto = !$('#busca').hidden;
   if (e.key === '/' && !aberto && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); abrirBusca(); }
   else if (aberto && e.key === 'Escape') fecharBusca();
   else if (aberto && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + res.length) % res.length; desenhaBusca(); }
-  else if (aberto && e.key === 'Enter' && res[sel]) { e.preventDefault(); location.hash = $('#busca-r li.on a').getAttribute('href'); fecharBusca(); }
+  else if (aberto && e.key === 'Enter' && res[sel]) { e.preventDefault(); const id = res[sel].id; if (aoEscolher) escolher(null, id); else { fecharBusca(); location.hash = '#/i/' + id; } }
 });
 $('#busca-q').addEventListener('input', (e) => buscar(e.target.value));
 $('#busca').addEventListener('click', (e) => { if (e.target.id === 'busca') fecharBusca(); });
-async function copiar(b) { try { await navigator.clipboard.writeText(location.href); const t = b.textContent; b.textContent = 'Link copiado ✓'; setTimeout(() => b.textContent = t, 1800); } catch (e) { prompt('Copie o link:', location.href); } }
-window.Astat = { abrirBusca, fecharBusca, baixarTer, copiar };
+window.Astat = { abrirBusca: () => abrirBusca(), fecharBusca };
 iniciar().catch(e => { app.innerHTML = `<div class="wrap sec"><h2>Não foi possível carregar a base.</h2><p class="mut">${esc(e.message)}</p></div>`; });
 })();
