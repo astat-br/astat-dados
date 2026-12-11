@@ -1,0 +1,90 @@
+"""Junta os dados baixados, faz as contas da Astat, confere os totais e grava site/dados/."""
+import glob, json, os, sys, datetime
+import requests, pandas as pd, numpy as np
+sys.path.insert(0, os.path.dirname(__file__))
+from series_ibge import S, TEMAS
+OUT = 'site/dados'; os.makedirs(OUT, exist_ok=True)
+SPEC = {s['ind']: s for s in S}
+# ---------- territórios (IBGE, API de localidades)
+L = 'https://servicodados.ibge.gov.br/api/v1/localidades'
+ufs = requests.get(f'{L}/estados', timeout=120).json()
+mus = requests.get(f'{L}/municipios', timeout=180).json()
+def uf_do_mun(m):
+    mi = m.get('microrregiao') or {}
+    if mi: return mi['mesorregiao']['UF']
+    return m['regiao-imediata']['regiao-intermediaria']['UF']
+ter = [dict(codigo='1', nivel='BR', nome='Brasil', uf='', uf_codigo='')]
+ter += [dict(codigo=str(u['id']), nivel='UF', nome=u['nome'], uf=u['sigla'], uf_codigo=str(u['id'])) for u in sorted(ufs, key=lambda u: u['id'])]
+for m in mus:
+    u = uf_do_mun(m); ter.append(dict(codigo=str(m['id']), nivel='MU', nome=m['nome'], uf=u['sigla'], uf_codigo=str(u['id'])))
+T = pd.DataFrame(ter); assert (T.nivel == 'MU').sum() >= 5570, (T.nivel == 'MU').sum()
+# ---------- dados brutos
+partes = []
+for f in sorted(glob.glob('bruto/ibge_*.parquet')):
+    d = pd.read_parquet(f); fixas = ['indicador', 'nivel', 'codigo', 'periodo', 'valor']
+    cl = [c for c in d.columns if c not in fixas]
+    d['recorte'] = d[cl].astype(str).agg(' · '.join, axis=1) if cl else ''
+    partes.append(d[fixas + ['recorte']])
+D = pd.concat(partes, ignore_index=True)
+D['periodo'] = D['periodo'].astype(str); D['codigo'] = D['codigo'].astype(str)
+D = D.dropna(subset=['valor'])
+# ---------- contas da Astat
+def serie(ind, nivel=None):
+    x = D[(D.indicador == ind) & (D.recorte == '')]
+    return x.set_index(['nivel', 'codigo', 'periodo'])['valor']
+ast = []
+pop, pib, ul = serie('pop'), serie('pib'), serie('unidades_locais')
+def conta(num, den, ind, k):
+    j = pd.concat([num.rename('n'), den.rename('d')], axis=1, join='inner').dropna()
+    j = j[j.d > 0]; v = (j.n / j.d * k).rename('valor').reset_index(); v['indicador'] = ind; v['recorte'] = ''; ast.append(v)
+conta(pib, pop, 'pib_pc', 1000)              # R$ mil × 1000 / pessoas = R$ por habitante
+conta(ul, pop, 'estab_mil', 1000)            # estabelecimentos por mil habitantes
+u = ul.reset_index(); base = u[u.periodo == u.periodo.min()].set_index(['nivel', 'codigo'])['valor']
+u['base'] = u.set_index(['nivel', 'codigo']).index.map(base); u = u[u.base > 0]
+u['valor'] = (u.valor / u.base - 1) * 100; u['indicador'] = 'estab_var'; u['recorte'] = ''
+ast.append(u[u.periodo != u.periodo.min()][['nivel', 'codigo', 'periodo', 'valor', 'indicador', 'recorte']])
+D = pd.concat([D] + ast, ignore_index=True)
+ASTAT = {
+ 'pib_pc': dict(tema='economia', nome='PIB por habitante', un='R$', fonte='Conta Astat: PIB dos Municípios ÷ população estimada (IBGE)'),
+ 'estab_mil': dict(tema='empresas', nome='Estabelecimentos por mil habitantes', un='por mil hab.', fonte='Conta Astat: unidades locais (CEMPRE) ÷ população estimada (IBGE)'),
+ 'estab_var': dict(tema='empresas', nome='Crescimento dos estabelecimentos desde 2022', un='%', fonte='Conta Astat: unidades locais (CEMPRE, IBGE)'),
+}
+# ---------- conferência: municípios somam a UF; UFs somam o Brasil
+conf = []
+for ind, s in SPEC.items():
+    if not s['soma']: continue
+    x = D[(D.indicador == ind)]
+    for (per, rec), g in x.groupby(['periodo', 'recorte']):
+        br = g[g.nivel == 'BR'].valor.sum(); uf = g[g.nivel == 'UF'].set_index('codigo').valor
+        mu = g[g.nivel == 'MU'].assign(uf=lambda z: z.codigo.str[:2]).groupby('uf').valor.sum()
+        if len(uf) and br: conf.append(dict(indicador=ind, periodo=per, recorte=rec, teste='UFs = Brasil', dif_pct=abs(uf.sum() / br - 1) * 100))
+        if len(mu) and len(uf):
+            j = pd.concat([uf.rename('uf'), mu.rename('mu')], axis=1).dropna()
+            if len(j): conf.append(dict(indicador=ind, periodo=per, recorte=rec, teste='municípios = UF', dif_pct=float((abs(j.mu / j.uf - 1) * 100).max())))
+C = pd.DataFrame(conf)
+resumo = C.groupby(['indicador', 'teste']).dif_pct.max().round(3).reset_index() if len(C) else C
+print('CONFERÊNCIA (maior diferença, %):'); print(resumo.to_string(index=False) if len(resumo) else '  nada a conferir')
+ruins = resumo[resumo.dif_pct > 2] if len(resumo) else resumo
+# ---------- catálogo e arquivos
+cat = []
+for ind in D.indicador.unique():
+    s = SPEC.get(ind); a = ASTAT.get(ind)
+    x = D[D.indicador == ind]
+    base = dict(id=ind, tema=(s or a)['tema'], tema_nome=TEMAS[(s or a)['tema']], nome=(s or a)['nome'], unidade=(s or a)['un'] if s else a['un'],
+                tipo='oficial' if s else 'astat', niveis=sorted(x.nivel.unique().tolist()), periodos=[x.periodo.min(), x.periodo.max()],
+                recortes=sorted(r for r in x.recorte.unique() if r))
+    if s:
+        base['fonte'] = f"IBGE, tabela {s['t']} (SIDRA), variável {s['v']}"; base['tabela'] = s['t']
+    else: base['fonte'] = a['fonte']
+    cat.append(base)
+D = D.merge(T[['codigo', 'nome', 'uf']], on='codigo', how='left')
+for tema, g in D.groupby(D.indicador.map({c['id']: c['tema'] for c in cat})):
+    g = g[['indicador', 'nivel', 'codigo', 'nome', 'uf', 'periodo', 'recorte', 'valor']].sort_values(['indicador', 'nivel', 'codigo', 'periodo'])
+    g.to_parquet(f'{OUT}/{tema}.parquet', index=False)
+    g.to_csv(f'{OUT}/{tema}.csv.gz', index=False, compression='gzip')
+    print(f'{tema}: {len(g):,} linhas')
+T.to_json(f'{OUT}/territorios.json', orient='records', force_ascii=False)
+json.dump(dict(atualizado=datetime.date.today().isoformat(), temas=TEMAS, indicadores=cat), open(f'{OUT}/catalogo.json', 'w'), ensure_ascii=False, indent=1)
+resumo.to_json(f'{OUT}/conferencia.json', orient='records', force_ascii=False)
+if len(ruins):
+    print('\nATENÇÃO: diferenças acima de 2%'); print(ruins.to_string(index=False))
