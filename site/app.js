@@ -42,10 +42,12 @@ function fmt(v, un, curto) {
     case 'salários mínimos': case 'moradores por domicílio': return nf(2).format(v);
     case 'pessoas': case 'unidades': case 'domicílios': case 'nascimentos': return curto ? abrev(v) : nf(0).format(v);
     case 'km²': return nf(0).format(v);
+    case 'posição': return nf(0).format(v) + 'º';
+    case 'índice 0 a 1': return nf(2).format(v);
     default: return nf(Math.abs(v) < 10 ? 2 : 0).format(v);
   }
 }
-const UNL = { 'R$ mil': 'reais', 'R$': 'reais', '%': '', 'índice': 'índice', 'salários mínimos': 'salários mínimos', 'por mil hab.': 'por mil habitantes', 'hab./km²': 'hab. por km²' };
+const UNL = { 'posição': 'posição (1 = melhor)', 'índice 0 a 1': 'de 0 a 1',  'R$ mil': 'reais', 'R$': 'reais', '%': 'percentual', 'índice': 'índice', 'salários mínimos': 'salários mínimos', 'por mil hab.': 'por mil habitantes', 'hab./km²': 'hab. por km²' };
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const per = (p) => (String(p).length === 6 ? MES[+String(p).slice(4) - 1] + '/' + String(p).slice(0, 4) : String(p));
 // ---------- gráficos (SVG próprio)
@@ -80,7 +82,7 @@ function spark(pts, cor) {
   if (pts.length < 2) return '<span class="sp"></span>';
   const v = pts.map(p => p[1]), lo = Math.min(...v), hi = Math.max(...v), w = 140, h = 34;
   const d = v.map((x, i) => (i ? 'L' : 'M') + (2 + (w - 4) * i / (v.length - 1)).toFixed(1) + ' ' + (h - 3 - (h - 6) * (hi === lo ? .5 : (x - lo) / (hi - lo))).toFixed(1)).join(' ');
-  return `<svg class="sp" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="${cor}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  return `<svg class="sp" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${cor}" stroke-width="2" stroke-linejoin="round"/></svg>`;
 }
 // ---------- dados
 async function iniciar() {
@@ -93,92 +95,104 @@ async function iniciar() {
 const ser = (t, k) => { const s = t && t.s[k]; return s ? s[0].map((p, i) => [p, s[1][i]]) : []; };
 const ult = (pts) => { for (let i = pts.length - 1; i >= 0; i--) if (pts[i][1] != null) return pts[i]; return null; };
 const valEm = (pts, p) => { const x = pts.find(q => q[0] === p); return x ? x[1] : null; };
-function navOn(k) { document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === k)); }
+function navOn() { }
 function rota() {
   const h = location.hash.replace(/^#\/?/, ''); const [cam, qs] = h.split('?'); const parts = cam.split('/');
   const q = Object.fromEntries(new URLSearchParams(qs || ''));
   window.scrollTo(0, 0); navOn(parts[0]);
-  const r = ({ '': home, temas: temasPg, tema: () => temaPg(parts[1]), i: () => indPg(parts[1], q), t: () => terPg(parts[1]), baixar: baixarPg, metodo: metodoPg })[parts[0]] || home;
-  Promise.resolve(r()).catch(e => { console.error(e); app.innerHTML = `<div class="wrap sec"><h2>Não encontramos esta página.</h2><p class="mut">${esc(e.message)}</p><a class="btn" href="#/">Voltar ao início</a></div>`; });
+  const r = ({ '': () => lugarPg('1', q), temas: () => lugarPg('1', q), tema: () => lugarPg('1', { ...q, tema: parts[1] }), i: () => indPg(parts[1], q), t: () => lugarPg(parts[1], q), baixar: baixarPg, metodo: metodoPg })[parts[0]] || (() => lugarPg('1', q));
+  Promise.resolve(r()).catch(e => { console.error(e); app.innerHTML = `<div class="wrap sec"><h2>Não encontramos esta página.</h2><p class="mut">${esc(e.message)}</p><a class="btn" href="#/">Voltar</a></div>`; });
 }
-const temasComDados = () => Object.keys(TEMAS).filter(k => CAT.indicadores.some(i => i.tema === k));
 // ---------- páginas
-function home() {
-  const nInd = CAT.indicadores.length, ativos = temasComDados();
-  const at = ['1', '35', '3550308', '5300108', '3304557', '2304400', '3106200', '4106902', '1302603'];
-  app.innerHTML = `
-  <section class="hero"><div class="wrap">
-    <div class="k">Base de dados Astat</div>
-    <h1>Os números do Brasil, de cada estado e de cada município.</h1>
-    <p>Indicadores oficiais e contas da Astat, com fonte e método, para consultar, comparar e baixar.</p>
-    <div class="hero-busca" onclick="Astat.abrirBusca()"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#14245E" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="#14245E" stroke-width="2.4" stroke-linecap="round"/></svg><span>Busque uma cidade, um estado ou um indicador</span><button class="btn yl" type="button">Buscar</button></div>
-    <div class="atalhos">${at.map(c => TMAP[c] ? `<a href="#/t/${c}">${esc(TMAP[c].nome)}${TMAP[c].nivel === 'MU' ? ' · ' + TMAP[c].uf : TMAP[c].nivel === 'UF' ? ' (estado)' : ''}</a>` : '').join('')}</div>
-    <div class="nums"><div><b>${nInd}</b><span>indicadores</span></div><div><b>${ativos.length}</b><span>temas</span></div><div><b>27</b><span>UFs</span></div><div><b>5.570</b><span>municípios</span></div></div>
-  </div></section>
-  <section class="wrap sec"><div class="k" style="color:var(--mut)">Temas</div><h2 style="margin-top:8px">Por onde você quer começar?</h2>${temasGrid()}</section>`;
+const temasComDados = () => Object.keys(TEMAS).filter(k => CAT.indicadores.some(i => i.tema === k));
+const ATALHOS = ['35', '3550308', '5300108', '3304557', '2304400', '3106200', '4106902', '2927408', '1302603'];
+function contar(el) {   // números sobem até o valor final
+  const alvo = +el.dataset.v, un = el.dataset.u; if (isNaN(alvo)) return;
+  const t0 = performance.now(), dur = 650;
+  const passo = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(alvo * e, un); if (k < 1) requestAnimationFrame(passo); else el.textContent = fmt(alvo, un); };
+  requestAnimationFrame(passo);
 }
-function temasGrid() {
-  return `<div class="temas">${Object.entries(TEMAS).map(([k, t]) => {
-    const n = CAT.indicadores.filter(i => i.tema === k).length;
-    if (!n) return `<div class="tema breve"><span class="pill">${t.breve ? 'Em breve · ' + esc(t.breve) : 'Em preparação'}</span><h3>${esc(t.nome)}</h3><p>${esc(t.desc)}</p></div>`;
-    return `<a class="tema${t.claro ? ' claro' : ''}" style="--c:${t.cor}" href="#/tema/${k}"><span class="n">${n} indicadores</span><h3>${esc(t.nome)}</h3><p>${esc(t.desc)}</p></a>`;
-  }).join('')}</div>`;
-}
-function temasPg() { app.innerHTML = `<section class="wrap sec"><div class="crumb"><a href="#/">Início</a> / Temas</div><h1>Temas</h1>${temasGrid()}</section>`; }
-function temaPg(k) {
-  const t = TEMAS[k]; if (!t) throw new Error('Tema não encontrado');
-  const ii = CAT.indicadores.filter(i => i.tema === k);
-  app.innerHTML = `<section class="wrap sec" style="--tc:${t.cor}"><div class="crumb"><a href="#/">Início</a> / <a href="#/temas">Temas</a> / ${esc(t.nome)}</div>
-    <h1>${esc(t.nome)}</h1><p class="mut" style="font-size:19px;max-width:700px">${esc(t.desc)}</p>
-    ${EM_BREVE[k] ? `<p class="pill" style="background:var(--cz)">Em breve · ${esc(EM_BREVE[k])}</p>` : ''}
-    <div class="inds">${ii.map(i => `<a class="ind" href="#/i/${i.id}"><h3>${esc(i.nome)}${i.tipo === 'astat' ? '<span class="tag as">Conta Astat</span>' : ''}</h3>
-      <p>${esc(i.unidade)} · ${i.niveis.map(n => NIV[n]).join(', ')} · ${esc(per(i.periodos[0]))} a ${esc(per(i.periodos[1]))}</p></a>`).join('')}</div>
-    <div style="margin-top:28px"><a class="btn sec2" href="#/baixar?temas=${k}">Baixar o tema ${esc(t.nome)}</a></div></section>`;
-}
-async function terPg(cod) {
-  const t0 = TMAP[cod]; if (!t0) throw new Error('Território não encontrado');
-  app.innerHTML = `<div class="wrap carregando">Carregando ${esc(t0.nome)}…</div>`;
-  const [t, uf, br] = await Promise.all([get(`t/${cod}.json`), t0.nivel === 'MU' ? get(`t/${t0.uf_codigo}.json`) : null, cod === '1' ? null : get('t/1.json')]);
-  const comp = (k) => [t0.nivel === 'MU' && uf ? { nome: uf.nome, d: uf } : null, br ? { nome: 'Brasil', d: br } : null].filter(Boolean);
+async function lugarPg(cod, q) {
+  const t0 = TMAP[cod]; if (!t0) throw new Error('Lugar não encontrado');
+  const vs = q.vs && TMAP[q.vs] && q.vs !== cod ? q.vs : null;
+  if (!app.querySelector('.lugar')) app.innerHTML = `<div class="wrap carregando">Carregando ${esc(t0.nome)}…</div>`;
+  const [t, uf, br, b] = await Promise.all([get(`t/${cod}.json`), t0.nivel === 'MU' ? get(`t/${t0.uf_codigo}.json`) : null, cod === '1' ? null : get('t/1.json'), vs ? get(`t/${vs}.json`) : null]);
+  const ufT = t0.nivel === 'MU' ? TMAP[t0.uf_codigo] : null;
+  const refs = [vs ? { nome: TMAP[vs].nome + (TMAP[vs].nivel === 'MU' ? ' · ' + TMAP[vs].uf : ''), d: b, cor: '#F2551D', vs: true } : null, uf ? { nome: uf.nome, d: uf, cor: '#14245E' } : null, br ? { nome: 'Brasil', d: br, cor: '#8A949C' } : null].filter(Boolean);
+  const temas = temasComDados().filter(k => CAT.indicadores.some(i => i.tema === k && t.s[i.id]));
+  const filtro = temas.includes(q.tema) ? q.tema : 'todos';
+  const inicio = cod === '1' && !vs;
+  const comparar = (i, u) => {
+    if (vs) { const v = valEm(ser(b, i.id), u[0]); return v != null ? `<span class="cmp vs"><i></i>${esc(TMAP[vs].nome)}: <b>${esc(fmt(v, i.unidade))}</b></span>` : `<span class="cmp vs"><i></i>${esc(TMAP[vs].nome)}: sem dado</span>`; }
+    if (EXT.has(i.unidade)) { const ufv = uf && valEm(ser(uf, i.id), u[0]); return ufv ? `<span class="cmp"><b>${nf(1).format(u[1] / ufv * 100)}%</b> do total do estado</span>` : ''; }
+    return refs.filter(r => !r.vs).map(r => { const v = valEm(ser(r.d, i.id), u[0]); return v == null ? '' : `<span class="cmp">${esc(r.nome)}: <b>${esc(fmt(v, i.unidade))}</b></span>`; }).join('');
+  };
   const kp = KPIS.filter(k => IND[k] && t.s[k]).map(k => {
     const i = IND[k], u = ult(ser(t, k)); if (!u) return '';
-    let cmp = '';
-    if (EXT.has(i.unidade)) { const ufv = uf && valEm(ser(uf, k), u[0]), brv = br && valEm(ser(br, k), u[0]); cmp = ufv ? `<b>${nf(1).format(u[1] / ufv * 100)}%</b> da UF` : brv ? `<b>${nf(2).format(u[1] / brv * 100)}%</b> do Brasil` : ''; }
-    else cmp = comp(k).map(c => `${esc(c.nome)}: <b>${esc(fmt(valEm(ser(c.d, k), u[0]), i.unidade))}</b>`).join(' · ');
-    return `<div class="kpi" onclick="Astat.verInd('${k}')"><span class="l">${esc(i.nome)}</span><span class="v">${esc(fmt(u[1], i.unidade))}</span><span class="u">${esc(UNL[i.unidade] ?? i.unidade)} · ${esc(per(u[0]))}</span>${cmp ? `<span class="cmp">${cmp}</span>` : ''}</div>`;
+    return `<button class="kpi" style="--tc:${TEMAS[i.tema].cor}" onclick="Astat.abrir('${k}')"><span class="l">${esc(i.nome)}</span><span class="v" data-v="${u[1]}" data-u="${esc(i.unidade)}">${esc(fmt(u[1], i.unidade))}</span><span class="u">${esc(UNL[i.unidade] ?? i.unidade)} · ${esc(per(u[0]))}</span><span class="cmps">${comparar(i, u)}</span></button>`;
   }).join('');
-  const temas = temasComDados().filter(k => CAT.indicadores.some(i => i.tema === k && t.s[i.id]));
-  const sub = t0.nivel === 'MU' ? `Município · ${esc(UFS.find(u => u.uf === t0.uf)?.nome || t0.uf)}` : t0.nivel === 'UF' ? 'Unidade da Federação' : 'País';
-  app.innerHTML = `<section class="wrap th"><div class="crumb"><a href="#/">Início</a> / ${t0.nivel === 'MU' ? `<a href="#/t/${t0.uf_codigo}">${esc(t0.uf)}</a> / ` : ''}${esc(t0.nome)}</div>
-    <div class="th-l"><div><div class="k" style="color:var(--mut)">${t0.nivel === 'MU' ? 'Município' : t0.nivel === 'UF' ? 'Estado' : 'Brasil'} · código IBGE ${esc(cod)}</div><h1 style="margin-top:10px">${esc(t0.nome)}</h1><div class="sub">${sub}</div></div>
-    <button class="btn sec2" onclick="Astat.baixarTer('${cod}')">Baixar dados de ${esc(t0.nome)} (CSV)</button></div>
-    <div class="kpis">${kp}</div>
-    <div class="tabs" role="tablist">${temas.map((k, j) => `<button role="tab" data-t="${k}" class="${j ? '' : 'on'}" style="--tc:${TEMAS[k].cor}">${esc(TEMAS[k].nome)}</button>`).join('')}</div>
-    <div id="tab"></div><div id="painel"></div></section>`;
-  const mostra = (k) => {
-    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === k));
+  const cards = temas.map(k => {
     const ii = CAT.indicadores.filter(i => i.tema === k && t.s[i.id]);
-    let h = `<div class="lista" style="--tc:${TEMAS[k].cor}">` + ii.map(i => {
-      const pts = ser(t, i.id), u = ult(pts);
-      return `<div class="linha" data-i="${i.id}"><div class="nm">${esc(i.nome)}${i.tipo === 'astat' ? '<span class="tag as">Conta Astat</span>' : ''}<small>${esc(UNL[i.unidade] ?? i.unidade)}</small></div>${spark(pts.slice(-24), TEMAS[k].cor)}<div class="vl">${esc(fmt(u && u[1], i.unidade))}<small>${esc(u ? per(u[0]) : '')}</small></div><div class="pr"><a href="#/i/${i.id}?n=${t0.nivel === 'BR' ? 'UF' : t0.nivel}${t0.nivel === 'MU' ? '&uf=' + t0.uf : ''}" onclick="event.stopPropagation()">ver ranking →</a></div></div>`;
-    }).join('') + '</div>';
-    if (k === 'populacao') h += piramide(t);
-    $('#tab').innerHTML = h; $('#painel').innerHTML = '';
-    document.querySelectorAll('.linha').forEach(l => l.onclick = () => painel(l.dataset.i));
+    const tc = TEMAS[k].cor;
+    return `<div class="grupo" data-t="${k}"><div class="g-h"><span class="dot" style="background:${tc}"></span><h3>${esc(TEMAS[k].nome)}</h3></div><div class="cards">` + ii.map(i => {
+      const pts = ser(t, i.id), u = ult(pts); if (!u) return '';
+      return `<div class="card" data-i="${i.id}" style="--tc:${tc}" tabindex="0" role="button" aria-expanded="false"><div class="c-top"><span class="c-n">${esc(i.nome)}</span>${i.tipo === 'astat' ? '<span class="tag as">Astat</span>' : ''}</div>
+        <div class="c-v">${esc(fmt(u[1], i.unidade))}</div><div class="c-u">${esc(UNL[i.unidade] ?? i.unidade)} · ${esc(per(u[0]))}</div>${spark(pts.slice(-30), tc === '#F9B21B' ? '#D99A00' : tc)}<div class="c-c">${comparar(i, u)}</div><div class="c-x"></div></div>`;
+    }).join('') + (k === 'populacao' ? `<div class="card larga">${piramide(t)}</div>` : '') + '</div></div>';
+  }).join('');
+  const sub = t0.nivel === 'MU' ? `Município de ${esc(ufT?.nome || t0.uf)}` : t0.nivel === 'UF' ? 'Estado' : `${CAT.indicadores.length} indicadores · 27 estados · 5.570 municípios`;
+  app.innerHTML = `<div class="lugar">
+    ${inicio ? `<section class="hero"><div class="wrap"><div class="k">Base de dados Astat</div><h1>Os números do Brasil, de cada estado e de cada município.</h1>
+      <div class="hero-busca" onclick="Astat.abrirBusca()"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#14245E" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="#14245E" stroke-width="2.4" stroke-linecap="round"/></svg><span>Digite sua cidade ou seu estado</span><button class="btn yl" type="button">Buscar</button></div>
+      <div class="atalhos">${ATALHOS.map(c => TMAP[c] ? `<a href="#/t/${c}">${esc(TMAP[c].nome)}${TMAP[c].nivel === 'MU' ? ' · ' + TMAP[c].uf : ' (estado)'}</a>` : '').join('')}</div></div></section>` : ''}
+    <section class="wrap lh">
+      <div class="trilha"><a href="#/" class="${cod === '1' ? 'on' : ''}">Brasil</a>${ufT ? `<span>›</span><a href="#/t/${ufT.codigo}">${esc(ufT.nome)}</a>` : t0.nivel === 'UF' ? `<span>›</span><a class="on">${esc(t0.nome)}</a>` : ''}${t0.nivel === 'MU' ? `<span>›</span><a class="on">${esc(t0.nome)}</a>` : ''}</div>
+      <div class="lh-l"><div><h1 class="nome">${esc(t0.nome)}${vs ? ` <span class="x">×</span> <span class="vsn">${esc(TMAP[vs].nome)}</span>` : ''}</h1><div class="sub">${sub}</div></div>
+        <div class="acoes">${vs ? `<a class="btn sec2" href="#/t/${cod}">Parar de comparar ✕</a>` : `<button class="btn sec2" onclick="Astat.abrirBusca('${cod}')">Comparar com…</button>`}<button class="btn sec2" onclick="Astat.baixarTer('${cod}')">CSV</button></div></div>
+      <div class="kpis">${kp}</div>
+    </section>
+    <div class="chips-w"><div class="wrap chips"><button data-f="todos" class="${filtro === 'todos' ? 'on' : ''}">Todos os temas</button>${temas.map(k => `<button data-f="${k}" style="--tc:${TEMAS[k].cor}" class="${filtro === k ? 'on' : ''}">${esc(TEMAS[k].nome)}</button>`).join('')}${Object.entries(TEMAS).filter(([k, x]) => x.breve).map(([k, x]) => `<span class="breve" title="Em breve: ${esc(x.breve)}">${esc(x.nome)} · em breve</span>`).join('')}</div></div>
+    <section class="wrap grupos">${cards}</section></div>`;
+  app.querySelectorAll('.kpi .v').forEach(contar);
+  const filtra = (f) => {
+    app.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x.dataset.f === f));
+    app.querySelectorAll('.grupo').forEach(g => g.hidden = f !== 'todos' && g.dataset.t !== f);
+    history.replaceState(null, '', `#/${cod === '1' ? '' : 't/' + cod}?` + new URLSearchParams(Object.entries({ tema: f === 'todos' ? '' : f, vs: vs || '' }).filter(([, x]) => x)).toString());
   };
-  const painel = (k) => {
-    const i = IND[k], cor = TEMAS[i.tema].cor;
-    const s = [{ nome: t0.nome, cor: cor === '#F9B21B' ? '#B07A00' : cor, forte: true, pts: ser(t, k) }];
-    if (!EXT.has(i.unidade)) comp(k).forEach((c, j) => s.push({ nome: c.nome, cor: j || !uf || t0.nivel !== 'MU' ? '#8A949C' : '#14245E', pts: ser(c.d, k) }));
-    const g = linhas(s, i.unidade);
-    $('#painel').innerHTML = `<div class="painel"><div class="painel-h"><div><h3>${esc(i.nome)}</h3><div class="leg">${s.map(x => `<span><i style="background:${x.cor}"></i>${esc(x.nome)}</span>`).join('')}</div></div><button class="btn sec2" onclick="document.getElementById('painel').innerHTML=''">Fechar</button></div>
-      ${g || '<p class="mut">Só há um período nesta série.</p>'}<p class="nota">Fonte: ${esc(i.fonte)}.${i.nota ? ' ' + esc(i.nota) : ''}${EXT.has(i.unidade) ? ' Em valores absolutos, a comparação com a UF e o Brasil não aparece no gráfico.' : ''}</p></div>`;
-    $('#painel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  app.querySelectorAll('.chips button').forEach(x => x.onclick = () => filtra(x.dataset.f));
+  filtra(filtro);
+  const abrir = async (id) => {
+    let c = app.querySelector(`.card[data-i="${id}"]`);
+    if (!c) { filtra('todos'); c = app.querySelector(`.card[data-i="${id}"]`); }
+    if (!c) return;
+    const ja = c.classList.contains('aberto');
+    app.querySelectorAll('.card.aberto').forEach(x => { x.classList.remove('aberto'); x.setAttribute('aria-expanded', 'false'); x.querySelector('.c-x').innerHTML = ''; });
+    if (ja) return;
+    c.classList.add('aberto'); c.setAttribute('aria-expanded', 'true');
+    const i = IND[id], tc = TEMAS[i.tema].cor === '#F9B21B' ? '#D99A00' : TEMAS[i.tema].cor;
+    const s = [{ nome: t0.nome, cor: tc, forte: true, pts: ser(t, id) }];
+    refs.forEach(r => { if (r.vs || !EXT.has(i.unidade)) s.push({ nome: r.nome, cor: r.cor, pts: ser(r.d, id) }); });
+    const g = linhas(s.filter(x => x.pts.length), i.unidade);
+    const nivR = t0.nivel === 'BR' ? null : t0.nivel;
+    c.querySelector('.c-x').innerHTML = `<div class="leg">${s.filter(x => x.pts.length).map(x => `<span><i style="background:${x.cor}"></i>${esc(x.nome)}</span>`).join('')}</div>${g || '<p class="mut">Só há um período nesta série.</p>'}
+      <div class="c-pe"><span class="pos"></span><span class="nota">Fonte: ${esc(i.fonte)}.${i.nota ? ' ' + esc(i.nota) : ''}</span>
+      <a class="btn sec2" href="#/i/${id}?n=${nivR || (i.niveis.includes('UF') ? 'UF' : 'MU')}${t0.nivel === 'MU' ? '&uf=' + t0.uf : ''}" onclick="event.stopPropagation()">Ranking completo →</a></div>`;
+    c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (nivR && i.niveis.includes(nivR)) {
+      try {
+        const r = await get(`r/${id}_${nivR}.json`), u = ult(ser(t, id)), j = r.periodos.indexOf(u[0]); if (j < 0) return;
+        const asc = i.ordem === 'asc', vals = r.codigos.map((x, k) => [x, r.v[j][k]]).filter(x => x[1] != null);
+        const pos = (arr) => 1 + arr.filter(x => asc ? x[1] < u[1] : x[1] > u[1]).length;
+        let txt = nivR === 'UF' ? `<b>${pos(vals)}º</b> entre ${vals.length} estados` : `<b>${pos(vals).toLocaleString('pt-BR')}º</b> entre ${vals.length.toLocaleString('pt-BR')} municípios do Brasil`;
+        if (nivR === 'MU') { const no = vals.filter(x => TMAP[x[0]]?.uf === t0.uf); txt += ` · <b>${pos(no)}º</b> entre ${no.length} de ${esc(t0.uf)}`; }
+        const el = c.querySelector('.pos'); if (el) el.innerHTML = txt + ` (${esc(per(u[0]))})`;
+      } catch (e) { }
+    }
   };
-  Astat.verInd = (k) => { const tm = IND[k].tema; mostra(tm); painel(k); };
-  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => mostra(b.dataset.t));
-  if (temas.length) mostra(temas[0]);
+  Astat.abrir = abrir;
+  app.querySelectorAll('.card[data-i]').forEach(c => { c.onclick = (e) => { if (!e.target.closest('a,button')) abrir(c.dataset.i); }; c.onkeydown = (e) => { if (e.key === 'Enter') abrir(c.dataset.i); }; });
 }
+
 function piramide(t) {
   const ks = Object.keys(t.s).filter(k => k.startsWith('pop_idade_sexo|'));
   if (!ks.length) return '';
@@ -201,22 +215,23 @@ async function indPg(id, q) {
   const vals = r.v[r.periodos.indexOf(p)];
   let rows = r.codigos.map((c, j) => ({ c, v: vals[j], t: TMAP[c] })).filter(x => x.v != null && x.t);
   if (n === 'MU' && q.uf) rows = rows.filter(x => x.t.uf === q.uf);
-  rows.sort((a, b) => b.v - a.v); rows.forEach((x, j) => x.pos = j + 1);
+  const asc = i.ordem === 'asc'; rows.sort((a, b) => asc ? a.v - b.v : b.v - a.v); rows.forEach((x, j) => x.pos = j + 1);
   const brv = valEm(ser(br, id), p), mx = Math.max(...rows.map(x => Math.abs(x.v)), Math.abs(brv || 0)) || 1;
+  const larg = (v) => asc ? (mx - v + 1) / mx * 100 : Math.abs(v) / mx * 100;
   const set = (k, v) => { const o = { n, p, uf: q.uf || '', ...{ [k]: v } }; if (k === 'n') { o.uf = ''; } location.hash = `#/i/${id}?` + new URLSearchParams(Object.entries(o).filter(([, x]) => x)).toString(); };
   Astat.set = set;
   let lim = 60;
   const desenha = (filtro = '') => {
     const f = norm(filtro), lista = rows.filter(x => !f || norm(x.t.nome).includes(f));
     $('#rank').innerHTML = (brv != null && !f ? `<div class="rk ref"><span class="p">BR</span><span class="n">Brasil</span><span class="bar"><i style="width:${Math.abs(brv) / mx * 100}%;background:#14245E"></i></span><span class="v">${esc(fmt(brv, i.unidade))}</span></div>` : '') +
-      lista.slice(0, lim).map(x => `<a class="rk" href="#/t/${x.c}"><span class="p">${x.pos}º</span><span class="n">${esc(x.t.nome)}${n === 'MU' ? `<small>${esc(x.t.uf)}</small>` : ''}</span><span class="bar"><i style="width:${Math.abs(x.v) / mx * 100}%"></i></span><span class="v">${esc(fmt(x.v, i.unidade))}</span></a>`).join('') +
+      lista.slice(0, lim).map(x => `<a class="rk" href="#/t/${x.c}"><span class="p">${x.pos}º</span><span class="n">${esc(x.t.nome)}${n === 'MU' ? `<small>${esc(x.t.uf)}</small>` : ''}</span><span class="bar"><i style="width:${larg(x.v)}%"></i></span><span class="v">${esc(fmt(x.v, i.unidade))}</span></a>`).join('') +
       (lista.length > lim ? `<button class="btn sec2 mais" onclick="Astat.mais()">Mostrar mais (${lista.length - lim} restantes)</button>` : '') +
       (!lista.length ? '<p class="mut">Nenhum resultado.</p>' : '');
   };
   Astat.mais = () => { lim += 200; desenha($('#filtro').value); };
   const tit = n === 'MU' ? (q.uf ? `Municípios de ${UFS.find(u => u.uf === q.uf)?.nome}` : 'Todos os municípios') : 'Estados';
   app.innerHTML = `<section class="wrap sec" style="--tc:${tm.cor === '#F9B21B' ? '#D99A00' : tm.cor}">
-    <div class="crumb"><a href="#/">Início</a> / <a href="#/tema/${i.tema}">${esc(tm.nome)}</a> / ${esc(i.nome)}</div>
+    <div class="crumb"><a href="#/">Brasil</a> / <a href="#/?tema=${i.tema}">${esc(tm.nome)}</a> / ${esc(i.nome)}</div>
     <span class="pill" style="background:${tm.cor};color:${tm.claro ? '#141414' : '#fff'}">${esc(tm.nome)}</span>${i.tipo === 'astat' ? ' <span class="pill" style="background:var(--yl)">Conta Astat</span>' : ''}
     <h1 style="margin-top:14px;font-size:clamp(32px,4.4vw,56px)">${esc(i.nome)}</h1>
     <div class="info"><div>
@@ -231,7 +246,7 @@ async function indPg(id, q) {
     </div>
     <aside><dl class="ficha"><dt>Fonte</dt><dd>${esc(i.fonte)}</dd><dt>Tipo</dt><dd>${i.tipo === 'astat' ? 'Conta da Astat, com dados oficiais' : 'Dado oficial'}</dd>
       <dt>Unidade</dt><dd>${esc(i.unidade)}</dd><dt>Cobertura</dt><dd>${i.niveis.map(x => NIV[x]).join(', ')}<br>${esc(per(i.periodos[0]))} a ${esc(per(i.periodos[1]))}</dd>
-      ${i.nota ? `<dt>Nota</dt><dd>${esc(i.nota)}</dd>` : ''}<dt>Atualizado em</dt><dd>${esc(CAT.atualizado.split('-').reverse().join('/'))}</dd></dl>
+      ${i.nota ? `<dt>Nota</dt><dd>${esc(i.nota)}</dd>` : ''}${id.startsWith('idx001') ? `<dt>Dados por setor censitário</dt><dd><a href="${D}indice001_setores.csv.gz">indice001_setores.csv.gz</a></dd>` : ''}<dt>Atualizado em</dt><dd>${esc(CAT.atualizado.split('-').reverse().join('/'))}</dd></dl>
       <button class="btn" style="margin-top:14px;width:100%;justify-content:center" onclick="Astat.baixarRank()">Baixar esta tabela (CSV)</button></aside></div></section>`;
   desenha(); $('#filtro').oninput = (e) => desenha(e.target.value);
   Astat.baixarRank = () => csv(`${id}_${n}${q.uf ? '_' + q.uf : ''}_${p}.csv`, [['posicao', 'codigo', 'nome', 'uf', 'periodo', id + ' (' + i.unidade + ')']].concat(rows.map(x => [x.pos, x.c, x.t.nome, x.t.uf, p, x.v])));
@@ -241,7 +256,7 @@ function baixarPg() {
   const q = Object.fromEntries(new URLSearchParams(location.hash.split('?')[1] || ''));
   const ativos = temasComDados(), pre = new Set((q.temas || '').split(',').filter(Boolean));
   const st = { temas: new Set(pre.size ? [...pre].filter(k => ativos.includes(k)) : []), niv: new Set(['BR', 'UF']), ufs: new Set() };
-  app.innerHTML = `<section class="wrap sec"><div class="crumb"><a href="#/">Início</a> / Baixar dados</div><h1>Baixar dados</h1>
+  app.innerHTML = `<section class="wrap sec"><div class="crumb"><a href="#/">Brasil</a> / Baixar dados</div><h1>Baixar dados</h1>
     <p class="mut" style="font-size:19px;max-width:720px">Escolha um ou mais temas e o recorte. Você recebe um arquivo .zip com um CSV por tema, o dicionário das colunas e a forma de citar.</p>
     <div class="bx"><div>
       <h3>1. Temas</h3><div class="opc" id="o-t" style="margin-top:12px">${Object.entries(TEMAS).map(([k, t]) => { const on = ativos.includes(k), n = CAT.indicadores.filter(i => i.tema === k).length;
@@ -289,7 +304,7 @@ function baixarPg() {
   atual();
 }
 function metodoPg() {
-  app.innerHTML = `<section class="wrap sec met"><div class="crumb"><a href="#/">Início</a> / Método</div><h1>Método</h1>
+  app.innerHTML = `<section class="wrap sec met"><div class="crumb"><a href="#/">Brasil</a> / Método</div><h1>Método</h1>
   <h3>De onde vêm os dados</h3><p>As séries oficiais são baixadas direto das fontes: o IBGE (pelo SIDRA, o banco de tabelas do instituto) e o Tesouro Nacional (Siconfi). Cada indicador informa a tabela e a variável de origem. Nenhum valor oficial é alterado.</p>
   <h3>Contas da Astat</h3><p>Algumas séries são contas feitas pela Astat com dados oficiais, como o PIB por habitante e os estabelecimentos por mil habitantes. Elas aparecem com o selo <span class="tag as">Conta Astat</span> e a conta descrita na fonte. Quando não há estimativa de população no ano (como em 2022, ano do Censo), usamos a população do Censo.</p>
   <h3>Atualização e conferência</h3><p>Uma rotina automática baixa os dados duas vezes por mês. Antes de publicar, ela confere que a soma dos municípios bate com a da UF e que a soma das UFs bate com o Brasil nas séries que somam. Diferenças esperadas, como nos nascimentos, aparecem na nota do indicador.</p>
@@ -307,7 +322,8 @@ async function baixarTer(cod) {
 }
 // ---------- busca
 let sel = 0, res = [];
-function abrirBusca() { $('#busca').hidden = false; const i = $('#busca-q'); i.value = ''; buscar(''); setTimeout(() => i.focus(), 20); }
+let modoVs = null;
+function abrirBusca(vs) { modoVs = vs || null; $('#busca').hidden = false; $('#busca-q').placeholder = vs ? 'Comparar com qual cidade ou estado?' : 'Digite uma cidade, um estado ou um indicador'; const i = $('#busca-q'); i.value = ''; buscar(''); setTimeout(() => i.focus(), 20); }
 function fecharBusca() { $('#busca').hidden = true; }
 function buscar(q) {
   const f = norm(q.trim());
@@ -315,14 +331,14 @@ function buscar(q) {
   else {
     const ts = TER.map(t => ({ t, n: norm(t.nome) })).filter(x => x.n.includes(f) || (x.t.uf && norm(x.t.nome + ' ' + x.t.uf).includes(f)))
       .sort((a, b) => (b.n.startsWith(f) - a.n.startsWith(f)) || ({ BR: 0, UF: 1, MU: 2 }[a.t.nivel] - { BR: 0, UF: 1, MU: 2 }[b.t.nivel]) || a.n.length - b.n.length).slice(0, 8).map(x => ({ tipo: 't', t: x.t }));
-    const is = CAT.indicadores.filter(i => norm(i.nome + ' ' + TEMAS[i.tema].nome).includes(f)).slice(0, 6).map(i => ({ tipo: 'i', i }));
+    const is = modoVs ? [] : CAT.indicadores.filter(i => norm(i.nome + ' ' + TEMAS[i.tema].nome).includes(f)).slice(0, 6).map(i => ({ tipo: 'i', i }));
     res = [...ts, ...is];
   }
   sel = 0; desenhaBusca();
 }
 function desenhaBusca() {
   $('#busca-r').innerHTML = res.length ? res.map((r, j) => r.tipo === 't'
-    ? `<li class="${j === sel ? 'on' : ''}"><a href="#/t/${r.t.codigo}"><span class="ic" style="background:${r.t.nivel === 'MU' ? '#1C3AA9' : r.t.nivel === 'UF' ? '#0B4D35' : '#14245E'}">${r.t.nivel === 'MU' ? r.t.uf : r.t.nivel === 'UF' ? r.t.uf : 'BR'}</span><span><span class="t">${esc(r.t.nome)}</span><br><span class="s">${r.t.nivel === 'MU' ? 'Município' : r.t.nivel === 'UF' ? 'Estado' : 'País'}</span></span></a></li>`
+    ? `<li class="${j === sel ? 'on' : ''}"><a href="${modoVs ? `#/t/${modoVs}?vs=${r.t.codigo}` : `#/t/${r.t.codigo}`}"><span class="ic" style="background:${r.t.nivel === 'MU' ? '#1C3AA9' : r.t.nivel === 'UF' ? '#0B4D35' : '#14245E'}">${r.t.nivel === 'MU' ? r.t.uf : r.t.nivel === 'UF' ? r.t.uf : 'BR'}</span><span><span class="t">${esc(r.t.nome)}</span><br><span class="s">${r.t.nivel === 'MU' ? 'Município' : r.t.nivel === 'UF' ? 'Estado' : 'País'}</span></span></a></li>`
     : `<li class="${j === sel ? 'on' : ''}"><a href="#/i/${r.i.id}"><span class="ic" style="background:${TEMAS[r.i.tema].cor}">${r.i.tipo === 'astat' ? 'A' : 'i'}</span><span><span class="t">${esc(r.i.nome)}</span><br><span class="s">Indicador · ${esc(TEMAS[r.i.tema].nome)}</span></span></a></li>`).join('')
     : '<li class="vazio">Nada encontrado. Tente o nome da cidade sem acento ou o nome do indicador.</li>';
   document.querySelectorAll('#busca-r a').forEach(a => a.onclick = fecharBusca);
