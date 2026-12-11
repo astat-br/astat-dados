@@ -1,0 +1,303 @@
+{
+ "versao": "0.1",
+ "atualizado": "2026-12-11",
+ "series": [
+  {
+   "id": "pop_estimada",
+   "n": 1,
+   "nome": "População estimada",
+   "grupo": "População e território",
+   "tipo": "oficial",
+   "niveis": [
+    "BR",
+    "UF",
+    "MU"
+   ],
+   "freq": "anual",
+   "fonte": "IBGE, Estimativas de População",
+   "acesso": "SIDRA 6579",
+   "esforco": "baixo",
+   "fase": "lançamento"
+  },
+  {
+   "id": "pop_censo_idade_sexo",
+   "n": 2,
+   "nome": "População do Censo 2022 por idade e sexo",
+   "grupo": "População e território",
+   "tipo": "oficial",
+   "niveis": [
+    "BR",
+    "UF",
+    "MU"
+   ],
+   "freq": "Censo",
+   "fonte": "IBGE, Censo Demográfico 2022",
+   "acesso": "SIDRA (tabela a confirmar)",
+   "esforco": "baixo",
+   "fase": "lançamento"
+  },
+  {
+   "id": "nascimentos",
+   "n": 3,
+   "nome": "Nascimentos registrados",
+   "grupo": "População e território",
+   "tipo": "oficial",
+   "niveis": [
+    "BR",
+    "UF",
+    "MU"
+   ],
+   "freq": "anual",
+   "fonte": "IBGE, Estatísticas do Registro Civil",
+   "acesso": "SIDRA 2609",
+   "esforco": "baixo",
+   "fase": "lançamento"
+  },
+  {
+   "id": "domicilios",
+   "n": 4,
+   "nome": "Domicílios e moradores por domicílio",
+   "grupo": "População e território",
+   "tipo": "oficial",
+   "niveis": [
+    "BR",
+    "UF",
+    "MU"
+   ],
+   "freq": "Censo",
+   "fonte": "IBGE, Censo Demográfico 2022",
+   "acesso": "SIDRA (tabela a confirmar)",
+   "esforco": "baixo",
+   "fase": "lançamento"
+  },
+  {
+   "id": "cempre",
+   "n": 6,
+   "nome": "Estabelecimentos, pessoal ocupado e salário médio",
+   "grupo": "Empresas e economia",
+   "tipo": "oficial",
+   "niveis": [
+    "BR",
+    "UF",
+    "MU"
+   ],
+   "freq": "anual",
+   "fonte": "IBGE, Cadastro Central de Empresas (CEMPRE)",
+   "acesso": "SIDRA 9509",
+   "esforco": "baixo",
+   "fase": "lançamento"
+  },
+  {
+   "id": "pib",
+   "n": 7,
+   "nome": "PIB e PIB por habitante",
+   "grupo": "Empresas e economia",
+   "tipo": "oficial",
+   "niveis": [
+    "BR",
+    "UF",
+    "MU"
+   ],
+   "freq": "anual",
+   "fonte": "IBGE, PIB dos Municípios",
+   "acesso": "SIDRA 5938",
+   "esforco": "baixo",
+   "fase": "lançamento"
+  },
+  {
+   "id": "pib_setores",
+   "n": 8,
+   "nome": "Peso de cada setor no PIB (agropecuária, indústria, serviços, administração pública)",
+   "grupo": "Empresas e economia",
+   "tipo": "oficial",
+   "niveis": [
+    "BR",
+    "UF",
+    "MU"
+   ],
+   "freq": "anual",
+   "fonte": "IBGE, PIB dos Municípios",
+   "acesso": "SIDRA 5938",
+   "esforco": "baixo",
+   "fase": "lançamento"
+  },
+  {
+   "id": "pmc",
+   "n": 9,
+   "nome": "Vendas do varejo, mês a mês",
+   "grupo": "Empresas e economia",
+   "tipo": "oficial",
+   "niveis": [
+    "BR",
+    "UF"
+   ],
+   "freq": "mensal",
+   "fonte": "IBGE, Pesquisa Mensal de Comércio",
+   "acesso": "SIDRA 8880",
+   "esforco": "baixo",
+   "fase": "lançamento"
+  },
+  {
+   "id": "pms",
+   "n": 10,
+   "nome": "Receita dos serviços, mês a mês",
+   "grupo": "Empresas e economia",
+   "tipo": "oficial",
+   "niveis": [
+    "BR",
+    "UF"
+   ],
+   "freq": "mensal",
+   "fonte": "IBGE, Pesquisa Mensal de Serviços",
+   "acesso": "SIDRA (tabela a confirmar)",
+   "esforco": "baixo",
+   "fase": "lançamento"
+  },
+  {
+   "id": "cnpj_abertas_fechadas",
+   "n": 13,
+   "nome": "Empresas abertas e fechadas",
+   "grupo": "Empresas e economia",
+   "tipo": "oficial",
+   "niveis": [
+    "BR",
+    "UF",
+    "MU"
+   ],
+   "freq": "mensal",
+   "fonte": "Receita Federal, Cadastro Nacional da Pessoa Jurídica (dados abertos)",
+   "acesso": "arquivos mensais da Receita",
+   "esforco": "alto",
+   "fase": "a decidir"
+  },
+  {
+   "id": "siconfi_contas",
+   "n": 15,
+   "nome": "Receita, despesa e gasto com pessoal das prefeituras",
+   "grupo": "Gestão pública",
+   "tipo": "oficial",
+   "niveis": [
+    "UF",
+    "MU"
+   ],
+   "freq": "anual",
+   "fonte": "Tesouro Nacional, Siconfi (DCA e RGF)",
+   "acesso": "API Siconfi",
+   "esforco": "médio",
+   "fase": "lançamento"
+  },
+  {
+   "id": "siconfi_transferencias",
+   "n": 16,
+   "nome": "Dependência de transferências",
+   "grupo": "Gestão pública",
+   "tipo": "oficial",
+   "niveis": [
+    "MU"
+   ],
+   "freq": "anual",
+   "fonte": "Tesouro Nacional, Siconfi (DCA)",
+   "acesso": "API Siconfi",
+   "esforco": "médio",
+   "fase": "lançamento"
+  },
+  {
+   "id": "ideb",
+   "n": 17,
+   "nome": "IDEB por rede",
+   "grupo": "Gestão pública",
+   "tipo": "oficial",
+   "niveis": [
+    "BR",
+    "UF",
+    "MU"
+   ],
+   "freq": "a cada 2 anos",
+   "fonte": "INEP",
+   "acesso": "planilhas do INEP",
+   "esforco": "médio",
+   "fase": "lançamento"
+  },
+  {
+   "id": "bolsa_familia",
+   "n": 19,
+   "nome": "Famílias no Bolsa Família e valor repassado",
+   "grupo": "Gestão pública",
+   "tipo": "oficial",
+   "niveis": [
+    "BR",
+    "UF",
+    "MU"
+   ],
+   "freq": "mensal",
+   "fonte": "MDS / Portal da Transparência",
+   "acesso": "dados abertos (a confirmar)",
+   "esforco": "médio",
+   "fase": "lançamento"
+  },
+  {
+   "id": "astat_estab_mil",
+   "n": 21,
+   "nome": "Estabelecimentos por mil habitantes e crescimento",
+   "grupo": "Contas da Astat",
+   "tipo": "astat",
+   "niveis": [
+    "BR",
+    "UF",
+    "MU"
+   ],
+   "freq": "anual",
+   "fonte": "Conta Astat com CEMPRE e população (IBGE)",
+   "acesso": "derivada",
+   "esforco": "baixo",
+   "fase": "lançamento"
+  },
+  {
+   "id": "astat_indice_001",
+   "n": 24,
+   "nome": "Índice Astat Nº 001 · caminhabilidade",
+   "grupo": "Contas da Astat",
+   "tipo": "astat",
+   "niveis": [
+    "47 cidades",
+    "setor censitário"
+   ],
+   "freq": "edição",
+   "fonte": "Astat, com Censo 2022 e CNEFE (IBGE)",
+   "acesso": "pronto",
+   "esforco": "pronto",
+   "fase": "lançamento"
+  },
+  {
+   "id": "astat_indicador_001",
+   "n": 25,
+   "nome": "Indicador Astat Nº 001 · peso industrial",
+   "grupo": "Contas da Astat",
+   "tipo": "astat",
+   "niveis": [
+    "UF"
+   ],
+   "freq": "edição",
+   "fonte": "Astat, com dados do IBGE",
+   "acesso": "pronto",
+   "esforco": "pronto",
+   "fase": "lançamento"
+  },
+  {
+   "id": "astat_salario_sm",
+   "n": 27,
+   "nome": "Salário médio em salários mínimos (ranking)",
+   "grupo": "Contas da Astat",
+   "tipo": "astat",
+   "niveis": [
+    "UF",
+    "MU"
+   ],
+   "freq": "anual",
+   "fonte": "Conta Astat com CEMPRE (IBGE)",
+   "acesso": "derivada",
+   "esforco": "baixo",
+   "fase": "lançamento"
+  }
+ ]
+}
