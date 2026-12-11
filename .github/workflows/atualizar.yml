@@ -33,7 +33,7 @@ jobs:
       - name: Montar a base e conferir
         run: python pipeline/montar.py
       - uses: actions/upload-artifact@v4
-        with: { name: dados, path: site/dados, retention-days: 30 }
+        with: { name: "${{ inputs.series && 'dados-parcial' || 'dados' }}", path: site/dados, retention-days: 30 }
       - if: ${{ !inputs.series }}
         uses: actions/configure-pages@v5
       - if: ${{ !inputs.series }}

@@ -71,6 +71,8 @@ def baixar(s):
     with cf.ThreadPoolExecutor(6) as ex:
         for res in ex.map(lambda x: linhas(get(x[1]), s, x[0]), T): rows += res
     df = pd.DataFrame(rows)
+    for c in [c for c in df.columns if c not in ('nivel', 'codigo', 'periodo', 'valor')]:
+        if df[c].nunique(dropna=False) <= 1 or c == 'Ano de nascimento': df = df.drop(columns=c)   # filtro fixo não é recorte
     df.insert(0, 'indicador', s['ind'])
     df.to_parquet(f"bruto/ibge_{s['ind']}.parquet", index=False)
     print(f"{s['ind']}: {len(T)} consultas, {len(df)} linhas, períodos {df.periodo.min()}–{df.periodo.max()}, níveis {df.nivel.value_counts().to_dict()}")

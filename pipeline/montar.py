@@ -69,7 +69,7 @@ if len(C):
     print(C[C.teste == 'municípios = UF'].sort_values('dif_pct', ascending=False).head(12).to_string(index=False))
 resumo = C.groupby(['indicador', 'teste']).dif_pct.max().round(3).reset_index() if len(C) else C
 print('CONFERÊNCIA (maior diferença, %):'); print(resumo.to_string(index=False) if len(resumo) else '  nada a conferir')
-ruins = resumo[resumo.dif_pct > 2] if len(resumo) else resumo
+ruins = resumo[(resumo.dif_pct > 2) & ~((resumo.indicador == 'nascimentos') & (resumo.teste == 'municípios = UF'))] if len(resumo) else resumo
 # ---------- catálogo e arquivos
 cat = []
 for ind in D.indicador.unique():
@@ -81,6 +81,7 @@ for ind in D.indicador.unique():
     if s:
         base['fonte'] = f"IBGE, tabela {s['t']} (SIDRA), variável {s['v']}"; base['tabela'] = s['t']
     else: base['fonte'] = a['fonte']
+    if s and s.get('nota'): base['nota'] = s['nota']
     cat.append(base)
 D = D.merge(T[['codigo', 'nome', 'uf']], on='codigo', how='left')
 for tema, g in D.groupby(D.indicador.map({c['id']: c['tema'] for c in cat})):

@@ -13,7 +13,7 @@ S = [
       c={2: {4: 'Homens', 5: 'Mulheres'}, 287: IDADES, 286: {113635: None}}),
  dict(ind='domicilios', tema='populacao', t=4712, v=381, niv=['1', '3', '6'], soma=True, nome='Domicílios particulares permanentes ocupados', un='domicílios'),
  dict(ind='moradores_dom', tema='populacao', t=4712, v=5930, niv=['1', '3', '6'], soma=False, nome='Média de moradores por domicílio', un='pessoas'),
- dict(ind='nascimentos', tema='populacao', t=2609, v=217, niv=['1', '3', '6'], soma=True, nome='Nascidos vivos (nascidos e registrados no ano)', un='nascimentos',
+ dict(ind='nascimentos', tema='populacao', t=2609, v=217, niv=['1', '3', '6'], soma=True, nome='Nascidos vivos (nascidos e registrados no ano)', un='nascimentos', nota='Por município de residência da mãe. A soma dos municípios pode ficar até 5% abaixo da UF, porque parte dos registros não tem o município de residência da mãe.',
       c={232: 'ANO', 240: {0: None}, 2: {0: None}}),
  # Economia e PIB (Mil Reais → R$ mil)
  dict(ind='pib', tema='economia', t=5938, v=37, niv=['1', '3', '6'], soma=True, nome='PIB a preços correntes', un='R$ mil'),
