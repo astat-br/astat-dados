@@ -1,0 +1,15 @@
+name: Reconhecer tabelas do IBGE
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  descobrir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python pipeline/descobrir.py
+      - name: Guardar os metadados no repositório
+        run: |
+          git config user.name "astat-bot"; git config user.email "bot@astat.com.br"
+          git add catalogo/metadados && git commit -m "Metadados das tabelas do IBGE" && git push || echo "sem mudanças"
