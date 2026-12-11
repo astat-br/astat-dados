@@ -6,7 +6,6 @@
    "id": "pop_estimada",
    "n": 1,
    "nome": "População estimada",
-   "grupo": "População e território",
    "tipo": "oficial",
    "niveis": [
     "BR",
@@ -17,13 +16,18 @@
    "fonte": "IBGE, Estimativas de População",
    "acesso": "SIDRA 6579",
    "esforco": "baixo",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "População",
+   "publicos": [
+    "empresas",
+    "lojistas",
+    "gestão pública"
+   ]
   },
   {
    "id": "pop_censo_idade_sexo",
    "n": 2,
    "nome": "População do Censo 2022 por idade e sexo",
-   "grupo": "População e território",
    "tipo": "oficial",
    "niveis": [
     "BR",
@@ -34,13 +38,18 @@
    "fonte": "IBGE, Censo Demográfico 2022",
    "acesso": "SIDRA (tabela a confirmar)",
    "esforco": "baixo",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "População",
+   "publicos": [
+    "empresas",
+    "lojistas",
+    "gestão pública"
+   ]
   },
   {
    "id": "nascimentos",
    "n": 3,
    "nome": "Nascimentos registrados",
-   "grupo": "População e território",
    "tipo": "oficial",
    "niveis": [
     "BR",
@@ -51,13 +60,17 @@
    "fonte": "IBGE, Estatísticas do Registro Civil",
    "acesso": "SIDRA 2609",
    "esforco": "baixo",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "População",
+   "publicos": [
+    "gestão pública",
+    "empresas"
+   ]
   },
   {
    "id": "domicilios",
    "n": 4,
    "nome": "Domicílios e moradores por domicílio",
-   "grupo": "População e território",
    "tipo": "oficial",
    "niveis": [
     "BR",
@@ -68,13 +81,18 @@
    "fonte": "IBGE, Censo Demográfico 2022",
    "acesso": "SIDRA (tabela a confirmar)",
    "esforco": "baixo",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "População",
+   "publicos": [
+    "empresas",
+    "lojistas",
+    "gestão pública"
+   ]
   },
   {
    "id": "cempre",
    "n": 6,
    "nome": "Estabelecimentos, pessoal ocupado e salário médio",
-   "grupo": "Empresas e economia",
    "tipo": "oficial",
    "niveis": [
     "BR",
@@ -85,13 +103,18 @@
    "fonte": "IBGE, Cadastro Central de Empresas (CEMPRE)",
    "acesso": "SIDRA 9509",
    "esforco": "baixo",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Empresas e trabalho",
+   "publicos": [
+    "empresas",
+    "lojistas",
+    "gestão pública"
+   ]
   },
   {
    "id": "pib",
    "n": 7,
    "nome": "PIB e PIB por habitante",
-   "grupo": "Empresas e economia",
    "tipo": "oficial",
    "niveis": [
     "BR",
@@ -102,13 +125,17 @@
    "fonte": "IBGE, PIB dos Municípios",
    "acesso": "SIDRA 5938",
    "esforco": "baixo",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Economia e PIB",
+   "publicos": [
+    "empresas",
+    "gestão pública"
+   ]
   },
   {
    "id": "pib_setores",
    "n": 8,
    "nome": "Peso de cada setor no PIB (agropecuária, indústria, serviços, administração pública)",
-   "grupo": "Empresas e economia",
    "tipo": "oficial",
    "niveis": [
     "BR",
@@ -119,13 +146,17 @@
    "fonte": "IBGE, PIB dos Municípios",
    "acesso": "SIDRA 5938",
    "esforco": "baixo",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Economia e PIB",
+   "publicos": [
+    "empresas",
+    "gestão pública"
+   ]
   },
   {
    "id": "pmc",
    "n": 9,
    "nome": "Vendas do varejo, mês a mês",
-   "grupo": "Empresas e economia",
    "tipo": "oficial",
    "niveis": [
     "BR",
@@ -135,13 +166,17 @@
    "fonte": "IBGE, Pesquisa Mensal de Comércio",
    "acesso": "SIDRA 8880",
    "esforco": "baixo",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Comércio e serviços",
+   "publicos": [
+    "lojistas",
+    "empresas"
+   ]
   },
   {
    "id": "pms",
    "n": 10,
    "nome": "Receita dos serviços, mês a mês",
-   "grupo": "Empresas e economia",
    "tipo": "oficial",
    "niveis": [
     "BR",
@@ -151,13 +186,16 @@
    "fonte": "IBGE, Pesquisa Mensal de Serviços",
    "acesso": "SIDRA (tabela a confirmar)",
    "esforco": "baixo",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Comércio e serviços",
+   "publicos": [
+    "empresas"
+   ]
   },
   {
    "id": "cnpj_abertas_fechadas",
    "n": 13,
    "nome": "Empresas abertas e fechadas",
-   "grupo": "Empresas e economia",
    "tipo": "oficial",
    "niveis": [
     "BR",
@@ -168,13 +206,18 @@
    "fonte": "Receita Federal, Cadastro Nacional da Pessoa Jurídica (dados abertos)",
    "acesso": "arquivos mensais da Receita",
    "esforco": "alto",
-   "fase": "a decidir"
+   "fase": "janeiro de 2027",
+   "tema": "Empresas e trabalho",
+   "publicos": [
+    "empresas",
+    "lojistas",
+    "gestão pública"
+   ]
   },
   {
    "id": "siconfi_contas",
    "n": 15,
    "nome": "Receita, despesa e gasto com pessoal das prefeituras",
-   "grupo": "Gestão pública",
    "tipo": "oficial",
    "niveis": [
     "UF",
@@ -184,13 +227,16 @@
    "fonte": "Tesouro Nacional, Siconfi (DCA e RGF)",
    "acesso": "API Siconfi",
    "esforco": "médio",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Contas públicas",
+   "publicos": [
+    "gestão pública"
+   ]
   },
   {
    "id": "siconfi_transferencias",
    "n": 16,
    "nome": "Dependência de transferências",
-   "grupo": "Gestão pública",
    "tipo": "oficial",
    "niveis": [
     "MU"
@@ -199,13 +245,16 @@
    "fonte": "Tesouro Nacional, Siconfi (DCA)",
    "acesso": "API Siconfi",
    "esforco": "médio",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Contas públicas",
+   "publicos": [
+    "gestão pública"
+   ]
   },
   {
    "id": "ideb",
    "n": 17,
    "nome": "IDEB por rede",
-   "grupo": "Gestão pública",
    "tipo": "oficial",
    "niveis": [
     "BR",
@@ -216,13 +265,16 @@
    "fonte": "INEP",
    "acesso": "planilhas do INEP",
    "esforco": "médio",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Educação",
+   "publicos": [
+    "gestão pública"
+   ]
   },
   {
    "id": "bolsa_familia",
    "n": 19,
    "nome": "Famílias no Bolsa Família e valor repassado",
-   "grupo": "Gestão pública",
    "tipo": "oficial",
    "niveis": [
     "BR",
@@ -233,13 +285,16 @@
    "fonte": "MDS / Portal da Transparência",
    "acesso": "dados abertos (a confirmar)",
    "esforco": "médio",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Assistência social",
+   "publicos": [
+    "gestão pública"
+   ]
   },
   {
    "id": "astat_estab_mil",
    "n": 21,
    "nome": "Estabelecimentos por mil habitantes e crescimento",
-   "grupo": "Contas da Astat",
    "tipo": "astat",
    "niveis": [
     "BR",
@@ -250,13 +305,17 @@
    "fonte": "Conta Astat com CEMPRE e população (IBGE)",
    "acesso": "derivada",
    "esforco": "baixo",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Empresas e trabalho",
+   "publicos": [
+    "empresas",
+    "lojistas"
+   ]
   },
   {
    "id": "astat_indice_001",
    "n": 24,
    "nome": "Índice Astat Nº 001 · caminhabilidade",
-   "grupo": "Contas da Astat",
    "tipo": "astat",
    "niveis": [
     "47 cidades",
@@ -266,13 +325,16 @@
    "fonte": "Astat, com Censo 2022 e CNEFE (IBGE)",
    "acesso": "pronto",
    "esforco": "pronto",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Estudos Astat",
+   "publicos": [
+    "gestão pública"
+   ]
   },
   {
    "id": "astat_indicador_001",
    "n": 25,
    "nome": "Indicador Astat Nº 001 · peso industrial",
-   "grupo": "Contas da Astat",
    "tipo": "astat",
    "niveis": [
     "UF"
@@ -281,13 +343,17 @@
    "fonte": "Astat, com dados do IBGE",
    "acesso": "pronto",
    "esforco": "pronto",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Estudos Astat",
+   "publicos": [
+    "gestão pública",
+    "empresas"
+   ]
   },
   {
    "id": "astat_salario_sm",
    "n": 27,
    "nome": "Salário médio em salários mínimos (ranking)",
-   "grupo": "Contas da Astat",
    "tipo": "astat",
    "niveis": [
     "UF",
@@ -297,7 +363,27 @@
    "fonte": "Conta Astat com CEMPRE (IBGE)",
    "acesso": "derivada",
    "esforco": "baixo",
-   "fase": "lançamento"
+   "fase": "lançamento",
+   "tema": "Empresas e trabalho",
+   "publicos": [
+    "empresas",
+    "gestão pública"
+   ]
   }
+ ],
+ "temas": [
+  "População",
+  "Economia e PIB",
+  "Empresas e trabalho",
+  "Comércio e serviços",
+  "Contas públicas",
+  "Educação",
+  "Assistência social",
+  "Estudos Astat"
+ ],
+ "publicos": [
+  "empresas",
+  "lojistas",
+  "gestão pública"
  ]
 }
