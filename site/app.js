@@ -115,17 +115,22 @@ function contar(el) {   // números sobem até o valor final
 async function lugarPg(cod, q) {
   const t0 = TMAP[cod]; if (!t0) throw new Error('Lugar não encontrado');
   const vs = q.vs && TMAP[q.vs] && q.vs !== cod ? q.vs : null;
-  if (!app.querySelector('.lugar')) app.innerHTML = `<div class="wrap carregando">Carregando ${esc(t0.nome)}…</div>`;
+  if (!app.querySelector('.lugar')) app.innerHTML = `<div class="wrap esq"><i class="e1"></i><i class="e2"></i><div class="kpis">${'<i class="e3"></i>'.repeat(4)}</div><div class="cards">${'<i class="e4"></i>'.repeat(6)}</div></div>`;
   const [t, uf, br, b] = await Promise.all([get(`t/${cod}.json`), t0.nivel === 'MU' ? get(`t/${t0.uf_codigo}.json`) : null, cod === '1' ? null : get('t/1.json'), vs ? get(`t/${vs}.json`) : null]);
   const ufT = t0.nivel === 'MU' ? TMAP[t0.uf_codigo] : null;
   const refs = [vs ? { nome: TMAP[vs].nome + (TMAP[vs].nivel === 'MU' ? ' · ' + TMAP[vs].uf : ''), d: b, cor: '#F2551D', vs: true } : null, uf ? { nome: uf.nome, d: uf, cor: '#14245E' } : null, br ? { nome: 'Brasil', d: br, cor: '#8A949C' } : null].filter(Boolean);
   const temas = temasComDados().filter(k => CAT.indicadores.some(i => i.tema === k && t.s[i.id]));
-  const filtro = temas.includes(q.tema) ? q.tema : 'todos';
+  const filtro = temasComDados().includes(q.tema) ? q.tema : 'todos';
   const inicio = cod === '1' && !vs;
   const comparar = (i, u) => {
     if (vs) { const v = valEm(ser(b, i.id), u[0]); return v != null ? `<span class="cmp vs"><i></i>${esc(TMAP[vs].nome)}: <b>${esc(fmt(v, i.unidade))}</b></span>` : `<span class="cmp vs"><i></i>${esc(TMAP[vs].nome)}: sem dado</span>`; }
     if (EXT.has(i.unidade)) { const ufv = uf && valEm(ser(uf, i.id), u[0]); return ufv ? `<span class="cmp"><b>${nf(1).format(u[1] / ufv * 100)}%</b> do total do estado</span>` : ''; }
-    return refs.filter(r => !r.vs).map(r => { const v = valEm(ser(r.d, i.id), u[0]); return v == null ? '' : `<span class="cmp">${esc(r.nome)}: <b>${esc(fmt(v, i.unidade))}</b></span>`; }).join('');
+    if (i.unidade === 'posição') return '';
+    return refs.filter(r => !r.vs).map(r => { const v = valEm(ser(r.d, i.id), u[0]); if (v == null) return '';
+      const d = v ? (u[1] / v - 1) * 100 : 0, pp = i.unidade === '%' ? u[1] - v : null;
+      const dif = pp != null ? (Math.abs(pp) < 0.05 ? 'igual' : `${nf(1).format(Math.abs(pp))} p.p. ${pp > 0 ? 'acima' : 'abaixo'}`) : (Math.abs(d) < 0.5 ? 'igual' : `${nf(0).format(Math.abs(d))}% ${d > 0 ? 'acima' : 'abaixo'}`);
+      const cl = dif === 'igual' ? '' : (pp ?? d) > 0 ? 'up' : 'dn';
+      return `<span class="cmp"><em class="${cl}">${dif === 'igual' ? '=' : cl === 'up' ? '▲' : '▼'} ${dif}</em> ${dif === 'igual' ? 'a' : 'de'} ${r.nome === 'Brasil' ? 'Brasil' : 'estado'} (${esc(fmt(v, i.unidade))})</span>`; }).join('');
   };
   const kp = KPIS.filter(k => IND[k] && t.s[k]).map(k => {
     const i = IND[k], u = ult(ser(t, k)); if (!u) return '';
@@ -140,20 +145,23 @@ async function lugarPg(cod, q) {
         <div class="c-v">${esc(fmt(u[1], i.unidade))}</div><div class="c-u">${esc(UNL[i.unidade] ?? i.unidade)} · ${esc(per(u[0]))}</div>${spark(pts.slice(-30), tc === '#F9B21B' ? '#D99A00' : tc)}<div class="c-c">${comparar(i, u)}</div><div class="c-x"></div></div>`;
     }).join('') + (k === 'populacao' ? `<div class="card larga">${piramide(t)}</div>` : '') + '</div></div>';
   }).join('');
+  const soUF = t0.nivel === 'MU' ? temasComDados().filter(k => !temas.includes(k) && CAT.indicadores.some(i => i.tema === k && i.niveis.includes('UF'))) : [];
+  const avisoUF = soUF.map(k => `<div class="grupo" data-t="${k}"><div class="g-h"><span class="dot" style="background:${TEMAS[k].cor}"></span><h3>${esc(TEMAS[k].nome)}</h3></div><a class="aviso" href="#/t/${t0.uf_codigo}?tema=${k}">Estes dados só existem por estado. Ver ${esc(TEMAS[k].nome.toLowerCase())} de ${esc(ufT?.nome || t0.uf)} →</a></div>`).join('');
   const sub = t0.nivel === 'MU' ? `Município de ${esc(ufT?.nome || t0.uf)}` : t0.nivel === 'UF' ? 'Estado' : `${CAT.indicadores.length} indicadores · 27 estados · 5.570 municípios`;
   app.innerHTML = `<div class="lugar">
     ${inicio ? `<section class="hero"><div class="wrap"><div class="k">Base de dados Astat</div><h1>Os números do Brasil, de cada estado e de cada município.</h1>
       <div class="hero-busca" onclick="Astat.abrirBusca()"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#14245E" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="#14245E" stroke-width="2.4" stroke-linecap="round"/></svg><span>Digite sua cidade ou seu estado</span><button class="btn yl" type="button">Buscar</button></div>
-      <div class="atalhos">${ATALHOS.map(c => TMAP[c] ? `<a href="#/t/${c}">${esc(TMAP[c].nome)}${TMAP[c].nivel === 'MU' ? ' · ' + TMAP[c].uf : ' (estado)'}</a>` : '').join('')}</div></div></section>` : ''}
+      <div class="atalhos">${(() => { let u = null; try { u = localStorage.getItem('astat-ultimo'); } catch (e) { } return u && TMAP[u] ? `<a class="ult" href="#/t/${u}">↩ Voltar para ${esc(TMAP[u].nome)}</a>` : ''; })()}${ATALHOS.map(c => TMAP[c] ? `<a href="#/t/${c}">${esc(TMAP[c].nome)}${TMAP[c].nivel === 'MU' ? ' · ' + TMAP[c].uf : ' (estado)'}</a>` : '').join('')}</div></div></section>` : ''}
     <section class="wrap lh">
       <div class="trilha"><a href="#/" class="${cod === '1' ? 'on' : ''}">Brasil</a>${ufT ? `<span>›</span><a href="#/t/${ufT.codigo}">${esc(ufT.nome)}</a>` : t0.nivel === 'UF' ? `<span>›</span><a class="on">${esc(t0.nome)}</a>` : ''}${t0.nivel === 'MU' ? `<span>›</span><a class="on">${esc(t0.nome)}</a>` : ''}</div>
       <div class="lh-l"><div><h1 class="nome">${esc(t0.nome)}${vs ? ` <span class="x">×</span> <span class="vsn">${esc(TMAP[vs].nome)}</span>` : ''}</h1><div class="sub">${sub}</div></div>
-        <div class="acoes">${vs ? `<a class="btn sec2" href="#/t/${cod}">Parar de comparar ✕</a>` : `<button class="btn sec2" onclick="Astat.abrirBusca('${cod}')">Comparar com…</button>`}<button class="btn sec2" onclick="Astat.baixarTer('${cod}')">CSV</button></div></div>
+        <div class="acoes">${vs ? `<a class="btn sec2" href="#/t/${cod}">Parar de comparar ✕</a>` : `<button class="btn sec2" onclick="Astat.abrirBusca('${cod}')">Comparar com…</button>`}<button class="btn sec2" onclick="Astat.copiar(this)">Copiar link</button><button class="btn sec2" onclick="Astat.baixarTer('${cod}')">CSV</button></div></div>
       <div class="kpis">${kp}</div>
     </section>
-    <div class="chips-w"><div class="wrap chips"><button data-f="todos" class="${filtro === 'todos' ? 'on' : ''}">Todos os temas</button>${temas.map(k => `<button data-f="${k}" style="--tc:${TEMAS[k].cor}" class="${filtro === k ? 'on' : ''}">${esc(TEMAS[k].nome)}</button>`).join('')}${Object.entries(TEMAS).filter(([k, x]) => x.breve).map(([k, x]) => `<span class="breve" title="Em breve: ${esc(x.breve)}">${esc(x.nome)} · em breve</span>`).join('')}</div></div>
-    <section class="wrap grupos">${cards}</section></div>`;
+    <div class="chips-w"><div class="wrap chips"><button data-f="todos" class="${filtro === 'todos' ? 'on' : ''}">Todos os temas</button>${[...temas, ...soUF].map(k => `<button data-f="${k}" style="--tc:${TEMAS[k].cor}" class="${filtro === k ? 'on' : ''}">${esc(TEMAS[k].nome)}${soUF.includes(k) ? ' · estado' : ''}</button>`).join('')}${Object.entries(TEMAS).filter(([k, x]) => x.breve).map(([k, x]) => `<span class="breve" title="Em breve: ${esc(x.breve)}">${esc(x.nome)} · em breve</span>`).join('')}</div></div>
+    <section class="wrap grupos">${cards}${avisoUF}</section></div>`;
   app.querySelectorAll('.kpi .v').forEach(contar);
+  if (cod !== '1') try { localStorage.setItem('astat-ultimo', cod); } catch (e) { }
   const filtra = (f) => {
     app.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x.dataset.f === f));
     app.querySelectorAll('.grupo').forEach(g => g.hidden = f !== 'todos' && g.dataset.t !== f);
@@ -352,6 +360,7 @@ document.addEventListener('keydown', (e) => {
 });
 $('#busca-q').addEventListener('input', (e) => buscar(e.target.value));
 $('#busca').addEventListener('click', (e) => { if (e.target.id === 'busca') fecharBusca(); });
-window.Astat = { abrirBusca, fecharBusca, baixarTer };
+async function copiar(b) { try { await navigator.clipboard.writeText(location.href); const t = b.textContent; b.textContent = 'Link copiado ✓'; setTimeout(() => b.textContent = t, 1800); } catch (e) { prompt('Copie o link:', location.href); } }
+window.Astat = { abrirBusca, fecharBusca, baixarTer, copiar };
 iniciar().catch(e => { app.innerHTML = `<div class="wrap sec"><h2>Não foi possível carregar a base.</h2><p class="mut">${esc(e.message)}</p></div>`; });
 })();

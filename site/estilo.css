@@ -211,3 +211,11 @@ svg.graf path{stroke-dasharray:3000;stroke-dashoffset:3000;animation:traco 1.1s 
 .card .sp path{vector-effect:non-scaling-stroke}
 @media (max-width:900px){.card.larga{grid-column:1/-1}}
 @media (max-width:560px){.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:14px}.kpi .v{font-size:22px}.kpi .l{font-size:12.5px}.kpi .cmp{font-size:11.5px}}
+
+.cmp em{font-style:normal;font-weight:700}.cmp em.up{color:#0B6B3A}.cmp em.dn{color:#B3261E}
+.aviso{display:block;padding:18px 20px;border-radius:var(--r);background:var(--cz);text-decoration:none;font-weight:600;color:#2a3440}.aviso:hover{background:var(--cz2)}
+.atalhos a.ult{background:var(--yl);color:var(--ink)}
+.esq{padding:40px 0}.esq i{display:block;border-radius:14px;background:linear-gradient(90deg,var(--cz) 25%,#F6F8F9 50%,var(--cz) 75%);background-size:200% 100%;animation:brilho 1.2s infinite}
+.esq .e1{width:120px;height:22px}.esq .e2{width:min(420px,70%);height:54px;margin-top:16px}.esq .e3{height:130px}.esq .e4{height:150px}.esq .cards{margin-top:28px}
+@keyframes brilho{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}svg.graf path{stroke-dashoffset:0}}
