@@ -10,4 +10,4 @@ Site: https://dados.astat.com.br
 - `.github/workflows/` · publicação do site e atualização mensal dos dados.
 
 ## Licença dos dados
-A definir (proposta: CC BY 4.0, citar "Astat, Base de dados Astat").
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.pt-br): uso livre, inclusive comercial, citando "Astat, Base de dados Astat (dados.astat.com.br)".
