@@ -1,0 +1,28 @@
+# Contas anuais das prefeituras e estados (Siconfi). Roda por exercício e guarda o resultado no repositório.
+name: Baixar Siconfi
+on:
+  schedule:
+    - cron: '23 8 15 5,6,7 *'   # dia 15 de maio, junho e julho (as DCAs são entregues até 30/04)
+  workflow_dispatch:
+    inputs:
+      anos: { description: 'Exercícios, separados por vírgula', default: '2025' }
+permissions: { contents: write }
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      max-parallel: 2
+      matrix:
+        ano: ${{ fromJSON(format('[{0}]', inputs.anos || '2025')) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', cache: 'pip' }
+      - run: pip install -r pipeline/requirements.txt
+      - run: python pipeline/baixar_siconfi.py ${{ matrix.ano }}
+      - name: Guardar no repositório
+        run: |
+          git config user.name "astat-bot"; git config user.email "bot@astat.com.br"
+          git add dados_fixos/siconfi && git commit -m "Siconfi ${{ matrix.ano }}" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; sleep 10; done
