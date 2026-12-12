@@ -87,9 +87,9 @@ ic = pd.read_csv(E + 'indice001_cidades.csv', sep=';', decimal=',', encoding='ut
 est = []
 DIMS = {'DIM Calçada': 'calçada', 'DIM Acessibilidade': 'acessibilidade', 'DIM Mobilidade': 'mobilidade', 'DIM Desenho viário': 'desenho viário', 'DIM Ambiente': 'ambiente', 'DIM Atração': 'atração'}
 est.append(pd.DataFrame(dict(indicador='idx001_posicao', nivel='MU', codigo=ic['Código IBGE'], periodo='2022', valor=ic['posicao'].astype(float), recorte='')))
-for col, nm in DIMS.items():
+for col, nm in DIMS.items():   # dimensões entram como recorte do próprio índice
     pos = ic[col].rank(ascending=False, method='min')
-    est.append(pd.DataFrame(dict(indicador='idx001_' + nm.split()[0].replace('ç', 'c').replace('ã', 'a'), nivel='MU', codigo=ic['Código IBGE'], periodo='2022', valor=pos.astype(float), recorte='')))
+    est.append(pd.DataFrame(dict(indicador='idx001_posicao', nivel='MU', codigo=ic['Código IBGE'], periodo='2022', valor=pos.astype(float), recorte='Dimensão ' + nm)))
 UFC = {u['sigla']: str(u['id']) for u in ufs}
 pi = pd.read_csv(E + 'indicador-001-participacao-serie-2002-2024.csv', sep=';', decimal=',', encoding='utf-8-sig')
 pl = pi.melt(id_vars=['sigla', 'estado'], var_name='periodo', value_name='valor')
@@ -99,13 +99,10 @@ est.append(pd.DataFrame(dict(indicador='ind001_peso', nivel='UF', codigo=pw.sigl
 D = pd.concat([D] + est, ignore_index=True)
 AN = 'Índice Astat Nº 001 · Caminhabilidade (dez. 2026), com Censo 2022 e CNEFE (IBGE)'
 ASTAT.update({
- 'idx001_posicao': dict(tema='estudos', nome='Caminhabilidade: posição no Índice Astat Nº 001', un='posição', ordem='asc', fonte=AN, nota='Posição entre as 47 cidades do índice (1 = mais caminhável): as 27 capitais e as cidades com mais de 500 mil habitantes. O estudo completo está em astat.com.br/indice-001.'),
+ 'idx001_posicao': dict(tema='estudos', nome='Caminhabilidade: posição no Índice Astat Nº 001', un='posição', ordem='asc', fonte=AN, nota='Posição entre as 47 cidades do índice (1 = mais caminhável): as 27 capitais e as cidades com mais de 500 mil habitantes. Escolha o índice geral ou uma das 6 dimensões (calçada, acessibilidade, mobilidade, desenho viário, ambiente e atração). O estudo completo está em astat.com.br/indice-001.'),
  'ind001_participacao': dict(tema='estudos', nome='Peso da indústria na economia do estado', un='%', fonte='Indicador Astat Nº 001 · Peso industrial (dez. 2026), com Contas Regionais (IBGE)', nota='Participação da indústria no valor adicionado do estado. Estudo em astat.com.br/indicador-001.'),
  'ind001_peso': dict(tema='estudos', nome='Indicador Astat Nº 001: peso industrial (0 a 1)', un='índice 0 a 1', fonte='Indicador Astat Nº 001 · Peso industrial (dez. 2026), com Contas Regionais (IBGE)', nota='1 = estado em que a indústria mais pesa, em relação à sua própria história. Estudo em astat.com.br/indicador-001.'),
 })
-for col, nm in DIMS.items():
-    k = 'idx001_' + nm.split()[0].replace('ç', 'c').replace('ã', 'a')
-    ASTAT[k] = dict(tema='estudos', nome=f'Caminhabilidade: posição em {nm}', un='posição', ordem='asc', fonte=AN, nota='Posição entre as 47 cidades do índice na dimensão (1 = melhor).')
 
 # ---------- conferência: municípios somam a UF; UFs somam o Brasil
 conf = []
@@ -138,6 +135,7 @@ for ind in D.indicador.unique():
     base = dict(id=ind, tema=(s or a)['tema'], tema_nome=TEMAS[(s or a)['tema']], nome=(s or a)['nome'], unidade=(s or a)['un'] if s else a['un'],
                 tipo='oficial' if (s or ind in EXTRA) else 'astat', niveis=sorted(x.nivel.unique().tolist()), periodos=[x.periodo.min(), x.periodo.max()],
                 recortes=sorted(r for r in x.recorte.unique() if r))
+    if base['recortes'] and (x.recorte == '').any(): base['recorte_geral'] = 'Índice geral' if ind.startswith('idx') else 'Total'
     ps = sorted(x.periodo.unique().tolist()); base['n_periodos'] = len(ps)
     if len(ps[0]) == 6: base['periodicidade'] = 'Mensal'
     elif len(ps) == 1: base['periodicidade'] = 'Ano único'

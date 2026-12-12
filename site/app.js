@@ -113,7 +113,8 @@ async function rdat(ind, niv) {
   if (!r._ix) { r._ix = {}; r.codigos.forEach((c, k) => r._ix[c] = k); }
   return r;
 }
-const padraoRec = (i) => i.recortes.find(r => /total/i.test(r)) || i.recortes[0];
+const padraoRec = (i) => i.recorte_geral ? '' : (i.recortes.find(r => /total/i.test(r)) || i.recortes[0]);
+const opcRec = (i) => [...(i.recorte_geral ? [['', i.recorte_geral]] : []), ...i.recortes.map(r => [r, r])];
 async function serie(ind, cod, rec) {
   const i = IND[ind], t = TMAP[cod];
   if (!i || !t || !i.niveis.includes(t.nivel)) return null;
@@ -184,7 +185,7 @@ function barras(itens, un, de, ate) {
   const asc = un === 'posição';
   itens.sort((a, b) => asc ? a.v - b.v : b.v - a.v);
   const mx = Math.max(...itens.map(x => Math.abs(x.v))) || 1, temVar = itens.some(x => x.var != null);
-  return `<div class="bars">${temVar ? `<div class="br hd"><span></span><span></span><span>${esc(per(ate))}</span><span>${un === '%' ? 'dif.' : 'var.'} ${esc(per(de))}→${esc(per(ate))}</span></div>` : ''}` + itens.map((x, k) => `<div class="br"><span class="n"><em>${x.cor === CINZA ? '' : itens.slice(0, k + 1).filter(z => z.cor !== CINZA).length}</em><i style="background:${x.cor}"></i>${esc(x.nome)}${x.p !== ate ? ` <small>(${esc(per(x.p))})</small>` : ''}</span>
+  return `<div class="bars">${temVar ? `<div class="br hd"><span></span><span></span><span>${esc(per(ate))}</span><span>${un === '%' ? 'dif.' : 'var.'} ${esc(per(de))}→${esc(per(ate))}</span></div>` : ''}` + itens.map((x, k) => `<div class="br"><span class="n"><em>${x.ref || asc ? '' : itens.slice(0, k + 1).filter(z => !z.ref).length}</em><i style="background:${x.cor}"></i>${esc(x.nome)}${x.p !== ate ? ` <small>(${esc(per(x.p))})</small>` : ''}</span>
     <span class="b"><i style="width:${Math.max(1, asc ? (mx - x.v + 1) / mx * 100 : Math.abs(x.v) / mx * 100)}%;background:${x.cor}"></i></span><span class="v">${esc(fmt(x.v, un))}</span>
     <span class="x ${x.var == null ? '' : x.var > 0 ? 'up' : x.var < 0 ? 'dn' : ''}">${x.var == null ? '' : (x.var > 0 ? '+' : '') + nf(1).format(x.var) + (un === '%' ? ' p.p.' : '%')}</span></div>`).join('') + '</div>';
 }
@@ -271,7 +272,7 @@ async function indPg(ids, q) {
   // municípios: com dado no indicador principal (quando há arquivo por município)
   let muOk = null;
   if (niv.has('MU')) {
-    const im = inds.map(x => IND[x]).find(i => i.niveis.includes('MU') && !i.recortes?.length);
+    const im = inds.map(x => IND[x]).find(i => i.niveis.includes('MU') && (!i.recortes?.length || i.recorte_geral));
     if (im) try { const r = await rdat(im.id, 'MU'); muOk = new Set(r.codigos.filter((c, k) => r.v.some(l => l[k] != null))); } catch (e) { }
     if (muOk && muOk.size === 0) muOk = null;
   }
@@ -308,7 +309,7 @@ async function indPg(ids, q) {
 }
 function urlEstado() {
   const st = estado, o = { t: st.sel.join(','), de: st.de, ate: st.ate, med: st.med ? '1' : '', v: st.v === 'linha' ? '' : st.v, mp: st.v === 'mapa' ? st.mp : '' };
-  Object.entries(st.rec).forEach(([k, r]) => { if (st.inds.includes(k)) o['r_' + k] = r; });
+  Object.entries(st.rec).forEach(([k, r]) => { if (st.inds.includes(k) && r) o['r_' + k] = r; });
   return `#/i/${st.inds.join(',')}?` + new URLSearchParams(Object.entries(o).filter(([k, x]) => x || k === 't')).toString();
 }
 async function atualiza() {
@@ -322,7 +323,7 @@ async function atualiza() {
   const temUF = st.inds.some(id => IND[id].niveis.includes('UF'));
   const temUFsel = st.sel.some(c => TMAP[c].nivel === 'UF');
   const podeMed = temUFsel && st.inds.some(id => IND[id].niveis.includes('BR') && !IND[id].recortes?.length);
-  const lim = (id) => IND[id].recortes?.length ? 60 : 5600;
+  const lim = (id) => IND[id].recortes?.length && !IND[id].recorte_geral ? 60 : 5600;
   const D2 = await Promise.all(st.inds.map(async id => {
     const cods = st.sel.slice(0, lim(id));
     const ss = await Promise.all(cods.map(async c => ({ c, pts: await serie(id, c, st.rec[id]).catch(() => null) })));
@@ -356,8 +357,8 @@ async function atualiza() {
     const ok = d.ss.filter(s => s.pts && s.pts.some(p => p[1] != null && dentro(p[0])));
     const sem = d.ss.filter(s => !s.pts || !s.pts.some(p => p[1] != null)).map(s => TMAP[s.c].nome);
     const faltaNiv = [...new Set(d.ss.filter(s => !i.niveis.includes(TMAP[s.c].nivel)).map(s => TMAP[s.c].nivel))];
-    const cab = `<div class="pn-h">${st.inds.length > 1 ? `<h3><i style="background:${corTema(i.tema)}"></i>${esc(i.nome)}</h3>` : ''}<span class="un">${esc(un)}</span>
-      ${i.recortes?.length && (d.id !== 'pop_idade_sexo' || st.v === 'tabela') ? `<select data-rec="${d.id}" aria-label="Recorte">${i.recortes.map(r => `<option${r === st.rec[d.id] ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}</div>`;
+    const cab = `<div class="pn-h"><h3><i style="background:${corTema(i.tema)}"></i><span>${esc(i.nome)}${st.rec[d.id] ? `<small>${esc(st.rec[d.id])}</small>` : ''}</span></h3><span class="un">${esc(un)}</span>
+      ${i.recortes?.length && (d.id !== 'pop_idade_sexo' || st.v === 'tabela') ? `<select data-rec="${d.id}" aria-label="Recorte">${opcRec(i).map(([v, r]) => `<option value="${esc(v)}"${v === st.rec[d.id] ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}</div>`;
     let corpo = '', bind = null, exp = null;
     if (st.v === 'mapa') {
       if (!d.mapa) corpo = `<p class="mut">${i.recortes?.length ? 'O mapa não está disponível para indicadores com recortes.' : 'Este indicador não existe por UF.'}</p>`;
@@ -378,7 +379,7 @@ async function atualiza() {
         const it = ok.map(s => { const pts = s.pts.filter(p => p[1] != null && dentro(p[0])), u = pts[pts.length - 1], a = pts[0];
           const vr = a && u && a[0] !== u[0] ? (un === '%' ? u[1] - a[1] : un === 'posição' ? null : a[1] ? (u[1] / a[1] - 1) * 100 : null) : null;
           return { nome: TMAP[s.c].nome + (TMAP[s.c].nivel === 'MU' ? ' · ' + TMAP[s.c].uf : ''), cor: st.sel.indexOf(s.c) < MAXG ? corDe(s.c) : '#8A949C', v: u[1], p: u[0], var: vr }; });
-        if (d.med) { const pts = d.med.filter(p => p[1] != null && dentro(p[0])), u = pts[pts.length - 1], a = pts[0]; if (u) it.push({ nome: medNome(i), cor: CINZA, v: u[1], p: u[0], var: a && a[0] !== u[0] ? (un === '%' ? u[1] - a[1] : a[1] ? (u[1] / a[1] - 1) * 100 : null) : null }); }
+        if (d.med) { const pts = d.med.filter(p => p[1] != null && dentro(p[0])), u = pts[pts.length - 1], a = pts[0]; if (u) it.push({ ref: true, nome: medNome(i), cor: CINZA, v: u[1], p: u[0], var: a && a[0] !== u[0] ? (un === '%' ? u[1] - a[1] : a[1] ? (u[1] / a[1] - 1) * 100 : null) : null }); }
         exp = { sub: `${un} · ${per(ate)}`, leg: [], corpo: () => svgBarras(it, un, de, ate) };
         corpo = (umP && st.v === 'linha' ? '<p class="mut" style="font-size:13px">Só há um período no intervalo; mostrando a comparação.</p>' : '') + barras(it, un, de, ate);
       } else {
@@ -422,7 +423,7 @@ function svgBarras(itens, un, de, ate) {
   if (temVar) { g += `<text x="${W - 160}" y="14" text-anchor="end" font-family="Space Mono" font-size="13" fill="#5B6670">${esc(per(ate))}</text><text x="${W}" y="14" text-anchor="end" font-family="Space Mono" font-size="13" fill="#5B6670">${un === '%' ? 'dif.' : 'var.'} ${esc(per(de))}→${esc(per(ate))}</text>`; y = 28; }
   I.forEach((x, k) => {
     const yy = y + k * rh, wd = Math.max(3, (asc ? (mx - x.v + 1) / mx : Math.abs(x.v) / mx) * bw);
-    g += `<text x="0" y="${yy + 25}" font-family="Space Mono" font-size="13" fill="#5B6670">${x.cor === CINZA ? '' : I.slice(0, k + 1).filter(z => z.cor !== CINZA).length}</text><rect x="32" y="${yy + 14}" width="13" height="13" rx="3" fill="${x.cor}"/><text x="56" y="${yy + 26}" font-family="Schibsted Grotesk" font-weight="600" font-size="18" fill="#141414">${esc(trunc(x.nome, 34))}</text>`
+    g += `<text x="0" y="${yy + 25}" font-family="Space Mono" font-size="13" fill="#5B6670">${x.ref || asc ? '' : I.slice(0, k + 1).filter(z => !z.ref).length}</text><rect x="32" y="${yy + 14}" width="13" height="13" rx="3" fill="${x.cor}"/><text x="56" y="${yy + 26}" font-family="Schibsted Grotesk" font-weight="600" font-size="18" fill="#141414">${esc(trunc(x.nome, 34))}</text>`
       + `<rect x="${bx}" y="${yy + 11}" width="${bw}" height="20" rx="5" fill="#EEF2F3"/><rect x="${bx}" y="${yy + 11}" width="${wd}" height="20" rx="5" fill="${x.cor}"/>`
       + `<text x="${temVar ? W - 160 : W}" y="${yy + 27}" text-anchor="end" font-family="Schibsted Grotesk" font-weight="800" font-size="19" fill="#141414">${esc(fmt(x.v, un))}</text>`
       + (x.var != null ? `<text x="${W}" y="${yy + 26}" text-anchor="end" font-family="Space Mono" font-weight="700" font-size="15" fill="${x.var > 0 ? '#0B6B3A' : x.var < 0 ? '#B3261E' : '#5B6670'}">${(x.var > 0 ? '+' : '') + nf(1).format(x.var) + (un === '%' ? ' p.p.' : '%')}</text>` : '')
