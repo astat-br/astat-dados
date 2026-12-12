@@ -16,6 +16,9 @@ const BREVE_EXTRA = { empresas: ['Empresas abertas e fechadas (Receita Federal) 
 const NIVN = { BR: 'Brasil', UF: 'UF', MU: 'Município' };
 const CORES = ['#14245E', '#F2551D', '#1C3AA9', '#0B4D35', '#D99A00', '#C0272D', '#005F73', '#6E1A24', '#7A8590', '#4E9BC9', '#D9783F', '#3E6B50'];
 const MAXG = 12;
+const EXT = new Set(['pessoas', 'unidades', 'domicílios', 'nascimentos', 'R$ mil', 'km²']);   // grandezas que somam
+const medNome = (i) => EXT.has(i.unidade) ? 'Média BR por UF (Brasil ÷ 27)' : 'Média BR (valor do Brasil)';
+const CINZA = '#8A949C';
 const POS = { RR: [2, 0], AP: [4, 0], AM: [1, 1], RO: [2, 1], PA: [3, 1], MA: [4, 1], CE: [5, 1], RN: [6, 1], AC: [1, 2], MT: [2, 2], TO: [3, 2], PI: [4, 2], PE: [5, 2], PB: [6, 2],
   MS: [2, 3], GO: [3, 3], BA: [4, 3], SE: [5, 3], AL: [6, 3], DF: [3, 4], MG: [4, 4], ES: [5, 4], SP: [3, 5], RJ: [4, 5], PR: [3, 6], SC: [3, 7], RS: [3, 8] };
 const ESCALA = ['#DCEAF6', '#A9D3F0', '#5E8FD0', '#1C3AA9', '#14245E'];
@@ -133,14 +136,14 @@ async function selPadrao(i) {
   } catch (e) { return []; }
 }
 // ---------- gráficos
-function grafLinha(series, un) {
+function grafLinha(series, un, opt = {}) {
   const P = [...new Set(series.flatMap(s => s.pts.filter(p => p[1] != null).map(p => p[0])))].sort((a, b) => pk(a) < pk(b) ? -1 : 1);
   if (P.length < 2) return null;
   const vals = series.flatMap(s => s.pts.map(p => p[1])).filter(v => v != null);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (lo > 0 && lo / hi < 0.55) lo = 0;
   const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.1 || 1; if (lo !== 0) lo -= pad; hi += pad;
-  const cw = ($('#out') || {}).clientWidth || 880, w = Math.max(340, Math.min(880, cw - 40)), h = w < 600 ? 300 : 330, rot = series.length <= 4 && w >= 600, L = 74, R = rot ? 104 : 24, T = 14, B = 34;
+  const cw = ($('#out') || {}).clientWidth || 880, w = opt.w || Math.max(340, Math.min(880, cw - 40)), h = opt.h || (w < 600 ? 300 : 330), rot = series.length <= 4 && w >= 600, L = 74, R = rot ? 104 : 24, T = 14, B = 34;
   const X = (k) => L + (w - L - R) * k / (P.length - 1), Y = (v) => T + (h - T - B) * (1 - (v - lo) / (hi - lo));
   if (un === 'posição') { const y0 = Y; lo = Math.min(...vals) - 0.5; hi = Math.max(...vals) + 0.5; }
   const Yp = un === 'posição' ? (v) => T + (h - T - B) * ((v - lo) / (hi - lo)) : Y;   // posição: 1º no alto
@@ -153,10 +156,11 @@ function grafLinha(series, un) {
     const pts = s.pts.filter(p => p[1] != null && pos[p[0]] != null); if (!pts.length) return;
     let d = '', ant = -2;
     pts.forEach(p => { const k = pos[p[0]]; d += (k === ant + 1 ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Yp(p[1]).toFixed(1); ant = k; });
-    g += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    g += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="${opt.w ? 3 : 2.4}"${s.tracejado ? ' stroke-dasharray="7 5"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
     if (pts.length === 1 || P.length < 30) g += pts.map(p => `<circle cx="${X(pos[p[0]])}" cy="${Yp(p[1])}" r="${P.length < 15 ? 3 : 2}" fill="${s.cor}"/>`).join('');
     if (rot) { const u = pts[pts.length - 1]; g += `<text x="${X(pos[u[0]]) + 8}" y="${Yp(u[1]) + 4}" font-size="11.5" font-weight="700" fill="${s.cor}">${esc(fmt(u[1], un, true))}</text>`; }
   });
+  if (opt.w) return { svg: `<g font-family="Space Mono">${g}</g>`, w, h };
   const html = `<div class="gw"><svg class="graf" viewBox="0 0 ${w} ${h}" role="img">${g}<line class="hx" x1="0" x2="0" y1="${T}" y2="${h - B}" stroke="#14245E" stroke-dasharray="3 3" visibility="hidden"/><rect class="hov" x="${L}" y="${T}" width="${w - L - R}" height="${h - T - B}" fill="transparent"/></svg><div class="tip" hidden></div></div>`;
   const bind = (el) => {
     const svg = $('svg', el), rect = $('.hov', el), ln = $('.hx', el), tip = $('.tip', el);
@@ -180,7 +184,7 @@ function barras(itens, un, de, ate) {
   const asc = un === 'posição';
   itens.sort((a, b) => asc ? a.v - b.v : b.v - a.v);
   const mx = Math.max(...itens.map(x => Math.abs(x.v))) || 1, temVar = itens.some(x => x.var != null);
-  return `<div class="bars">${temVar ? `<div class="br hd"><span></span><span></span><span>${esc(per(ate))}</span><span>${un === '%' ? 'dif.' : 'var.'} ${esc(per(de))}→${esc(per(ate))}</span></div>` : ''}` + itens.map((x, k) => `<div class="br"><span class="n"><em>${k + 1}</em><i style="background:${x.cor}"></i>${esc(x.nome)}${x.p !== ate ? ` <small>(${esc(per(x.p))})</small>` : ''}</span>
+  return `<div class="bars">${temVar ? `<div class="br hd"><span></span><span></span><span>${esc(per(ate))}</span><span>${un === '%' ? 'dif.' : 'var.'} ${esc(per(de))}→${esc(per(ate))}</span></div>` : ''}` + itens.map((x, k) => `<div class="br"><span class="n"><em>${x.cor === CINZA ? '' : itens.slice(0, k + 1).filter(z => z.cor !== CINZA).length}</em><i style="background:${x.cor}"></i>${esc(x.nome)}${x.p !== ate ? ` <small>(${esc(per(x.p))})</small>` : ''}</span>
     <span class="b"><i style="width:${Math.max(1, asc ? (mx - x.v + 1) / mx * 100 : Math.abs(x.v) / mx * 100)}%;background:${x.cor}"></i></span><span class="v">${esc(fmt(x.v, un))}</span>
     <span class="x ${x.var == null ? '' : x.var > 0 ? 'up' : x.var < 0 ? 'dn' : ''}">${x.var == null ? '' : (x.var > 0 ? '+' : '') + nf(1).format(x.var) + (un === '%' ? ' p.p.' : '%')}</span></div>`).join('') + '</div>';
 }
@@ -192,7 +196,7 @@ function mapaUF(r, j, un, sel, ordem) {
   const vals = r.codigos.map((c, k) => [c, r.v[j][k]]).filter(x => x[1] != null && TMAP[x[0]]);
   if (!vals.length) return '<p class="mut">Sem dado por UF neste período.</p>';
   const qb = quebras(vals.map(x => x[1])), cls = (v) => { let k = qb.filter(b => v >= b).length; if (ordem === 'asc') k = 4 - k; return k; };
-  const T = 64, G = 6, V = Object.fromEntries(vals);
+  const T = 72, G = 8, V = Object.fromEntries(vals);
   const tiles = UFS.map(u => { const [c, rw] = POS[u.uf], v = V[u.codigo], k = v == null ? -1 : cls(v);
     return `<button class="tl${sel.has(u.codigo) ? ' on' : ''}" data-uf="${u.codigo}" style="left:${c * (T + G)}px;top:${rw * (T + G)}px;background:${k < 0 ? '#EEF2F3' : ESCALA[k]};color:${k >= 2 ? '#fff' : '#141414'}" title="${esc(u.nome)}: ${esc(fmt(v, un))}"><b>${u.uf}</b><span>${esc(fmt(v, un, true))}</span></button>`; }).join('');
   const lim = [Math.min(...vals.map(x => x[1])), ...qb, Math.max(...vals.map(x => x[1]))];
@@ -220,7 +224,7 @@ async function indPg(ids, q) {
   if (!inds.length) throw new Error('Indicador não encontrado');
   app.innerHTML = `<div class="wrap carregando">Carregando…</div>`;
   const i0 = IND[inds[0]];
-  const st = estado = { inds, sel: [], de: q.de || '', ate: q.ate || '', v: ['linha', 'comparar', 'tabela', 'mapa'].includes(q.v) ? q.v : 'linha', rec: {}, mp: q.mp || '', muUF: '', tok: 0 };
+  const st = estado = { inds, sel: [], de: q.de || '', ate: q.ate || '', v: ['linha', 'comparar', 'tabela', 'mapa'].includes(q.v) ? q.v : 'linha', rec: {}, mp: q.mp || '', muUF: '', tok: 0, med: q.med === '1', avisou: q.t != null && q.t.includes(',') };
   inds.forEach(id => { const i = IND[id]; if (i.recortes?.length) st.rec[id] = i.recortes.includes(q['r_' + id]) ? q['r_' + id] : padraoRec(i); });
   st.sel = q.t != null ? q.t.split(',').filter(c => TMAP[c]) : await selPadrao(i0);
   const niv = new Set(inds.flatMap(id => IND[id].niveis));
@@ -303,7 +307,7 @@ async function indPg(ids, q) {
   sinc(); atualiza();
 }
 function urlEstado() {
-  const st = estado, o = { t: st.sel.join(','), de: st.de, ate: st.ate, v: st.v === 'linha' ? '' : st.v, mp: st.v === 'mapa' ? st.mp : '' };
+  const st = estado, o = { t: st.sel.join(','), de: st.de, ate: st.ate, med: st.med ? '1' : '', v: st.v === 'linha' ? '' : st.v, mp: st.v === 'mapa' ? st.mp : '' };
   Object.entries(st.rec).forEach(([k, r]) => { if (st.inds.includes(k)) o['r_' + k] = r; });
   return `#/i/${st.inds.join(',')}?` + new URLSearchParams(Object.entries(o).filter(([k, x]) => x || k === 't')).toString();
 }
@@ -316,13 +320,17 @@ async function atualiza() {
     : '<span class="mut" style="font-size:14px">Nada selecionado. Marque à esquerda.</span>';
   // dados
   const temUF = st.inds.some(id => IND[id].niveis.includes('UF'));
+  const temUFsel = st.sel.some(c => TMAP[c].nivel === 'UF');
+  const podeMed = temUFsel && st.inds.some(id => IND[id].niveis.includes('BR') && !IND[id].recortes?.length);
   const lim = (id) => IND[id].recortes?.length ? 60 : 5600;
   const D2 = await Promise.all(st.inds.map(async id => {
     const cods = st.sel.slice(0, lim(id));
     const ss = await Promise.all(cods.map(async c => ({ c, pts: await serie(id, c, st.rec[id]).catch(() => null) })));
     let mapa = null; if (temUF && IND[id].niveis.includes('UF') && !IND[id].recortes?.length) mapa = await rdat(id, 'UF').catch(() => null);
     const pir = id === 'pop_idade_sexo' ? await Promise.all(st.sel.slice(0, 4).map(async c => ({ nome: TMAP[c].nome + (TMAP[c].nivel === 'MU' ? ' · ' + TMAP[c].uf : ''), t: await get(`t/${c}.json`) }))) : [];
-    return { id, ss, mapa, pir, cortado: st.sel.length > cods.length };
+    let med = null;
+    if (st.med && temUFsel && IND[id].niveis.includes('BR') && !IND[id].recortes?.length) { const b = await serie(id, '1').catch(() => null); if (b) med = EXT.has(IND[id].unidade) ? b.map(([p, v]) => [p, v == null ? null : v / 27]) : b; }
+    return { id, ss, mapa, pir, med, cortado: st.sel.length > cods.length };
   }));
   if (tok !== st.tok) return;
   const P = [...new Set(D2.flatMap(d => [...d.ss.flatMap(s => (s.pts || []).filter(p => p[1] != null).map(p => p[0])), ...(st.v === 'mapa' && d.mapa ? d.mapa.periodos.map(String) : [])]))].sort((a, b) => pk(a) < pk(b) ? -1 : pk(a) > pk(b) ? 1 : a.length - b.length);
@@ -333,10 +341,12 @@ async function atualiza() {
   if (!temUF && st.v === 'mapa') st.v = 'linha';
   $('#tool').innerHTML = `<div class="seg">${views.map(([k, n]) => `<button data-v="${k}" class="${st.v === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${P.length > 1 && st.v !== 'mapa' ? `<label class="pd">De <select id="de">${P.map(p => `<option value="${p}"${p === de ? ' selected' : ''}>${esc(per(p))}</option>`).join('')}</select></label><label class="pd">até <select id="ate">${P.map(p => `<option value="${p}"${p === ate ? ' selected' : ''}>${esc(per(p))}</option>`).join('')}</select></label>` : ''}
+    ${podeMed && st.v !== 'mapa' ? `<button class="btn sm sec2 tg${st.med ? ' on' : ''}" id="med" title="Linha de referência: o Brasil dividido por 27 (grandezas que somam) ou o próprio valor do Brasil (taxas e médias)">${st.med ? '✓ ' : '+ '}Média BR</button>` : ''}
     <span class="esp"></span><span class="dls"><button class="btn sm" id="dl"${st.sel.length ? '' : ' disabled'} title="Todos os períodos do intervalo, para os territórios selecionados">↓ CSV da seleção</button><button class="btn sm sec2" id="dla" title="Todos os territórios e todos os períodos">↓ Indicador completo</button><button class="btn sm sec2" id="cp">Copiar link</button></span>`;
   $$('#tool [data-v]').forEach(b => b.onclick = () => { st.v = b.dataset.v; atualiza(); });
   if ($('#de')) { $('#de').onchange = (e) => { st.de = e.target.value === P[0] ? '' : e.target.value; if (st.ate && pk(st.de) > pk(st.ate)) st.ate = ''; atualiza(); }; $('#ate').onchange = (e) => { st.ate = e.target.value === P[P.length - 1] ? '' : e.target.value; if (st.de && st.ate && pk(st.de) > pk(st.ate)) st.de = ''; atualiza(); }; }
   $('#cp').onclick = (e) => copiar(e.target);
+  if ($('#med')) $('#med').onclick = () => { st.med = !st.med; atualiza(); };
   $('#dl').onclick = () => baixarSel(D2, de, ate);
   $('#dla').onclick = (e) => baixarTudo(e.target);
   // saída
@@ -348,11 +358,12 @@ async function atualiza() {
     const faltaNiv = [...new Set(d.ss.filter(s => !i.niveis.includes(TMAP[s.c].nivel)).map(s => TMAP[s.c].nivel))];
     const cab = `<div class="pn-h">${st.inds.length > 1 ? `<h3><i style="background:${corTema(i.tema)}"></i>${esc(i.nome)}</h3>` : ''}<span class="un">${esc(un)}</span>
       ${i.recortes?.length && (d.id !== 'pop_idade_sexo' || st.v === 'tabela') ? `<select data-rec="${d.id}" aria-label="Recorte">${i.recortes.map(r => `<option${r === st.rec[d.id] ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}</div>`;
-    let corpo = '', bind = null;
+    let corpo = '', bind = null, exp = null;
     if (st.v === 'mapa') {
       if (!d.mapa) corpo = `<p class="mut">${i.recortes?.length ? 'O mapa não está disponível para indicadores com recortes.' : 'Este indicador não existe por UF.'}</p>`;
       else {
         const ps = d.mapa.periodos.map(String), p = ps.includes(st.mp) ? st.mp : ps[ps.length - 1], j = ps.indexOf(p);
+        exp = { sub: `${un} · ${per(p)} · UFs em 5 classes (quintis)`, leg: [], corpo: () => svgMapa(d.mapa, j, un, i.ordem) };
         corpo = `${ps.length > 1 ? `<div class="mp-c"><button class="btn sm sec2" data-play="${d.id}">▶ Animar</button><input type="range" min="0" max="${ps.length - 1}" value="${j}" data-mp="${d.id}" aria-label="Período"><b class="mono">${esc(per(p))}</b></div>` : `<div class="mp-c"><b class="mono">${esc(per(p))}</b></div>`}` + mapaUF(d.mapa, j, un, S, i.ordem);
       }
     } else if (d.id === 'pop_idade_sexo' && st.v !== 'tabela') {
@@ -360,25 +371,39 @@ async function atualiza() {
     } else if (!ok.length) corpo = `<p class="vazio">${st.sel.length ? 'Sem dado para a seleção neste período.' : 'Selecione Brasil, UFs ou municípios ao lado para ver o gráfico.'}</p>`;
     else if (st.v === 'tabela') {
       const ps = P.filter(dentro), rows = ok.map(s => ({ s, m: Object.fromEntries(s.pts) }));
-      corpo = `<div class="tw"><table class="tb"><thead><tr><th>Território</th><th>Código</th>${ps.map(p => `<th>${esc(per(p))}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 400).map(x => `<tr><td>${esc(TMAP[x.s.c].nome)}${TMAP[x.s.c].nivel === 'MU' ? ` <small>${TMAP[x.s.c].uf}</small>` : ''}</td><td class="mono">${x.s.c}</td>${ps.map(p => `<td>${esc(fmt(x.m[p], un))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length > 400 ? `<p class="mut" style="font-size:13px">Mostrando 400 de ${rows.length}. O CSV traz todos.</p>` : ''}`;
+      corpo = `<div class="tw"><table class="tb"><thead><tr><th>Território</th><th>Código</th>${ps.map(p => `<th>${esc(per(p))}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 400).map(x => `<tr><td>${esc(TMAP[x.s.c].nome)}${TMAP[x.s.c].nivel === 'MU' ? ` <small>${TMAP[x.s.c].uf}</small>` : ''}</td><td class="mono">${x.s.c}</td>${ps.map(p => `<td>${esc(fmt(x.m[p], un))}</td>`).join('')}</tr>`).join('')}${d.med ? (() => { const m = Object.fromEntries(d.med); return `<tr class="med"><td>${esc(medNome(i))}</td><td class="mono">–</td>${ps.map(p => `<td>${esc(fmt(m[p], un))}</td>`).join('')}</tr>`; })() : ''}</tbody></table></div>${rows.length > 400 ? `<p class="mut" style="font-size:13px">Mostrando 400 de ${rows.length}. O CSV traz todos.</p>` : ''}`;
     } else {
       const umP = P.filter(dentro).length < 2;
       if (st.v === 'comparar' || umP) {
         const it = ok.map(s => { const pts = s.pts.filter(p => p[1] != null && dentro(p[0])), u = pts[pts.length - 1], a = pts[0];
           const vr = a && u && a[0] !== u[0] ? (un === '%' ? u[1] - a[1] : un === 'posição' ? null : a[1] ? (u[1] / a[1] - 1) * 100 : null) : null;
           return { nome: TMAP[s.c].nome + (TMAP[s.c].nivel === 'MU' ? ' · ' + TMAP[s.c].uf : ''), cor: st.sel.indexOf(s.c) < MAXG ? corDe(s.c) : '#8A949C', v: u[1], p: u[0], var: vr }; });
+        if (d.med) { const pts = d.med.filter(p => p[1] != null && dentro(p[0])), u = pts[pts.length - 1], a = pts[0]; if (u) it.push({ nome: medNome(i), cor: CINZA, v: u[1], p: u[0], var: a && a[0] !== u[0] ? (un === '%' ? u[1] - a[1] : a[1] ? (u[1] / a[1] - 1) * 100 : null) : null }); }
+        exp = { sub: `${un} · ${per(ate)}`, leg: [], corpo: () => svgBarras(it, un, de, ate) };
         corpo = (umP && st.v === 'linha' ? '<p class="mut" style="font-size:13px">Só há um período no intervalo; mostrando a comparação.</p>' : '') + barras(it, un, de, ate);
       } else {
         const sg = ok.filter(s => st.sel.indexOf(s.c) < MAXG).map(s => ({ nome: TMAP[s.c].nome + (TMAP[s.c].nivel === 'MU' ? ' · ' + TMAP[s.c].uf : ''), cor: corDe(s.c), pts: s.pts.filter(p => dentro(p[0])) }));
+        if (d.med) sg.push({ nome: medNome(i), cor: CINZA, tracejado: true, pts: d.med.filter(p => dentro(p[0])) });
         const g = grafLinha(sg, un);
-        if (g) { corpo = `<div class="leg">${sg.map(x => `<span><i style="background:${x.cor}"></i>${esc(x.nome)}</span>`).join('')}</div>` + g.html + (ok.length > MAXG ? `<p class="mut" style="font-size:13px">O gráfico mostra os ${MAXG} primeiros da seleção. A tabela, a comparação e o CSV trazem todos os ${ok.length}.</p>` : ''); bind = g.bind; }
+        exp = { sub: `${un} · ${per(de)} a ${per(ate)}`, leg: sg, corpo: () => grafLinha(sg, un, { w: 1080, h: 520 }) };
+        if (g) { corpo = `<div class="leg">${sg.map(x => `<span${x.tracejado ? ' class="tr"' : ''}><i style="background:${x.cor}"></i>${esc(x.nome)}</span>`).join('')}</div>` + g.html + (ok.length > MAXG ? `<p class="mut" style="font-size:13px">O gráfico mostra os ${MAXG} primeiros da seleção. A tabela, a comparação e o CSV trazem todos os ${ok.length}.</p>` : ''); bind = g.bind; }
       }
     }
     const avisos = [faltaNiv.length ? `Este indicador não existe por ${faltaNiv.map(n => NIVN[n].toLowerCase()).join(' nem por ')}.` : '', sem.length && !faltaNiv.length ? `Sem dado para: ${sem.slice(0, 8).join(', ')}${sem.length > 8 ? '…' : ''}.` : '', d.cortado ? 'Indicador com recortes: até 60 territórios por vez.' : ''].filter(Boolean).join(' ');
-    return { html: `<div class="pn" data-pn="${d.id}">${cab}${corpo}${avisos && st.v !== 'mapa' ? `<p class="aviso2">${esc(avisos)}</p>` : ''}<p class="fonte">Fonte: ${esc(i.fonte)}.${st.inds.length > 1 && i.nota ? ' ' + esc(i.nota) : ''}</p></div>`, bind, id: d.id };
+    const sv = exp ? `<span class="sv"><span class="mut">Salvar</span><button class="btn sm sec2" data-exp="png" data-i="${d.id}">PNG</button><button class="btn sm sec2" data-exp="svg" data-i="${d.id}">SVG</button></span>` : '';
+    if (exp) exp.titulo = i.nome + (st.rec[d.id] ? ' · ' + st.rec[d.id] : ''), exp.fonte = i.fonte, exp.arq = `astat-${d.id}-${st.v}`;
+    return { exp, html: `<div class="pn" data-pn="${d.id}">${cab.replace(/<\/div>$/, sv + '</div>')}${corpo}${avisos && st.v !== 'mapa' ? `<p class="aviso2">${esc(avisos)}</p>` : ''}<p class="fonte">Fonte: ${esc(i.fonte)}.${st.inds.length > 1 && i.nota ? ' ' + esc(i.nota) : ''}</p></div>`, bind, id: d.id };
   });
   $('#out').innerHTML = blocos.map(b => b.html).join('');
   blocos.forEach(b => b.bind && b.bind($(`[data-pn="${b.id}"] .gw`)));
+  $$('#out [data-exp]').forEach(b => b.onclick = async () => { const bl = blocos.find(x => x.id === b.dataset.i); const t = b.textContent; b.disabled = true; b.textContent = '…'; try { await exportar(b.dataset.exp, bl.exp); } catch (e) { console.error(e); alert('Não foi possível gerar a imagem.'); } b.disabled = false; b.textContent = t; });
+  if (st.sel.includes('1') && temUFsel && !st.avisou && st.v === 'linha' && st.inds.some(id => EXT.has(IND[id].unidade) && IND[id].niveis.includes('UF'))) {
+    st.avisou = true;
+    const pop = document.createElement('div'); pop.className = 'pop';
+    pop.innerHTML = `<div class="pop-cx" role="dialog" aria-modal="true"><div class="k" style="color:var(--or)">Atenção às escalas</div><h3>Brasil e UFs no mesmo gráfico</h3><p>O total do Brasil é muito maior que o de qualquer UF, e as linhas das UFs ficam achatadas perto do zero. Para comparar, troque o Brasil pela <b>média BR por UF</b> (o total do Brasil dividido por 27).</p><div class="pop-b"><button class="btn" data-p="troca">Trocar pela média BR</button><button class="btn sec2" data-p="manter">Manter o Brasil</button></div></div>`;
+    document.body.appendChild(pop);
+    pop.onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b && e.target !== pop) return; pop.remove(); if (b && b.dataset.p === 'troca') { st.sel = st.sel.filter(c => c !== '1'); st.med = true; st.mudou(); } };
+  }
   $$('#out [data-rec]').forEach(s => s.onchange = () => { st.rec[s.dataset.rec] = s.value; atualiza(); });
   $$('#out .tl[data-uf]').forEach(b => b.onclick = () => { const c = b.dataset.uf, k = st.sel.indexOf(c); k < 0 ? st.sel.push(c) : st.sel.splice(k, 1); st.mudou(); });
   $$('#out [data-mp]').forEach(r => r.oninput = () => { const d = D2.find(x => x.id === r.dataset.mp); st.mp = String(d.mapa.periodos[+r.value]); atualiza(); });
@@ -386,6 +411,74 @@ async function atualiza() {
     const d = D2.find(x => x.id === b.dataset.play), ps = d.mapa.periodos.map(String); let j = 0;
     clearInterval(st.anim); st.anim = setInterval(() => { if (estado !== st || st.v !== 'mapa') return clearInterval(st.anim); st.mp = ps[j]; atualiza(); if (++j >= ps.length) clearInterval(st.anim); }, ps.length > 60 ? 120 : 650);
   });
+}
+// ---------- salvar gráfico e mapa (PNG ou SVG, com a marca)
+const trunc = (t, n) => (t = String(t)).length > n ? t.slice(0, n - 1) + '…' : t;
+function quebra(t, n) { const L = []; let l = ''; String(t).split(' ').forEach(w => { if ((l + ' ' + w).trim().length > n) { if (l) L.push(l); l = w; } else l = (l + ' ' + w).trim(); }); if (l) L.push(l); return L; }
+function svgBarras(itens, un, de, ate) {
+  const asc = un === 'posição', I = itens.slice().sort((a, b) => asc ? a.v - b.v : b.v - a.v).slice(0, 40);
+  const mx = Math.max(...I.map(x => Math.abs(x.v))) || 1, temVar = I.some(x => x.var != null), W = 1080, rh = 40, bx = 400, bw = W - bx - (temVar ? 330 : 190);
+  let g = '', y = 0;
+  if (temVar) { g += `<text x="${W - 160}" y="14" text-anchor="end" font-family="Space Mono" font-size="13" fill="#5B6670">${esc(per(ate))}</text><text x="${W}" y="14" text-anchor="end" font-family="Space Mono" font-size="13" fill="#5B6670">${un === '%' ? 'dif.' : 'var.'} ${esc(per(de))}→${esc(per(ate))}</text>`; y = 28; }
+  I.forEach((x, k) => {
+    const yy = y + k * rh, wd = Math.max(3, (asc ? (mx - x.v + 1) / mx : Math.abs(x.v) / mx) * bw);
+    g += `<text x="0" y="${yy + 25}" font-family="Space Mono" font-size="13" fill="#5B6670">${x.cor === CINZA ? '' : I.slice(0, k + 1).filter(z => z.cor !== CINZA).length}</text><rect x="32" y="${yy + 14}" width="13" height="13" rx="3" fill="${x.cor}"/><text x="56" y="${yy + 26}" font-family="Schibsted Grotesk" font-weight="600" font-size="18" fill="#141414">${esc(trunc(x.nome, 34))}</text>`
+      + `<rect x="${bx}" y="${yy + 11}" width="${bw}" height="20" rx="5" fill="#EEF2F3"/><rect x="${bx}" y="${yy + 11}" width="${wd}" height="20" rx="5" fill="${x.cor}"/>`
+      + `<text x="${temVar ? W - 160 : W}" y="${yy + 27}" text-anchor="end" font-family="Schibsted Grotesk" font-weight="800" font-size="19" fill="#141414">${esc(fmt(x.v, un))}</text>`
+      + (x.var != null ? `<text x="${W}" y="${yy + 26}" text-anchor="end" font-family="Space Mono" font-weight="700" font-size="15" fill="${x.var > 0 ? '#0B6B3A' : x.var < 0 ? '#B3261E' : '#5B6670'}">${(x.var > 0 ? '+' : '') + nf(1).format(x.var) + (un === '%' ? ' p.p.' : '%')}</text>` : '')
+      + `<line x1="0" x2="${W}" y1="${yy + rh}" y2="${yy + rh}" stroke="#EEF1F2"/>`;
+  });
+  return { svg: g, w: W, h: y + I.length * rh + 4 };
+}
+function svgMapa(r, j, un, ordem) {
+  const vals = r.codigos.map((c, k) => [c, r.v[j][k]]).filter(x => x[1] != null && TMAP[x[0]]), V = Object.fromEntries(vals);
+  const qb = quebras(vals.map(x => x[1])), cls = (v) => { let k = qb.filter(b => v >= b).length; if (ordem === 'asc') k = 4 - k; return k; };
+  const T = 86, G = 8; let g = '';
+  UFS.forEach(u => { const [c, rw] = POS[u.uf], v = V[u.codigo], k = v == null ? -1 : cls(v), x = c * (T + G), y = rw * (T + G), fg = k >= 2 ? '#fff' : '#141414', tv = fmt(v, un, true);
+    g += `<rect x="${x}" y="${y}" width="${T}" height="${T}" rx="24" fill="${k < 0 ? '#EEF2F3' : ESCALA[k]}"/><text x="${x + T / 2}" y="${y + 38}" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="18" fill="${fg}">${u.uf}</text><text x="${x + T / 2}" y="${y + 63}" text-anchor="middle" font-family="Schibsted Grotesk" font-weight="800" font-size="${tv.length > 9 ? 13 : tv.length > 7 ? 15 : 18}" letter-spacing="-0.5" fill="${fg}">${esc(tv)}</text>`; });
+  const lim = [Math.min(...vals.map(x => x[1])), ...qb, Math.max(...vals.map(x => x[1]))], lx = 7 * (T + G) + 30;
+  g += `<text x="${lx}" y="${T * 0.6}" font-family="Space Mono" font-weight="700" font-size="13" letter-spacing="2" fill="#5B6670">CLASSES (QUINTIS)</text>`;
+  ESCALA.forEach((c, k) => { const kk = ordem === 'asc' ? 4 - k : k, y = T * 0.6 + 26 + k * 36; g += `<rect x="${lx}" y="${y}" width="40" height="24" rx="7" fill="${c}"/><text x="${lx + 54}" y="${y + 18}" font-family="Schibsted Grotesk" font-size="17" fill="#141414">${esc(fmt(lim[kk], un, true))} a ${esc(fmt(lim[kk + 1], un, true))}</text>`; });
+  const rk = vals.slice().sort((a, b) => ordem === 'asc' ? a[1] - b[1] : b[1] - a[1]), y0 = T * 0.6 + 26 + 5 * 36 + 40;
+  g += `<text x="${lx}" y="${y0}" font-family="Space Mono" font-weight="700" font-size="13" letter-spacing="2" fill="#5B6670">MAIORES</text>` + rk.slice(0, 3).map(([c, v], k) => `<text x="${lx}" y="${y0 + 28 + k * 26}" font-family="Schibsted Grotesk" font-size="17" fill="#141414">${k + 1}. ${esc(TMAP[c].nome)}: <tspan font-weight="800">${esc(fmt(v, un))}</tspan></text>`).join('');
+  const y1 = y0 + 28 + 3 * 26 + 22;
+  g += `<text x="${lx}" y="${y1}" font-family="Space Mono" font-weight="700" font-size="13" letter-spacing="2" fill="#5B6670">MENORES</text>` + rk.slice(-3).map(([c, v], k) => `<text x="${lx}" y="${y1 + 28 + k * 26}" font-family="Schibsted Grotesk" font-size="17" fill="#141414">${rk.length - 2 + k}. ${esc(TMAP[c].nome)}: <tspan font-weight="800">${esc(fmt(v, un))}</tspan></text>`).join('');
+  return { svg: g, w: 1080, h: 9 * (T + G) - G };
+}
+let FONTES = null;
+async function fontesCSS() {
+  if (FONTES) return FONTES;
+  const ld = async (f) => { const u = new Uint8Array(await (await fetch('fonts/' + f)).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const [a, b, c] = await Promise.all(['SchibstedGrotesk.ttf', 'SpaceMono-Regular.ttf', 'SpaceMono-Bold.ttf'].map(ld));
+  return FONTES = `@font-face{font-family:'Schibsted Grotesk';font-weight:100 900;src:url(data:font/ttf;base64,${a})}@font-face{font-family:'Space Mono';font-weight:400;src:url(data:font/ttf;base64,${b})}@font-face{font-family:'Space Mono';font-weight:700;src:url(data:font/ttf;base64,${c})}`;
+}
+async function montarSVG(o) {
+  const W = 1200, P = 60, cw = W - 2 * P, corpo = o.corpo(); let y = 70, s = '';
+  ['#005F73', '#1C3AA9', '#F9B21B', '#C0272D', '#0B4D35', '#F2551D'].forEach((c, k) => s += `<rect x="${k * W / 6}" y="0" width="${W / 6 + 1}" height="8" fill="${c}"/>`);
+  s += `<text x="${P}" y="${y}" font-family="Space Mono" font-weight="700" font-size="14" letter-spacing="3" fill="#14245E">BASE DE DADOS ASTAT</text>`; y += 52;
+  quebra(o.titulo, 46).forEach(l => { s += `<text x="${P}" y="${y}" font-family="Schibsted Grotesk" font-weight="800" font-size="42" letter-spacing="-1.3" fill="#141414">${esc(l)}</text>`; y += 48; });
+  s += `<text x="${P}" y="${y - 6}" font-family="Schibsted Grotesk" font-size="20" fill="#5B6670">${esc(o.sub)}</text>`; y += 24;
+  if (o.leg && o.leg.length) { let x = P; y += 14; o.leg.forEach(l => { const tw = l.nome.length * 8.6 + 46; if (x + tw > W - P) { x = P; y += 30; } s += `<line x1="${x}" x2="${x + 22}" y1="${y - 6}" y2="${y - 6}" stroke="${l.cor}" stroke-width="4"${l.tracejado ? ' stroke-dasharray="6 4"' : ''}/><text x="${x + 30}" y="${y}" font-family="Schibsted Grotesk" font-size="17" fill="#2a3440">${esc(l.nome)}</text>`; x += tw; }); y += 14; }
+  y += 18;
+  const sc = Math.min(1.111, cw / corpo.w); s += `<g transform="translate(${P + (cw - corpo.w * sc) / 2},${y}) scale(${sc})">${corpo.svg}</g>`; y += corpo.h * sc + 34;
+  s += `<line x1="${P}" x2="${W - P}" y1="${y}" y2="${y}" stroke="#DDE3E6" stroke-width="1.5"/>`; y += 34;
+  const fl = quebra('Fonte: ' + o.fonte + '.', 78);
+  fl.forEach((l, k) => s += `<text x="${P}" y="${y + k * 21}" font-family="Schibsted Grotesk" font-size="15" fill="#5B6670">${esc(l)}</text>`);
+  s += `<svg x="${W - P - 140}" y="${y - 18}" width="38" height="23" viewBox="316 348 346 204"><path d="M333.66,535.41l92.92-92.92c3.23-3.23,8.48-3.23,11.71,0l64.62,64.62c3.23,3.23,8.48,3.23,11.71,0l97.41-97.41" fill="none" stroke="#14245E" stroke-width="31" stroke-linejoin="round"/><rect x="626.43" y="366.8" width="32.49" height="32.49" fill="#14245E"/></svg>`
+    + `<text x="${W - P}" y="${y}" text-anchor="end" font-family="Space Mono" font-weight="700" font-size="17" letter-spacing="3.5" fill="#14245E">ASTAT</text><text x="${W - P}" y="${y + 21}" text-anchor="end" font-family="Space Mono" font-size="12.5" fill="#5B6670">dados.astat.com.br</text>`;
+  y += Math.max(fl.length * 21, 30) + 32;
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${y}" viewBox="0 0 ${W} ${y}"><style>${await fontesCSS()}</style><rect width="${W}" height="${y}" fill="#fff"/>${s}</svg>`, w: W, h: y };
+}
+async function exportar(tipo, o) {
+  const m = await montarSVG(o), blob = new Blob([m.svg], { type: 'image/svg+xml' });
+  if (tipo === 'svg') return salvar(blob, o.arq + '.svg');
+  const url = URL.createObjectURL(blob), img = new Image();
+  await new Promise((ok, err) => { img.onload = ok; img.onerror = err; img.src = url; });
+  await new Promise(r => setTimeout(r, 120));
+  const cv = document.createElement('canvas'); cv.width = m.w * 2; cv.height = m.h * 2;
+  const cx = cv.getContext('2d'); cx.scale(2, 2); cx.drawImage(img, 0, 0); URL.revokeObjectURL(url);
+  const png = await new Promise(r => cv.toBlob(r, 'image/png'));
+  salvar(png, o.arq + '.png');
 }
 // ---------- downloads do indicador
 const linhaCSV = (l) => l.map(c => c == null ? '' : /[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',');
