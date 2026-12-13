@@ -57,7 +57,9 @@ function fmt(v, un, curto) {
 }
 const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const per = (p) => (String(p).length === 6 ? MES[+String(p).slice(4) - 1] + '/' + String(p).slice(0, 4) : String(p));
-const periodic = (i) => i.periodicidade || (String(i.periodos[0]).length === 6 ? 'Mensal' : i.periodos[0] === i.periodos[1] ? 'Ano único' : 'Anual');
+const listaE = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0];
+const periodic = (i) => { const p = i.periodicidade === 'Irregular' ? 'Anual' : (i.periodicidade || (String(i.periodos[0]).length === 6 ? 'Mensal' : i.periodos[0] === i.periodos[1] ? 'Ano único' : 'Anual'));
+  return i.lacunas?.length ? `${p}, sem ${i.lacunas.length <= 4 ? listaE(i.lacunas) : i.lacunas.length + ' anos'}` : p; };
 const disp = (i) => i.periodos[0] === i.periodos[1] ? per(i.periodos[0]) : `${per(i.periodos[0])}–${per(i.periodos[1])}`;
 const pk = (p) => String(p).length === 4 ? p + '00' : String(p), pkF = (p) => String(p).length === 4 ? p + '99' : String(p);
 const corTema = (k) => TEMAS[k].cor === '#F9B21B' ? '#D99A00' : TEMAS[k].cor;

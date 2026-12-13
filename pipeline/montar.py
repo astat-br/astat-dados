@@ -100,8 +100,8 @@ D = pd.concat([D] + est, ignore_index=True)
 AN = 'Índice Astat Nº 001 · Caminhabilidade (dez. 2026), com Censo 2022 e CNEFE (IBGE)'
 ASTAT.update({
  'idx001_posicao': dict(tema='estudos', nome='Caminhabilidade: posição no Índice Astat Nº 001', un='posição', ordem='asc', fonte=AN, nota='Posição entre as 47 cidades do índice: as 27 capitais e as cidades com mais de 500 mil habitantes. A 1ª é a mais caminhável. Escolha o índice geral ou uma das 6 dimensões: calçada, acessibilidade, mobilidade, desenho viário, ambiente e atração. O estudo completo está em astat.com.br/indice-001.'),
- 'ind001_participacao': dict(tema='estudos', nome='Peso da indústria na economia do estado', un='%', fonte='Indicador Astat Nº 001 · Peso industrial (dez. 2026), com Contas Regionais (IBGE)', nota='Participação da indústria no valor adicionado do estado. Estudo em astat.com.br/indicador-001.'),
- 'ind001_peso': dict(tema='estudos', nome='Indicador Astat Nº 001: peso industrial (0 a 1)', un='índice 0 a 1', fonte='Indicador Astat Nº 001 · Peso industrial (dez. 2026), com Contas Regionais (IBGE)', nota='Vai de 0 a 1. O valor 1 indica o estado em que a indústria mais pesa em relação à própria história. Estudo em astat.com.br/indicador-001.'),
+ 'ind001_participacao': dict(tema='estudos', nome='Participação da indústria de transformação na economia do estado', un='%', fonte='Indicador Astat Nº 001 · Peso industrial (dez. 2026), com Contas Regionais (IBGE)', nota='Participação da indústria no valor adicionado do estado. Estudo em astat.com.br/indicador-001.'),
+ 'ind001_peso': dict(tema='estudos', nome='Indicador Astat Nº 001: peso industrial (0 a 1)', un='índice 0 a 1', fonte='Indicador Astat Nº 001 · Peso industrial (dez. 2026), com Contas Regionais (IBGE)', nota='Participação da indústria de transformação no valor adicionado do estado em 2024, dividida pela maior participação desde 2002. O valor 1 significa que o estado está no auge; 0,5, que a indústria pesa a metade do que já pesou. Estudo em astat.com.br/indicador-001.'),
 })
 
 # ---------- conferência: municípios somam a UF; UFs somam o Brasil
@@ -139,8 +139,10 @@ for ind in D.indicador.unique():
     ps = sorted(x.periodo.unique().tolist()); base['n_periodos'] = len(ps)
     if len(ps[0]) == 6: base['periodicidade'] = 'Mensal'
     elif len(ps) == 1: base['periodicidade'] = 'Ano único'
-    elif int(ps[-1]) - int(ps[0]) + 1 == len(ps): base['periodicidade'] = 'Anual'
-    else: base['periodicidade'] = 'Irregular'
+    else:
+        base['periodicidade'] = 'Anual'
+        falta = sorted(set(range(int(ps[0]), int(ps[-1]) + 1)) - {int(p) for p in ps})
+        if falta: base['lacunas'] = [str(a) for a in falta]
     base['niveis_n'] = {n: int(x[x.nivel == n].codigo.nunique()) for n in base['niveis']}
     if s:
         base['fonte'] = f"IBGE, tabela {s['t']} (SIDRA), variável {s['v']}"; base['tabela'] = s['t']
