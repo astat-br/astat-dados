@@ -232,8 +232,8 @@ function piramide(t) {
   const ids = Object.keys(M).sort((a, b) => parseInt(b) - parseInt(a));
   const tot = ids.reduce((a, id) => a + (M[id].Homens || 0) + (M[id].Mulheres || 0), 0) || 1;
   const mx = Math.max(...ids.flatMap(id => [M[id].Homens || 0, M[id].Mulheres || 0])) / tot * 100 || 1;
-  return `<div class="leg"><span><i style="background:var(--az)"></i>Homens</span><span><i style="background:var(--or)"></i>Mulheres</span><span class="mut">% da população, por idade</span></div><div class="pir">${ids.map(id => { const h = (M[id].Homens || 0) / tot * 100, m = (M[id].Mulheres || 0) / tot * 100;
-    return `<div class="b h" style="width:${h / mx * 100}%" title="Homens, ${esc(id)}: ${nf(1).format(h)}%"></div><div class="id">${esc(id)}</div><div class="b m" style="width:${m / mx * 100}%" title="Mulheres, ${esc(id)}: ${nf(1).format(m)}%"></div>`; }).join('')}</div>`;
+  return `<div class="leg"><span><i style="background:var(--az)"></i>Homens</span><span><i style="background:var(--or)"></i>Mulheres</span><span class="mut">% da população em cada faixa de idade</span></div><div class="pir"><div></div><div class="id hd">idade</div><div></div>${ids.map(id => { const h = (M[id].Homens || 0) / tot * 100, m = (M[id].Mulheres || 0) / tot * 100;
+    return `<div class="b h" style="width:${h / mx * 100}%" title="Homens, ${esc(id)}: ${nf(1).format(h)}%"></div><div class="id">${esc(id.replace(/ anos ou mais$/, '+').replace(/ anos$/, ''))}</div><div class="b m" style="width:${m / mx * 100}%" title="Mulheres, ${esc(id)}: ${nf(1).format(m)}%"></div>`; }).join('')}</div>`;
 }
 const rotulo = (c) => { const t = TMAP[c]; return t.nivel === 'MU' ? `${t.nome}/${t.uf}` : t.nivel === 'UF' ? `${t.nome} (UF)` : t.nome; };
 // ---------- página do indicador
@@ -349,7 +349,7 @@ async function atualiza() {
     + (st.sel.length > 1 ? '<button class="lk" data-a="limpar">Limpar</button>' : '') + '<button class="lk so-mob" data-a="ir-sel">Escolher territórios ↓</button>'
     : '<span class="mut">Nenhum território selecionado.</span>';
   // dados
-  const temUF = st.inds.some(id => IND[id].niveis.includes('UF'));
+  const temUF = st.inds.some(id => IND[id].niveis.includes('UF') && !IND[id].recortes?.length);   // o mapa só existe para séries sem recorte
   const temUFsel = st.sel.some(c => TMAP[c].nivel === 'UF');
   const podeMed = temUFsel && st.inds.some(id => IND[id].niveis.includes('BR') && !IND[id].recortes?.length);
   const lim = (id) => IND[id].recortes?.length && !IND[id].recorte_geral ? 60 : 5600;
@@ -390,7 +390,8 @@ async function atualiza() {
     const ok = d.ss.filter(s => s.pts && s.pts.some(p => p[1] != null && dentro(p[0])));
     const sem = d.ss.filter(s => !s.pts || !s.pts.some(p => p[1] != null)).map(s => TMAP[s.c].nome);
     const faltaNiv = [...new Set(d.ss.filter(s => !i.niveis.includes(TMAP[s.c].nivel)).map(s => TMAP[s.c].nivel))];
-    const cab = `<div class="pn-h">${st.inds.length > 1 || st.rec[d.id] ? `<h3><i style="background:${corTema(i.tema)}"></i><span>${esc(st.inds.length > 1 ? i.nome : '')}${st.rec[d.id] ? `<small>${esc(st.rec[d.id])}</small>` : ''}</span></h3>` : ''}<span class="un">${un === 'posição' ? 'Posição no índice (1ª = melhor)' : 'Valores em ' + esc(un)}</span>
+    const ehPir = d.id === 'pop_idade_sexo' && st.v !== 'tabela', recTxt = ehPir ? '' : st.rec[d.id];
+    const cab = `<div class="pn-h">${st.inds.length > 1 || recTxt ? `<h3><i style="background:${corTema(i.tema)}"></i><span>${esc(st.inds.length > 1 ? i.nome : '')}${recTxt ? `<small>${esc(recTxt)}</small>` : ''}</span></h3>` : ''}${ehPir ? '' : `<span class="un">${un === 'posição' ? 'Posição no índice (1ª = melhor)' : 'Valores em ' + esc(un)}</span>`}
       ${i.recortes?.length && (d.id !== 'pop_idade_sexo' || st.v === 'tabela') ? `<select data-rec="${d.id}" aria-label="Recorte">${opcRec(i).map(([v, r]) => `<option value="${esc(v)}"${v === st.rec[d.id] ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}</div>`;
     let corpo = '', bind = null, exp = null;
     if (st.v === 'mapa') {

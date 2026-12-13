@@ -1,0 +1,24 @@
+# Abre todas as páginas do site publicado, tira prints e anota problemas. O resultado vai para o ramo "auditoria".
+name: Auditar site
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  auditar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Instalar Playwright
+        run: cd auditoria && npm init -y >/dev/null && npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Auditar
+        run: cd auditoria && node auditar.mjs https://dados.astat.com.br saida
+      - name: Publicar no ramo auditoria
+        run: |
+          cd auditoria/saida
+          git init -q -b auditoria && git config user.name "astat-bot" && git config user.email "bot@astat.com.br"
+          git add -A && git commit -qm "Auditoria $(date -u +%F-%H%M)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" auditoria

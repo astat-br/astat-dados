@@ -194,7 +194,7 @@ svg.graf{width:100%;height:auto;display:block;margin-top:6px;font-family:'Space 
 
 .dls{display:flex;gap:8px;flex-wrap:wrap}
 .pirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:10px}.pirs h4{margin:0;font-size:15px}
-.pir{display:grid;grid-template-columns:1fr 64px 1fr;gap:1px 8px;align-items:center;font-size:10.5px;margin-top:8px}
+.pir{display:grid;grid-template-columns:1fr 64px 1fr;gap:2px 8px;align-items:center;font-size:11.5px;margin-top:8px}.pir .id{white-space:nowrap}.pir .id.hd{font-weight:700;color:var(--ink)}
 .pir .b{height:9px;border-radius:2px}.pir .h{justify-self:end;background:var(--az)}.pir .m{background:var(--or)}
 .pir .id{text-align:center;font-family:'Space Mono',monospace;color:var(--mut)}
 @media (max-width:640px){.nav2{display:none}.busca-btn{margin-left:auto}.busca-btn{min-width:44px}}
