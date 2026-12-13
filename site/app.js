@@ -83,7 +83,7 @@ function listaPg(q) {
   let filtro = temas.includes(q.tema) ? q.tema : '';
   app.innerHTML = `<section class="wrap lp">
     <div class="lp-h"><div><div class="k">Base de dados Astat</div><h1>Indicadores</h1>
-      <p class="mut">${CAT.indicadores.length} indicadores para o Brasil, as 27 UFs e os 5.570 municípios. Clique no indicador para escolher os territórios, ver os gráficos e baixar a série histórica.</p></div></div>
+      <p class="mut">${CAT.indicadores.length} indicadores do Brasil, das 27 UFs e dos 5.570 municípios. A coluna da direita mostra em quais agregações cada um existe. Clique no indicador para escolher os territórios e baixar a série histórica.</p></div></div>
     <div class="lp-f"><input id="lf" class="inp" type="search" placeholder="Filtrar pelo nome, fonte ou tabela" aria-label="Filtrar indicadores">
       <div class="chips"><button data-f="" class="on">Todos</button>${temas.map(k => `<button data-f="${k}" style="--tc:${corTema(k)}">${esc(TEMAS[k].nome)}</button>`).join('')}</div></div>
     <table class="lt"><thead><tr><th>Indicador</th><th>Disponível</th><th>Periodicidade</th><th>Agregações</th></tr></thead><tbody id="lb"></tbody></table>
@@ -204,7 +204,7 @@ function mapaUF(r, j, un, sel, ordem) {
   const leg = ESCALA.map((c, k) => { const kk = ordem === 'asc' ? 4 - k : k; return `<span><i style="background:${c}"></i>${esc(fmt(lim[kk], un, true))} a ${esc(fmt(lim[kk + 1], un, true))}</span>`; }).join('');
   const rk = vals.slice().sort((a, b) => ordem === 'asc' ? a[1] - b[1] : b[1] - a[1]);
   return `<div class="mapa"><div class="tiles" style="width:${7 * (T + G)}px;height:${9 * (T + G)}px">${tiles}</div>
-    <div class="m-l"><div class="leg2">${leg}</div><p class="mut" style="font-size:13px;margin:10px 0 0">Classes por quintis: cada cor reúne cerca de 1/5 das UFs. Clique numa UF para incluir ou tirar da seleção.</p>
+    <div class="m-l"><div class="leg2">${leg}</div><p class="mut" style="font-size:13px;margin:10px 0 0">As cores dividem as UFs em cinco classes, os quintis. Cada classe tem cerca de 1/5 das UFs. Clique numa UF para incluir ou tirar da seleção.</p>
     <ol class="m-rk">${rk.map(([c, v]) => `<li class="${sel.has(c) ? 'on' : ''}"><span>${esc(TMAP[c].nome)}</span><b>${esc(fmt(v, un))}</b></li>`).join('')}</ol></div></div>`;
 }
 function piramide(t) {
@@ -342,7 +342,7 @@ async function atualiza() {
   if (!temUF && st.v === 'mapa') st.v = 'linha';
   $('#tool').innerHTML = `<div class="seg">${views.map(([k, n]) => `<button data-v="${k}" class="${st.v === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${P.length > 1 && st.v !== 'mapa' ? `<label class="pd">De <select id="de">${P.map(p => `<option value="${p}"${p === de ? ' selected' : ''}>${esc(per(p))}</option>`).join('')}</select></label><label class="pd">até <select id="ate">${P.map(p => `<option value="${p}"${p === ate ? ' selected' : ''}>${esc(per(p))}</option>`).join('')}</select></label>` : ''}
-    ${podeMed && st.v !== 'mapa' ? `<button class="btn sm sec2 tg${st.med ? ' on' : ''}" id="med" title="Linha de referência: o Brasil dividido por 27 (grandezas que somam) ou o próprio valor do Brasil (taxas e médias)">${st.med ? '✓ ' : '+ '}Média BR</button>` : ''}
+    ${podeMed && st.v !== 'mapa' ? `<button class="btn sm sec2 tg${st.med ? ' on' : ''}" id="med" title="Linha de referência. Em totais, é o Brasil dividido por 27. Em taxas e valores por habitante, é o próprio valor do Brasil.">${st.med ? '✓ ' : '+ '}Média BR</button>` : ''}
     <span class="esp"></span><span class="dls"><button class="btn sm" id="dl"${st.sel.length ? '' : ' disabled'} title="Todos os períodos do intervalo, para os territórios selecionados">↓ CSV da seleção</button><button class="btn sm sec2" id="dla" title="Todos os territórios e todos os períodos">↓ Indicador completo</button><button class="btn sm sec2" id="cp">Copiar link</button></span>`;
   $$('#tool [data-v]').forEach(b => b.onclick = () => { st.v = b.dataset.v; atualiza(); });
   if ($('#de')) { $('#de').onchange = (e) => { st.de = e.target.value === P[0] ? '' : e.target.value; if (st.ate && pk(st.de) > pk(st.ate)) st.ate = ''; atualiza(); }; $('#ate').onchange = (e) => { st.ate = e.target.value === P[P.length - 1] ? '' : e.target.value; if (st.de && st.ate && pk(st.de) > pk(st.ate)) st.de = ''; atualiza(); }; }
@@ -381,7 +381,7 @@ async function atualiza() {
           return { nome: TMAP[s.c].nome + (TMAP[s.c].nivel === 'MU' ? ' · ' + TMAP[s.c].uf : ''), cor: st.sel.indexOf(s.c) < MAXG ? corDe(s.c) : '#8A949C', v: u[1], p: u[0], var: vr }; });
         if (d.med) { const pts = d.med.filter(p => p[1] != null && dentro(p[0])), u = pts[pts.length - 1], a = pts[0]; if (u) it.push({ ref: true, nome: medNome(i), cor: CINZA, v: u[1], p: u[0], var: a && a[0] !== u[0] ? (un === '%' ? u[1] - a[1] : a[1] ? (u[1] / a[1] - 1) * 100 : null) : null }); }
         exp = { sub: `${un} · ${per(ate)}`, leg: [], corpo: () => svgBarras(it, un, de, ate) };
-        corpo = (umP && st.v === 'linha' ? '<p class="mut" style="font-size:13px">Só há um período no intervalo; mostrando a comparação.</p>' : '') + barras(it, un, de, ate);
+        corpo = (umP && st.v === 'linha' ? '<p class="mut" style="font-size:13px">O intervalo tem um período só. Por isso aparece a comparação.</p>' : '') + barras(it, un, de, ate);
       } else {
         const sg = ok.filter(s => st.sel.indexOf(s.c) < MAXG).map(s => ({ nome: TMAP[s.c].nome + (TMAP[s.c].nivel === 'MU' ? ' · ' + TMAP[s.c].uf : ''), cor: corDe(s.c), pts: s.pts.filter(p => dentro(p[0])) }));
         if (d.med) sg.push({ nome: medNome(i), cor: CINZA, tracejado: true, pts: d.med.filter(p => dentro(p[0])) });
@@ -390,7 +390,7 @@ async function atualiza() {
         if (g) { corpo = `<div class="leg">${sg.map(x => `<span${x.tracejado ? ' class="tr"' : ''}><i style="background:${x.cor}"></i>${esc(x.nome)}</span>`).join('')}</div>` + g.html + (ok.length > MAXG ? `<p class="mut" style="font-size:13px">O gráfico mostra os ${MAXG} primeiros da seleção. A tabela, a comparação e o CSV trazem todos os ${ok.length}.</p>` : ''); bind = g.bind; }
       }
     }
-    const avisos = [faltaNiv.length ? `Este indicador não existe por ${faltaNiv.map(n => NIVN[n].toLowerCase()).join(' nem por ')}.` : '', sem.length && !faltaNiv.length ? `Sem dado para: ${sem.slice(0, 8).join(', ')}${sem.length > 8 ? '…' : ''}.` : '', d.cortado ? 'Indicador com recortes: até 60 territórios por vez.' : ''].filter(Boolean).join(' ');
+    const avisos = [faltaNiv.length ? `Este indicador não existe por ${faltaNiv.map(n => NIVN[n].toLowerCase()).join(' nem por ')}.` : '', sem.length && !faltaNiv.length ? `Sem dado para: ${sem.slice(0, 8).join(', ')}${sem.length > 8 ? '…' : ''}.` : '', d.cortado ? 'Indicadores com recortes aceitam até 60 territórios por vez.' : ''].filter(Boolean).join(' ');
     const sv = exp ? `<span class="sv"><span class="mut">Salvar</span><button class="btn sm sec2" data-exp="png" data-i="${d.id}">PNG</button><button class="btn sm sec2" data-exp="svg" data-i="${d.id}">SVG</button></span>` : '';
     if (exp) exp.titulo = i.nome + (st.rec[d.id] ? ' · ' + st.rec[d.id] : ''), exp.fonte = i.fonte, exp.arq = `astat-${d.id}-${st.v}`;
     return { exp, html: `<div class="pn" data-pn="${d.id}">${cab.replace(/<\/div>$/, sv + '</div>')}${corpo}${avisos && st.v !== 'mapa' ? `<p class="aviso2">${esc(avisos)}</p>` : ''}<p class="fonte">Fonte: ${esc(i.fonte)}.${st.inds.length > 1 && i.nota ? ' ' + esc(i.nota) : ''}</p></div>`, bind, id: d.id };
@@ -401,7 +401,7 @@ async function atualiza() {
   if (st.sel.includes('1') && temUFsel && !st.avisou && st.v === 'linha' && st.inds.some(id => EXT.has(IND[id].unidade) && IND[id].niveis.includes('UF'))) {
     st.avisou = true;
     const pop = document.createElement('div'); pop.className = 'pop';
-    pop.innerHTML = `<div class="pop-cx" role="dialog" aria-modal="true"><div class="k" style="color:var(--or)">Atenção às escalas</div><h3>Brasil e UFs no mesmo gráfico</h3><p>O total do Brasil é muito maior que o de qualquer UF, e as linhas das UFs ficam achatadas perto do zero. Para comparar, troque o Brasil pela <b>média BR por UF</b> (o total do Brasil dividido por 27).</p><div class="pop-b"><button class="btn" data-p="troca">Trocar pela média BR</button><button class="btn sec2" data-p="manter">Manter o Brasil</button></div></div>`;
+    pop.innerHTML = `<div class="pop-cx" role="dialog" aria-modal="true"><div class="k" style="color:var(--or)">Atenção às escalas</div><h3>Brasil e UFs no mesmo gráfico</h3><p>O total do Brasil é muito maior que o de qualquer UF. Por isso as linhas das UFs ficam achatadas perto do zero. Para comparar, troque o Brasil pela <b>média BR por UF</b>, que é o total do Brasil dividido por 27.</p><div class="pop-b"><button class="btn" data-p="troca">Trocar pela média BR</button><button class="btn sec2" data-p="manter">Manter o Brasil</button></div></div>`;
     document.body.appendChild(pop);
     pop.onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b && e.target !== pop) return; pop.remove(); if (b && b.dataset.p === 'troca') { st.sel = st.sel.filter(c => c !== '1'); st.med = true; st.mudou(); } };
   }
@@ -510,7 +510,7 @@ function baixarPg() {
   const ativos = Object.keys(TEMAS).filter(k => CAT.indicadores.some(i => i.tema === k)), pre = new Set((q.temas || '').split(',').filter(Boolean));
   const st = { temas: new Set(pre.size ? [...pre].filter(k => ativos.includes(k)) : []), niv: new Set(['BR', 'UF']), ufs: new Set() };
   app.innerHTML = `<section class="wrap sec"><div class="crumb"><a href="#/">Indicadores</a> / Baixar vários temas</div><h1 class="h-t">Baixar vários temas</h1>
-    <p class="mut" style="font-size:17px;max-width:720px">Escolha um ou mais temas e o recorte. Você recebe um arquivo .zip com um CSV por tema, com a série histórica completa, o dicionário das colunas e a forma de citar.</p>
+    <p class="mut" style="font-size:17px;max-width:720px">Escolha um ou mais temas e as agregações. Você recebe um arquivo .zip com um CSV por tema, com a série histórica completa. O .zip também traz o dicionário dos indicadores e um LEIA-ME com a forma de citar.</p>
     <div class="bx"><div>
       <h3>1. Temas</h3><div class="opc" id="o-t" style="margin-top:12px">${Object.entries(TEMAS).map(([k, t]) => { const on = ativos.includes(k), n = CAT.indicadores.filter(i => i.tema === k).length;
         return `<label class="${on ? '' : 'off'}"><input type="checkbox" value="${k}" ${on ? '' : 'disabled'} ${st.temas.has(k) ? 'checked' : ''}><span>${esc(t.nome)}<small>${on ? n + ' indicadores' : t.breve ? 'em breve · ' + esc(t.breve) : 'em preparação'}</small></span></label>`; }).join('')}</div>
@@ -547,7 +547,7 @@ function baixarPg() {
       }
       const dic = [['indicador', 'nome', 'tema', 'unidade', 'periodicidade', 'tipo', 'fonte', 'nota']].concat(CAT.indicadores.filter(i => st.temas.has(i.tema)).map(i => [i.id, i.nome, TEMAS[i.tema].nome, i.unidade, periodic(i), i.tipo === 'astat' ? 'conta Astat' : 'oficial', i.fonte, i.nota || '']));
       z.file('dicionario.csv', dic.map(linhaCSV).join('\n'));
-      z.file('LEIA-ME.txt', `Base de dados Astat · dados.astat.com.br\nGerado em ${new Date().toLocaleDateString('pt-BR')} · dados atualizados em ${CAT.atualizado}\n\nColunas: indicador, nivel (BR, UF, MU), codigo (IBGE), nome, uf, periodo (ano ou AAAAMM), recorte (ex.: sexo e idade), valor.\nO significado e a unidade de cada indicador estão em dicionario.csv.\n\nLicença CC BY 4.0. Como citar: Astat. Base de dados Astat. Brasília: Astat, ${new Date().getFullYear()}. Disponível em: dados.astat.com.br.\n`);
+      z.file('LEIA-ME.txt', `Base de dados Astat · dados.astat.com.br\nGerado em ${new Date().toLocaleDateString('pt-BR')} · dados atualizados em ${CAT.atualizado}\n\nColunas: indicador, nivel (BR, UF, MU), codigo (IBGE), nome, uf, periodo (ano ou AAAAMM), recorte (por exemplo, sexo e idade), valor.\nO significado e a unidade de cada indicador estão em dicionario.csv.\n\nLicença CC BY 4.0. Como citar: Astat. Base de dados Astat. Brasília: Astat, ${new Date().getFullYear()}. Disponível em: dados.astat.com.br.\n`);
       sm.textContent = 'Compactando…';
       const b = await z.generateAsync({ type: 'blob', compression: 'DEFLATE' });
       salvar(b, `astat-dados-${[...st.temas].join('-')}.zip`); sm.textContent = 'Pronto. Licença CC BY 4.0: cite "Astat, Base de dados Astat".';
@@ -558,10 +558,10 @@ function baixarPg() {
 }
 function metodoPg() {
   app.innerHTML = `<section class="wrap sec met"><div class="crumb"><a href="#/">Indicadores</a> / Método</div><h1 class="h-t">Método</h1>
-  <h3>De onde vêm os dados</h3><p>As séries oficiais são baixadas direto das fontes: o IBGE (pelo SIDRA, o banco de tabelas do instituto) e o Tesouro Nacional (Siconfi). Cada indicador informa a tabela e a variável de origem. Nenhum valor oficial é alterado.</p>
-  <h3>Contas da Astat</h3><p>Algumas séries são contas feitas pela Astat com dados oficiais, como o PIB por habitante e os estabelecimentos por mil habitantes. Elas aparecem com o selo <span class="tag as">Astat</span> e a conta descrita na fonte. Quando não há estimativa de população no ano (como em 2022, ano do Censo), usamos a população do Censo.</p>
-  <h3>Atualização e conferência</h3><p>Uma rotina automática baixa os dados duas vezes por mês. Antes de publicar, ela confere que a soma dos municípios bate com a da UF e que a soma das UFs bate com o Brasil nas séries que somam. Diferenças esperadas, como nos nascimentos, aparecem na nota do indicador.</p>
-  <h3>Mapa das UFs</h3><p>O mapa usa um quadrado por UF, na posição aproximada do território, para que todas tenham o mesmo peso visual. As cores dividem as UFs em cinco classes com cerca de 1/5 das UFs cada (quintis) no período escolhido.</p>
+  <h3>De onde vêm os dados</h3><p>A Astat baixa as séries oficiais direto de duas fontes: o IBGE, pelo SIDRA, que é o banco de tabelas do instituto, e o Tesouro Nacional, pelo Siconfi. Cada indicador informa a tabela e a variável de origem. A Astat não altera nenhum valor oficial.</p>
+  <h3>Contas da Astat</h3><p>Algumas séries são contas que a Astat faz com dados oficiais, como o PIB por habitante e os estabelecimentos por mil habitantes. Elas aparecem com o selo <span class="tag as">Astat</span>, e a conta está descrita na fonte. O IBGE não publica estimativa de população no ano do Censo. Em 2022, a conta usa a população do Censo.</p>
+  <h3>Atualização e conferência</h3><p>Uma rotina automática baixa os dados do IBGE nos dias 3 e 18 de cada mês. As contas públicas são baixadas uma vez por ano, entre maio e julho, depois que prefeituras e estados entregam as contas ao Tesouro. Antes de publicar, a rotina confere duas somas nas séries que somam. A soma dos municípios precisa bater com a UF. A soma das UFs precisa bater com o Brasil. Quando a diferença é esperada, como nos nascimentos, a nota do indicador explica o motivo.</p>
+  <h3>Mapa das UFs</h3><p>O mapa usa um quadrado do mesmo tamanho para cada UF, na posição aproximada do território. Assim o Amazonas não ocupa mais espaço que o Distrito Federal. As cores dividem as UFs em cinco classes, os quintis. Cada classe tem cerca de 1/5 das UFs no período escolhido.</p>
   <h3>Códigos e agregações</h3><p>Os territórios usam os códigos do IBGE: 1 para o Brasil, 2 dígitos para as UFs e 7 dígitos para os municípios.</p>
   <h3>Licença e citação</h3><p>Os dados estão sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>: você pode usar, inclusive comercialmente, desde que cite a fonte. Como citar: <b>Astat. Base de dados Astat. Brasília: Astat, ${new Date().getFullYear()}. Disponível em: dados.astat.com.br.</b> Cite também a fonte original de cada série.</p>
   <h3>Encontrou um erro?</h3><p>Escreva para <a href="mailto:contato@astat.com.br">contato@astat.com.br</a>.</p></section>`;

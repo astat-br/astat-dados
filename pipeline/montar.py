@@ -49,7 +49,7 @@ D = pd.concat([D] + ast, ignore_index=True)
 ASTAT = {
  'pib_pc': dict(tema='economia', nome='PIB por habitante', un='R$', fonte='Conta Astat: PIB dos Municípios ÷ população estimada (IBGE)'),
  'estab_mil': dict(tema='empresas', nome='Estabelecimentos por mil habitantes', un='por mil hab.', fonte='Conta Astat: unidades locais (CEMPRE) ÷ população estimada (IBGE)'),
- 'estab_var': dict(tema='empresas', nome='Crescimento dos estabelecimentos desde 2022', un='%', fonte='Conta Astat: unidades locais (CEMPRE, IBGE)'),
+ 'estab_var': dict(tema='empresas', nome='Variação dos estabelecimentos em relação a 2022', un='%', fonte='Conta Astat: unidades locais (CEMPRE, IBGE)'),
 }
 
 # ---------- contas públicas (Siconfi, dados_fixos/siconfi/<ano>.parquet)
@@ -66,7 +66,7 @@ if sic:
                   'transferencias_correntes': 'Transferências correntes recebidas', 'receita_capital': 'Receita de capital', 'despesa_total': 'Despesa total (liquidada)',
                   'despesa_pessoal': 'Despesa com pessoal e encargos (liquidada)', 'despesa_capital': 'Despesa de capital (liquidada)', 'investimentos': 'Investimentos (liquidados)'}.items():
         EXTRA[k] = dict(tema='contas_publicas', nome=nm, un='R$ mil', fonte=FS + ', anexos I-C e I-D',
-                        nota='Prefeituras (municípios) e governos estaduais (UFs). Receitas líquidas das deduções (como o FUNDEB). Entes que não entregaram a declaração ficam sem dado.')
+                        nota='Nos municípios, o dado é da prefeitura. Nas UFs, é do governo estadual. As receitas aparecem sem as deduções, como a parte que vai para o Fundeb. Prefeitura ou estado que não entregou a declaração ao Tesouro fica sem dado no ano.')
     sv = lambda ind: D[(D.indicador == ind) & (D.recorte == '')].set_index(['nivel', 'codigo', 'periodo'])['valor']
     conta(sv('transferencias_correntes'), sv('receita_corrente'), 'dependencia_transf', 100)
     conta(sv('despesa_pessoal'), sv('despesa_total'), 'pessoal_pct', 100)
@@ -74,7 +74,7 @@ if sic:
     conta(sv('despesa_pessoal'), pop, 'pessoal_pc', 1000)
     D = pd.concat([D] + ast[-4:], ignore_index=True)
     ASTAT.update({
-     'dependencia_transf': dict(tema='contas_publicas', nome='Dependência de transferências', un='%', fonte='Conta Astat: transferências correntes ÷ receita corrente (Siconfi, Tesouro Nacional)', nota='Quanto da receita corrente vem de transferências da União e do estado. Quanto maior, menos a prefeitura depende de arrecadação própria.'),
+     'dependencia_transf': dict(tema='contas_publicas', nome='Dependência de transferências', un='%', fonte='Conta Astat: transferências correntes ÷ receita corrente (Siconfi, Tesouro Nacional)', nota='Parte da receita corrente que vem de transferências. As prefeituras recebem da União e do estado. Os estados recebem da União. Quanto maior o número, menor a parte da receita que vem de outras fontes, como os impostos e as taxas cobrados pelo próprio governo.'),
      'pessoal_pct': dict(tema='contas_publicas', nome='Peso do pessoal na despesa', un='%', fonte='Conta Astat: despesa com pessoal ÷ despesa total, liquidadas (Siconfi)', nota='Não é o limite da Lei de Responsabilidade Fiscal, que usa a receita corrente líquida.'),
      'receita_propria_pc': dict(tema='contas_publicas', nome='Arrecadação própria por habitante', un='R$', fonte='Conta Astat: impostos, taxas e contribuições de melhoria (Siconfi) ÷ população estimada (IBGE)'),
      'pessoal_pc': dict(tema='contas_publicas', nome='Despesa com pessoal por habitante', un='R$', fonte='Conta Astat: despesa com pessoal (Siconfi) ÷ população estimada (IBGE)'),
@@ -99,9 +99,9 @@ est.append(pd.DataFrame(dict(indicador='ind001_peso', nivel='UF', codigo=pw.sigl
 D = pd.concat([D] + est, ignore_index=True)
 AN = 'Índice Astat Nº 001 · Caminhabilidade (dez. 2026), com Censo 2022 e CNEFE (IBGE)'
 ASTAT.update({
- 'idx001_posicao': dict(tema='estudos', nome='Caminhabilidade: posição no Índice Astat Nº 001', un='posição', ordem='asc', fonte=AN, nota='Posição entre as 47 cidades do índice (1 = mais caminhável): as 27 capitais e as cidades com mais de 500 mil habitantes. Escolha o índice geral ou uma das 6 dimensões (calçada, acessibilidade, mobilidade, desenho viário, ambiente e atração). O estudo completo está em astat.com.br/indice-001.'),
+ 'idx001_posicao': dict(tema='estudos', nome='Caminhabilidade: posição no Índice Astat Nº 001', un='posição', ordem='asc', fonte=AN, nota='Posição entre as 47 cidades do índice: as 27 capitais e as cidades com mais de 500 mil habitantes. A 1ª é a mais caminhável. Escolha o índice geral ou uma das 6 dimensões: calçada, acessibilidade, mobilidade, desenho viário, ambiente e atração. O estudo completo está em astat.com.br/indice-001.'),
  'ind001_participacao': dict(tema='estudos', nome='Peso da indústria na economia do estado', un='%', fonte='Indicador Astat Nº 001 · Peso industrial (dez. 2026), com Contas Regionais (IBGE)', nota='Participação da indústria no valor adicionado do estado. Estudo em astat.com.br/indicador-001.'),
- 'ind001_peso': dict(tema='estudos', nome='Indicador Astat Nº 001: peso industrial (0 a 1)', un='índice 0 a 1', fonte='Indicador Astat Nº 001 · Peso industrial (dez. 2026), com Contas Regionais (IBGE)', nota='1 = estado em que a indústria mais pesa, em relação à sua própria história. Estudo em astat.com.br/indicador-001.'),
+ 'ind001_peso': dict(tema='estudos', nome='Indicador Astat Nº 001: peso industrial (0 a 1)', un='índice 0 a 1', fonte='Indicador Astat Nº 001 · Peso industrial (dez. 2026), com Contas Regionais (IBGE)', nota='Vai de 0 a 1. O valor 1 indica o estado em que a indústria mais pesa em relação à própria história. Estudo em astat.com.br/indicador-001.'),
 })
 
 # ---------- conferência: municípios somam a UF; UFs somam o Brasil
