@@ -185,7 +185,7 @@ function grafLinha(series, un, opt = {}) {
     if (!s.fino && (pts.length === 1 || P.length < 30)) g += pts.map(p => `<circle cx="${X(pos[p[0]])}" cy="${Yp(p[1])}" r="${P.length < 15 ? 3 : 2}" fill="${s.cor}"/>`).join('');
     if (rot) { const u = pts[pts.length - 1]; fins.push({ x: X(pos[u[0]]) + 8, y: Yp(u[1]) + 4, cor: s.cor, t: fmt(u[1], un, true) }); }
   });
-  fins.sort((a, b) => a.y - b.y).forEach((f, k, A) => { if (k && f.y - A[k - 1].y < 14) f.y = A[k - 1].y + 14; });
+  fins.sort((a, b) => a.y - b.y).forEach((f, k, A) => { if (k && f.y - A[k - 1].y < 16) f.y = A[k - 1].y + 16; });
   fins.forEach(f => g += `<text x="${f.x}" y="${f.y}" font-size="11.5" font-weight="700" fill="${f.cor}">${esc(f.t)}</text>`);
   if (opt.w) return { svg: `<g font-family="Space Mono">${g}</g>`, w, h };
   const html = `<div class="gw"><svg class="graf" viewBox="0 0 ${w} ${h}" role="img">${g}<line class="hx" x1="0" x2="0" y1="${T}" y2="${h - B}" stroke="#14245E" stroke-dasharray="3 3" visibility="hidden"/><rect class="hov" x="${L}" y="${T}" width="${w - L - R}" height="${h - T - B}" fill="transparent"/></svg><div class="tip" hidden></div></div>`;
@@ -212,7 +212,7 @@ function barras(itens, un, de, ate) {
   itens.sort((a, b) => asc ? a.v - b.v : b.v - a.v);
   const mx = Math.max(...itens.map(x => Math.abs(x.v))) || 1, temPar = itens.some(x => x.parTxt), temVar = !temPar && itens.some(x => x.var != null);
   if (temPar) itens.forEach(x => { x.var = null; });
-  return `<div class="bars">${temPar ? `<div class="br hd"><span></span><span></span><span>${esc(un)}</span><span>${un === 'posição' ? 'pontuação' : 'posição'}</span></div>` : ''}${temVar ? `<div class="br hd"><span></span><span></span><span>${esc(per(ate))}</span><span>${un === '%' ? 'dif.' : 'var.'} ${esc(per(de))}→${esc(per(ate))}</span></div>` : ''}` + itens.map((x, k) => `<div class="br"><span class="n"><em>${x.ref || asc ? '' : itens.slice(0, k + 1).filter(z => !z.ref).length}</em><i style="background:${x.cor}"></i>${esc(x.nome)}${x.p !== ate ? ` <small>(${esc(per(x.p))})</small>` : ''}</span>
+  return `<div class="bars">${temPar ? `<div class="br hd"><span></span><span></span><span>${esc(un)}</span><span>${un === 'posição' ? 'pontuação' : 'posição'}</span></div>` : ''}${temVar ? `<div class="br hd"><span></span><span></span><span>${esc(per(ate))}</span><span title="${un === '%' ? 'Diferença' : 'Variação'} de ${esc(per(de))} a ${esc(per(ate))}">${un === '%' ? 'dif.' : 'var.'} ${esc(String(de).slice(0, 4))}–${esc(String(ate).slice(0, 4))}</span></div>` : ''}` + itens.map((x, k) => `<div class="br"><span class="n"><em>${x.ref || asc ? '' : itens.slice(0, k + 1).filter(z => !z.ref).length}</em><i style="background:${x.cor}"></i>${esc(x.nome)}${x.p !== ate ? ` <small>(${esc(per(x.p))})</small>` : ''}</span>
     <span class="b"><i style="width:${Math.max(1, asc ? (mx - x.v + 1) / mx * 100 : Math.abs(x.v) / mx * 100)}%;background:${x.cor}"></i></span><span class="v">${esc(fmt(x.v, un))}</span>
     <span class="x ${x.var == null ? '' : x.var > 0 ? 'up' : x.var < 0 ? 'dn' : ''}">${x.parTxt ? esc(x.parTxt) : x.var == null ? '' : (x.var > 0 ? '+' : '') + nf(1).format(x.var) + (un === '%' ? ' p.p.' : '%')}</span></div>`).join('') + '</div>';
 }
