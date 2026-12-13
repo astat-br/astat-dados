@@ -167,8 +167,8 @@ function grafLinha(series, un, opt = {}) {
     const pts = s.pts.filter(p => p[1] != null && pos[p[0]] != null); if (!pts.length) return;
     let d = '', ant = -2;
     pts.forEach(p => { const k = pos[p[0]]; d += (k === ant + 1 ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Yp(p[1]).toFixed(1); ant = k; });
-    g += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="${opt.w ? 3 : 2.4}"${s.tracejado ? ' stroke-dasharray="7 5"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
-    if (pts.length === 1 || P.length < 30) g += pts.map(p => `<circle cx="${X(pos[p[0]])}" cy="${Yp(p[1])}" r="${P.length < 15 ? 3 : 2}" fill="${s.cor}"/>`).join('');
+    g += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="${s.fino ? 1.5 : opt.w ? 3 : 2.4}"${s.fino ? ' stroke-opacity=".45"' : ''}${s.tracejado ? ' stroke-dasharray="7 5"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (!s.fino && (pts.length === 1 || P.length < 30)) g += pts.map(p => `<circle cx="${X(pos[p[0]])}" cy="${Yp(p[1])}" r="${P.length < 15 ? 3 : 2}" fill="${s.cor}"/>`).join('');
     if (rot) { const u = pts[pts.length - 1]; g += `<text x="${X(pos[u[0]]) + 8}" y="${Yp(u[1]) + 4}" font-size="11.5" font-weight="700" fill="${s.cor}">${esc(fmt(u[1], un, true))}</text>`; }
   });
   if (opt.w) return { svg: `<g font-family="Space Mono">${g}</g>`, w, h };
@@ -181,7 +181,7 @@ function grafLinha(series, un, opt = {}) {
       const k = Math.max(0, Math.min(P.length - 1, Math.round((x - L) / (w - L - R) * (P.length - 1)))), p = P[k];
       ln.setAttribute('x1', X(k)); ln.setAttribute('x2', X(k)); ln.setAttribute('visibility', 'visible');
       const it = series.map((s, j) => ({ s, v: mapa[j][p] })).filter(x => x.v != null).sort((a, c) => un === 'posição' ? a.v - c.v : c.v - a.v);
-      tip.innerHTML = `<b>${esc(per(p))}</b>` + it.map(x => `<div><i style="background:${x.s.cor}"></i><span>${esc(x.s.nome)}</span><em>${esc(fmt(x.v, un))}</em></div>`).join('');
+      tip.innerHTML = `<b>${esc(per(p))}</b>` + (it.length > 14 ? it.slice(0, 7).concat([{ s: { cor: 'transparent', nome: `… mais ${it.length - 14}` }, v: null }], it.slice(-7)) : it).map(x => `<div><i style="background:${x.s.cor}"></i><span>${esc(x.s.nome)}</span><em>${x.v == null ? '' : esc(fmt(x.v, un))}</em></div>`).join('');
       tip.hidden = false;
       const px = X(k) / w * b.width; tip.style.left = (px > b.width * 0.6 ? px - tip.offsetWidth - 14 : px + 14) + 'px';
     };
@@ -319,7 +319,7 @@ async function indPg(ids, q) {
   }
   $('#cp').onclick = (e) => copiar(e.target);
   $('#inds').onclick = (e) => { const b = e.target.closest('[data-x]'); if (b) { st.inds = st.inds.filter(x => x !== b.dataset.x); location.hash = urlEstado(); } };
-  $('#chips').onclick = (e) => { const b = e.target.closest('[data-x]'); if (b) { tog(b.dataset.x, false); st.mudou(); } else if (e.target.closest('[data-a=limpar]')) { st.sel = []; st.mudou(); } else if (e.target.closest('[data-a=ir-sel]')) $('#sel').scrollIntoView({ behavior: 'smooth' }); };
+  $('#chips').onclick = (e) => { const b = e.target.closest('[data-x]'); if (b) { tog(b.dataset.x, false); st.mudou(); } else if (e.target.closest('[data-a=limpar]')) { st.sel = []; st.mudou(); } else if (e.target.closest('[data-a=chips]')) { st.chipsAbertos = !st.chipsAbertos; atualiza(); } else if (e.target.closest('[data-a=ir-sel]')) $('#sel').scrollIntoView({ behavior: 'smooth' }); };
   sinc(); atualiza();
 }
 function urlEstado() {
@@ -330,9 +330,14 @@ function urlEstado() {
 async function atualiza() {
   const st = estado, tok = ++st.tok;
   history.replaceState(null, '', urlEstado());
-  const corDe = (c) => CORES[st.sel.indexOf(c) % CORES.length];
+  const muitos = st.sel.length > MAXG;   // acima de 12, cor não distingue: tudo na cor da marca
+  const corDe = (c) => muitos ? '#14245E' : CORES[st.sel.indexOf(c) % CORES.length];
   $('#inds').innerHTML = st.inds.length > 1 ? '<span class="mut">Combinado com</span>' + st.inds.slice(1).map(id => `<span class="pl"><i style="background:${corTema(IND[id].tema)}"></i>${esc(IND[id].nome)}<button data-x="${id}" aria-label="Tirar ${esc(IND[id].nome)}">×</button></span>`).join('') : '';
-  $('#chips').innerHTML = st.sel.length ? st.sel.map((c, k) => `<span class="pl"><i style="background:${k < MAXG ? corDe(c) : '#C5CDD2'}"></i>${esc(rotulo(c))}<button data-x="${c}" aria-label="Tirar ${esc(rotulo(c))}">×</button></span>`).join('') + (st.sel.length > 1 ? '<button class="lk" data-a="limpar">Limpar</button>' : '') + '<button class="lk so-mob" data-a="ir-sel">Escolher territórios ↓</button>'
+  const chip = (c) => `<span class="pl">${muitos ? '' : `<i style="background:${corDe(c)}"></i>`}${esc(rotulo(c))}<button data-x="${c}" aria-label="Tirar ${esc(rotulo(c))}">×</button></span>`;
+  const vis = muitos && !st.chipsAbertos ? st.sel.slice(0, 10) : st.sel;
+  $('#chips').innerHTML = st.sel.length ? `${muitos ? `<span class="mut ctt">${st.sel.length} selecionados</span>` : ''}` + vis.map(chip).join('')
+    + (muitos ? `<button class="lk" data-a="chips">${st.chipsAbertos ? 'mostrar menos' : `e mais ${st.sel.length - 10} ▾`}</button>` : '')
+    + (st.sel.length > 1 ? '<button class="lk" data-a="limpar">Limpar</button>' : '') + '<button class="lk so-mob" data-a="ir-sel">Escolher territórios ↓</button>'
     : '<span class="mut">Nenhum território selecionado.</span>';
   // dados
   const temUF = st.inds.some(id => IND[id].niveis.includes('UF'));
@@ -398,16 +403,16 @@ async function atualiza() {
         const it = ok.map(s => { const pts = s.pts.filter(p => p[1] != null && dentro(p[0])), u = pts[pts.length - 1], a = pts[0];
           const vr = a && u && a[0] !== u[0] ? (un === '%' ? u[1] - a[1] : un === 'posição' ? null : a[1] ? (u[1] / a[1] - 1) * 100 : null) : null;
           const pv = d.par && d.par[s.c] ? d.par[s.c][u[0]] : null;
-          return { nome: rotulo(s.c), cor: st.sel.indexOf(s.c) < MAXG ? corDe(s.c) : '#8A949C', v: u[1], p: u[0], var: vr, parTxt: pv == null ? null : fmt(pv, IND[i.par].unidade) + (IND[i.par].unidade === 'pontos' ? ' pontos' : '') }; });
+          return { nome: rotulo(s.c), cor: corDe(s.c), v: u[1], p: u[0], var: vr, parTxt: pv == null ? null : fmt(pv, IND[i.par].unidade) + (IND[i.par].unidade === 'pontos' ? ' pontos' : '') }; });
         if (d.med) { const pts = d.med.filter(p => p[1] != null && dentro(p[0])), u = pts[pts.length - 1], a = pts[0]; if (u) it.push({ ref: true, nome: medNome(i), cor: CINZA, v: u[1], p: u[0], var: a && a[0] !== u[0] ? (un === '%' ? u[1] - a[1] : a[1] ? (u[1] / a[1] - 1) * 100 : null) : null }); }
         exp = { sub: `${un} · ${per(ate)}`, leg: [], corpo: () => svgBarras(it, un, de, ate) };
         corpo = (umP && st.v === 'linha' && P.length > 1 ? '<p class="mut" style="font-size:13px">O intervalo tem um período só. Por isso aparece a comparação.</p>' : '') + barras(it, un, de, ate);
       } else {
-        const sg = ok.filter(s => st.sel.indexOf(s.c) < MAXG).map(s => ({ nome: rotulo(s.c), cor: corDe(s.c), pts: s.pts.filter(p => dentro(p[0])) }));
+        const sg = ok.slice(0, 80).map(s => ({ nome: rotulo(s.c), cor: corDe(s.c), fino: muitos, pts: s.pts.filter(p => dentro(p[0])) }));
         if (d.med) sg.push({ nome: medNome(i), cor: CINZA, tracejado: true, pts: d.med.filter(p => dentro(p[0])) });
         const g = grafLinha(sg, un);
         exp = { sub: `${un} · ${per(de)} a ${per(ate)}`, leg: sg, corpo: () => grafLinha(sg, un, { w: 1080, h: 520 }) };
-        if (g) { corpo = (d.med ? `<div class="leg"><span class="tr"><i></i>${esc(medNome(i))}</span></div>` : '') + g.html + (ok.length > MAXG ? `<p class="mut" style="font-size:13px">O gráfico mostra os ${MAXG} primeiros da seleção. A tabela, a comparação e o CSV trazem todos os ${ok.length}.</p>` : ''); bind = g.bind; }
+        if (g) { corpo = (d.med ? `<div class="leg"><span class="tr"><i></i>${esc(medNome(i))}</span></div>` : '') + g.html + (muitos ? `<p class="mut" style="font-size:13px">Com mais de ${MAXG} territórios, as linhas ficam na mesma cor. Passe o mouse no gráfico para ver o valor de cada um.${ok.length > 80 ? ` O gráfico mostra 80 linhas. A tabela, a comparação e o CSV trazem todos os ${ok.length}.` : ''}</p>` : ''); bind = g.bind; }
       }
     }
     const avisos = [faltaNiv.length ? `Este indicador não existe por ${faltaNiv.map(n => NIVN[n].toLowerCase()).join(' nem por ')}.` : '', sem.length && !faltaNiv.length ? `Sem dado para: ${sem.slice(0, 8).join(', ')}${sem.length > 8 ? '…' : ''}.` : '', d.cortado ? 'Indicadores com recortes aceitam até 60 territórios por vez.' : ''].filter(Boolean).join(' ');
