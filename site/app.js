@@ -87,6 +87,12 @@ function rota() {
   Promise.resolve(r()).catch(e => { console.error(e); app.innerHTML = `<div class="wrap sec"><h2>Não encontramos esta página.</h2><p class="mut">${esc(e.message)}</p><a class="btn" href="#/">Voltar para os indicadores</a></div>`; });
 }
 // ---------- lista de indicadores
+// ordem dentro do tema: os mais procurados primeiro
+const PRIM = ['pop', 'pop_censo', 'pop_idade_sexo', 'nascimentos', 'domicilios', 'moradores_dom', 'densidade', 'area_km2', 'pib', 'pib_pc', 'vab', 'part_agro', 'part_ind', 'part_serv', 'part_adm',
+  'unidades_locais', 'estab_mil', 'estab_var', 'empresas', 'pessoal_ocupado', 'pessoal_assalariado', 'salario_medio_rs', 'salario_medio_sm', 'salarios', 'varejo_volume', 'varejo_volume_12m', 'varejo_receita',
+  'servicos_volume', 'servicos_volume_12m', 'servicos_receita', 'receita_total', 'receita_corrente', 'receita_tributaria', 'receita_propria_pc', 'transferencias_correntes', 'dependencia_transf',
+  'despesa_total', 'despesa_pessoal', 'pessoal_pct', 'pessoal_pc', 'despesa_capital', 'investimentos', 'receita_capital', 'idx001_posicao', 'idx001_pontos', 'ind001_peso', 'ind001_participacao'];
+const ordemI = (i) => { const k = PRIM.indexOf(i.id); return k < 0 ? 999 : k; };
 function listaPg(q) {
   const temas = Object.keys(TEMAS);
   let filtro = temas.includes(q.tema) ? q.tema : '';
@@ -102,7 +108,7 @@ function listaPg(q) {
     const f = norm($('#lf').value.trim());
     let h = '';
     temas.filter(k => !filtro || k === filtro).forEach(k => {
-      const ii = CAT.indicadores.filter(i => i.tema === k && (!f || norm(i.nome + ' ' + i.fonte + ' ' + i.id).includes(f)));
+      const ii = CAT.indicadores.filter(i => i.tema === k && (!f || norm(i.nome + ' ' + i.fonte + ' ' + i.id).includes(f))).sort((x, y) => ordemI(x) - ordemI(y) || x.nome.localeCompare(y.nome, 'pt'));
       const br = [...(TEMAS[k].itens || []), ...(BREVE_EXTRA[k] || [])].filter(x => !f || norm(x).includes(f));
       if (!ii.length && !br.length) return;
       h += `<tr class="tg"><td colspan="4"><span class="dot" style="background:${TEMAS[k].cor}"></span>${esc(TEMAS[k].nome)}</td></tr>`;
