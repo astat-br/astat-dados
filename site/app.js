@@ -13,7 +13,7 @@ const TEMAS = {
   assistencia: { nome: 'Assistência social', cor: '#A9D3F0', breve: 'janeiro de 2027', itens: ['Famílias no Bolsa Família', 'Valor repassado pelo Bolsa Família'] },
 };
 const BREVE_EXTRA = { empresas: ['Empresas abertas e fechadas (Receita Federal) · janeiro de 2027'] };
-const NIVN = { BR: 'Brasil', UF: 'UF', MU: 'Município' };
+const NIVN = { BR: 'Brasil', UF: 'UF', MU: 'Município' }, ORDN = ['BR', 'UF', 'MU'], niveisOrd = (i) => ORDN.filter(n => i.niveis.includes(n));
 const CORES = ['#14245E', '#F2551D', '#1C3AA9', '#0B4D35', '#D99A00', '#C0272D', '#005F73', '#6E1A24', '#7A8590', '#4E9BC9', '#D9783F', '#3E6B50'];
 const MAXG = 12;
 // cor fixa de cada UF, agrupada por região (Norte verdes, Nordeste laranjas e amarelos, Sudeste azuis, Sul petróleo, Centro-Oeste vermelhos e vinhos)
@@ -107,7 +107,7 @@ function listaPg(q) {
       if (!ii.length && !br.length) return;
       h += `<tr class="tg"><td colspan="4"><span class="dot" style="background:${TEMAS[k].cor}"></span>${esc(TEMAS[k].nome)}</td></tr>`;
       h += ii.map(i => `<tr class="li" data-id="${i.id}"><td><a href="#/i/${i.id}">${esc(i.nome)}</a>${i.tipo === 'astat' ? '<span class="tag as">Astat</span>' : ''}<small>${esc(i.fonte)}</small></td>
-        <td class="mono">${esc(disp(i))}</td><td>${esc(periodic(i))}</td><td class="ags" aria-label="${esc(i.niveis.map(n => NIVN[n]).join(', '))}">${['BR', 'UF', 'MU'].map(n => `<span class="ag${i.niveis.includes(n) ? ' on' : ''}" title="${NIVN[n]}${i.niveis.includes(n) ? '' : ': não disponível'}">${n}</span>`).join('')}</td></tr>`).join('');
+        <td class="mono">${esc(disp(i))}</td><td>${esc(periodic(i).replace(/, sem .*/, ' (com falhas)'))}</td><td class="ags" aria-label="${esc(niveisOrd(i).map(n => NIVN[n]).join(', '))}">${['BR', 'UF', 'MU'].map(n => `<span class="ag${i.niveis.includes(n) ? ' on' : ''}" title="${NIVN[n]}${i.niveis.includes(n) ? '' : ': não disponível'}">${n}</span>`).join('')}</td></tr>`).join('');
       h += br.map(x => `<tr class="li off"><td>${esc(x.split(' · ')[0])}<span class="tag eb">em breve</span></td><td class="mono">–</td><td>–</td><td class="mut">${esc(x.split(' · ')[1] || TEMAS[k].breve || '')}</td></tr>`).join('');
     });
     $('#lb').innerHTML = h || '<tr><td colspan="4" class="mut" style="padding:24px 8px">Nenhum indicador com esse nome.</td></tr>';
@@ -137,6 +137,8 @@ async function serie(ind, cod, rec) {
   return r.periodos.map((p, j) => [String(p), r.v[j][k]]);
 }
 async function selPadrao(i) {
+  // série curta (1 ou 2 anos): começa comparando as UFs, porque o Brasil sozinho vira uma barra só
+  if (i.id !== 'pop_idade_sexo' && (i.n_periodos || 3) <= 2 && i.niveis.includes('UF')) return UFS.map(u => u.codigo);
   if (i.niveis.includes('BR')) return ['1'];
   if (i.niveis.includes('UF')) return UFS.map(u => u.codigo);
   try {
@@ -156,7 +158,8 @@ function grafLinha(series, un, opt = {}) {
   if (lo > 0 && lo / hi < 0.55) lo = 0;
   const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.1 || 1; if (lo !== 0) lo -= pad; hi += pad;
   const cw = ($('#out') || {}).clientWidth || 880, w = opt.w || Math.max(340, Math.min(880, cw - 40)), h = opt.h || (w < 600 ? 300 : 330), rot = series.length <= 4 && w >= 600, L = Math.max(54, 20 + 7.4 * Math.max(...vals.map(v => fmt(v, un, true).length))), R = rot ? 104 : 24, T = 14, B = 34;
-  const X = (k) => L + (w - L - R) * k / (P.length - 1), Y = (v) => T + (h - T - B) * (1 - (v - lo) / (hi - lo));
+  const tn = (p) => String(p).length === 6 ? +String(p).slice(0, 4) + (+String(p).slice(4) - 1) / 12 : +p, t0 = tn(P[0]), t1 = tn(P[P.length - 1]);
+  const X = (k) => L + (w - L - R) * (tn(P[k]) - t0) / (t1 - t0 || 1), Xt = (t) => L + (w - L - R) * (t - t0) / (t1 - t0 || 1), Y = (v) => T + (h - T - B) * (1 - (v - lo) / (hi - lo));
   if (un === 'posição') { const y0 = Y; lo = Math.min(...vals) - 0.5; hi = Math.max(...vals) + 0.5; }
   const Yp = un === 'posição' ? (v) => T + (h - T - B) * ((v - lo) / (hi - lo)) : Y;   // posição: 1º no alto
   let g = '';
@@ -164,19 +167,26 @@ function grafLinha(series, un, opt = {}) {
   if (un === 'posição') tk = [...new Set([1, ...Array.from({ length: 5 }, (_, k) => Math.round(lo + 0.5 + (hi - lo - 1) * k / 4))])];
   else { const st0 = passo((hi - lo) / 4); lo = Math.floor(lo / st0) * st0; hi = Math.ceil(hi / st0) * st0; tk = []; for (let v = lo; v <= hi + st0 / 2; v += st0) tk.push(v); }
   tk.forEach(v => { const y = Yp(v); g += `<line x1="${L}" x2="${w - R}" y1="${y}" y2="${y}" stroke="${v === 0 ? '#AEB7BD' : '#E8ECEE'}"/><text x="${L - 10}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="#5B6670">${esc(v === 0 ? '0' : fmt(v, un, true))}</text>`; });
-  const nt = w < 600 ? 4 : 7, pa = Math.max(1, Math.ceil((P.length - 1) / (nt - 1))), ix = [];
-  for (let k = 0; k < P.length; k += pa) ix.push(k);
-  if (P.length - 1 - ix[ix.length - 1] >= pa / 2) ix.push(P.length - 1); else ix[ix.length - 1] = P.length - 1;
-  ix.forEach(k => g += `<line x1="${X(k)}" x2="${X(k)}" y1="${h - B}" y2="${h - B + 5}" stroke="#AEB7BD"/><text x="${X(k)}" y="${h - 12}" text-anchor="${k === 0 ? 'start' : k === P.length - 1 ? 'end' : 'middle'}" font-size="11" fill="#5B6670">${esc(per(P[k]))}</text>`);
-  const pos = Object.fromEntries(P.map((p, k) => [p, k]));
+  const nt = w < 600 ? 4 : 7, mensal = String(P[0]).length === 6, span = t1 - t0;
+  if (mensal && span < 2.5) {   // poucos meses: marca de 3 em 3 meses
+    P.forEach((p, k) => { if ((+String(p).slice(4) - 1) % 3 === 0 || k === 0) g += `<line x1="${X(k)}" x2="${X(k)}" y1="${h - B}" y2="${h - B + 5}" stroke="#AEB7BD"/><text x="${X(k)}" y="${h - 12}" text-anchor="middle" font-size="11" fill="#5B6670">${esc(per(p))}</text>`; });
+  } else {   // anos redondos, espaçados pelo tempo
+    const pa = [1, 2, 5, 10, 20].find(q => span / q <= nt - 1) || 25, a0 = Math.ceil(t0 / pa) * pa, ys = [];
+    for (let a = a0; a <= t1 + 1e-9; a += pa) ys.push(a);
+    if (!mensal && ys[0] - t0 >= pa * .6) ys.unshift(t0); if (!mensal && t1 - ys[ys.length - 1] >= pa * .6) ys.push(t1);
+    ys.forEach(a => { const x = Xt(a); g += `<line x1="${x}" x2="${x}" y1="${h - B}" y2="${h - B + 5}" stroke="#AEB7BD"/><text x="${x}" y="${h - 12}" text-anchor="${x < L + 12 ? 'start' : x > w - R - 12 ? 'end' : 'middle'}" font-size="11" fill="#5B6670">${a}</text>`; });
+  }
+  const pos = Object.fromEntries(P.map((p, k) => [p, k])), fins = [];
   series.forEach(s => {
     const pts = s.pts.filter(p => p[1] != null && pos[p[0]] != null); if (!pts.length) return;
     let d = '', ant = -2;
-    pts.forEach(p => { const k = pos[p[0]]; d += (k === ant + 1 ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Yp(p[1]).toFixed(1); ant = k; });
+    pts.forEach((p, q) => { const k = pos[p[0]]; d += (q ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Yp(p[1]).toFixed(1); ant = k; });
     g += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="${s.fino ? 1.5 : opt.w ? 3 : 2.4}"${s.fino ? ' stroke-opacity=".45"' : ''}${s.tracejado ? ' stroke-dasharray="7 5"' : s.traco ? ` stroke-dasharray="${s.traco}"` : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
     if (!s.fino && (pts.length === 1 || P.length < 30)) g += pts.map(p => `<circle cx="${X(pos[p[0]])}" cy="${Yp(p[1])}" r="${P.length < 15 ? 3 : 2}" fill="${s.cor}"/>`).join('');
-    if (rot) { const u = pts[pts.length - 1]; g += `<text x="${X(pos[u[0]]) + 8}" y="${Yp(u[1]) + 4}" font-size="11.5" font-weight="700" fill="${s.cor}">${esc(fmt(u[1], un, true))}</text>`; }
+    if (rot) { const u = pts[pts.length - 1]; fins.push({ x: X(pos[u[0]]) + 8, y: Yp(u[1]) + 4, cor: s.cor, t: fmt(u[1], un, true) }); }
   });
+  fins.sort((a, b) => a.y - b.y).forEach((f, k, A) => { if (k && f.y - A[k - 1].y < 14) f.y = A[k - 1].y + 14; });
+  fins.forEach(f => g += `<text x="${f.x}" y="${f.y}" font-size="11.5" font-weight="700" fill="${f.cor}">${esc(f.t)}</text>`);
   if (opt.w) return { svg: `<g font-family="Space Mono">${g}</g>`, w, h };
   const html = `<div class="gw"><svg class="graf" viewBox="0 0 ${w} ${h}" role="img">${g}<line class="hx" x1="0" x2="0" y1="${T}" y2="${h - B}" stroke="#14245E" stroke-dasharray="3 3" visibility="hidden"/><rect class="hov" x="${L}" y="${T}" width="${w - L - R}" height="${h - T - B}" fill="transparent"/></svg><div class="tip" hidden></div></div>`;
   const bind = (el) => {
@@ -184,7 +194,7 @@ function grafLinha(series, un, opt = {}) {
     const mapa = series.map(s => Object.fromEntries(s.pts.map(p => [p[0], p[1]])));
     const mover = (ev) => {
       const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) * w / b.width;
-      const k = Math.max(0, Math.min(P.length - 1, Math.round((x - L) / (w - L - R) * (P.length - 1)))), p = P[k];
+      let k = 0; P.forEach((_, j) => { if (Math.abs(X(j) - x) < Math.abs(X(k) - x)) k = j; }); const p = P[k];
       ln.setAttribute('x1', X(k)); ln.setAttribute('x2', X(k)); ln.setAttribute('visibility', 'visible');
       const it = series.map((s, j) => ({ s, v: mapa[j][p] })).filter(x => x.v != null).sort((a, c) => un === 'posição' ? a.v - c.v : c.v - a.v);
       tip.innerHTML = `<b>${esc(per(p))}</b>` + (it.length > 14 ? it.slice(0, 7).concat([{ s: { cor: 'transparent', nome: `… mais ${it.length - 14}` }, v: null }], it.slice(-7)) : it).map(x => `<div><i style="background:${x.s.cor}"></i><span>${esc(x.s.nome)}</span><em>${x.v == null ? '' : esc(fmt(x.v, un))}</em></div>`).join('');
@@ -246,11 +256,12 @@ async function indPg(ids, q) {
   const st = estado = { inds, sel: [], de: q.de || '', ate: q.ate || '', v: ['linha', 'comparar', 'tabela', 'mapa'].includes(q.v) ? q.v : 'linha', rec: {}, mp: q.mp || '', muUF: '', tok: 0, med: q.med === '1', avisou: q.t != null && q.t.includes(',') };
   inds.forEach(id => { const i = IND[id]; if (i.recortes?.length) st.rec[id] = i.recortes.includes(q['r_' + id]) ? q['r_' + id] : padraoRec(i); });
   st.sel = q.t != null ? q.t.split(',').filter(c => TMAP[c]) : await selPadrao(i0);
+  if (!q.v && q.t == null && ((i0.n_periodos || 3) <= 2 || (!st.sel.includes('1') && st.sel.length > MAXG))) st.v = 'comparar';
   const niv = new Set(inds.flatMap(id => IND[id].niveis));
   app.innerHTML = `<div class="wrap ip">
     <div class="crumb"><a href="#/">Indicadores</a> / <a href="#/?tema=${i0.tema}">${esc(TEMAS[i0.tema].nome)}</a></div>
     <div class="ip-h"><div class="ip-t"><h1>${esc(i0.nome)}</h1>
-      <p class="meta">${i0.tipo === 'astat' ? '<span class="tag as">Conta Astat</span>' : '<span class="tag of">Dado oficial</span>'}<span>${esc(i0.unidade)}</span><span>${esc(periodic(i0))}</span><span>${esc(disp(i0))}</span><span>${i0.niveis.map(n => NIVN[n]).join(', ')}</span></p></div>
+      <p class="meta">${i0.tipo === 'astat' ? '<span class="tag as">Conta Astat</span>' : '<span class="tag of">Dado oficial</span>'}<span>${esc(i0.unidade)}</span><span>${esc(periodic(i0))}</span><span>${esc(disp(i0))}</span><span>${niveisOrd(i0).map(n => NIVN[n]).join(', ')}</span></p></div>
       <div class="ip-a"><details class="dd" id="dd"><summary class="btn sm">Baixar <span aria-hidden="true">▾</span></summary><div class="dd-m" id="dd-m"></div></details><button class="btn sm sec2" id="cp">Copiar link</button></div></div>
     <details class="sobre"><summary>Sobre este indicador</summary><dl><div><dt>Fonte</dt><dd>${esc(i0.fonte)}</dd></div>${i0.nota ? `<div><dt>Nota</dt><dd>${esc(i0.nota)}</dd></div>` : ''}<div><dt>Código</dt><dd class="mono">${esc(i0.id)}</dd></div>${i0.id.startsWith('idx001') ? `<div><dt>Setores censitários</dt><dd><a href="${D}indice001_setores.csv.gz">indice001_setores.csv.gz</a></dd></div>` : ''}</dl></details>
     <div class="ip-g">
@@ -370,7 +381,7 @@ async function atualiza() {
   const de = st.de || P[0], ate = st.ate || P[P.length - 1];
   const dentro = (p) => pk(p) >= pk(de) && pk(p) <= pkF(ate);
   if (P.length < 2 && st.v === 'linha') st.v = 'comparar';
-  const views = [...(P.length > 1 ? [['linha', 'Linha']] : []), ['comparar', 'Comparar'], ['tabela', 'Tabela'], ...(temUF ? [['mapa', 'Mapa das UFs']] : [])];
+  const views = [...(P.length > 1 ? [['linha', 'Linha']] : []), ['comparar', st.inds[0] === 'pop_idade_sexo' ? 'Pirâmide' : 'Comparar'], ['tabela', 'Tabela'], ...(temUF ? [['mapa', 'Mapa das UFs']] : [])];
   if (!temUF && st.v === 'mapa') st.v = 'linha';
   $('#tool').innerHTML = `<div class="seg">${views.map(([k, n]) => `<button data-v="${k}" class="${st.v === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${P.length > 1 && st.v !== 'mapa' ? `<label class="pd">De <select id="de">${P.map(p => `<option value="${p}"${p === de ? ' selected' : ''}>${esc(per(p))}</option>`).join('')}</select></label><label class="pd">até <select id="ate">${P.map(p => `<option value="${p}"${p === ate ? ' selected' : ''}>${esc(per(p))}</option>`).join('')}</select></label>` : ''}
@@ -390,7 +401,7 @@ async function atualiza() {
     const ok = d.ss.filter(s => s.pts && s.pts.some(p => p[1] != null && dentro(p[0])));
     const sem = d.ss.filter(s => !s.pts || !s.pts.some(p => p[1] != null)).map(s => TMAP[s.c].nome);
     const faltaNiv = [...new Set(d.ss.filter(s => !i.niveis.includes(TMAP[s.c].nivel)).map(s => TMAP[s.c].nivel))];
-    const ehPir = d.id === 'pop_idade_sexo' && st.v !== 'tabela', recTxt = ehPir ? '' : st.rec[d.id];
+    const ehPir = d.id === 'pop_idade_sexo' && st.v !== 'tabela', recTxt = '';   // o recorte já aparece no seletor
     const cab = `<div class="pn-h">${st.inds.length > 1 || recTxt ? `<h3><i style="background:${corTema(i.tema)}"></i><span>${esc(st.inds.length > 1 ? i.nome : '')}${recTxt ? `<small>${esc(recTxt)}</small>` : ''}</span></h3>` : ''}${ehPir ? '' : `<span class="un">${un === 'posição' ? 'Posição no índice (1ª = melhor)' : 'Valores em ' + esc(un)}</span>`}
       ${i.recortes?.length && (d.id !== 'pop_idade_sexo' || st.v === 'tabela') ? `<select data-rec="${d.id}" aria-label="Recorte">${opcRec(i).map(([v, r]) => `<option value="${esc(v)}"${v === st.rec[d.id] ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select>` : ''}</div>`;
     let corpo = '', bind = null, exp = null;
@@ -616,7 +627,7 @@ function buscar(q) {
   sel = 0; desenhaBusca();
 }
 function desenhaBusca() {
-  $('#busca-r').innerHTML = res.length ? res.map((i, j) => `<li class="${j === sel ? 'on' : ''}"><a href="#/i/${i.id}" data-id="${i.id}"><span class="ic" style="background:${TEMAS[i.tema].cor}">${i.tipo === 'astat' ? 'A' : 'i'}</span><span><span class="t">${esc(i.nome)}</span><br><span class="s">${esc(TEMAS[i.tema].nome)} · ${esc(disp(i))} · ${i.niveis.map(n => NIVN[n]).join(', ')}</span></span></a></li>`).join('')
+  $('#busca-r').innerHTML = res.length ? res.map((i, j) => `<li class="${j === sel ? 'on' : ''}"><a href="#/i/${i.id}" data-id="${i.id}"><span class="ic" style="background:${TEMAS[i.tema].cor}">${i.tipo === 'astat' ? 'A' : 'i'}</span><span><span class="t">${esc(i.nome)}</span><br><span class="s">${esc(TEMAS[i.tema].nome)} · ${esc(disp(i))} · ${niveisOrd(i).map(n => NIVN[n]).join(', ')}</span></span></a></li>`).join('')
     : '<li class="vazio">Nenhum indicador com esse nome.</li>';
   $$('#busca-r a').forEach(a => a.onclick = (e) => escolher(e, a.dataset.id));
 }

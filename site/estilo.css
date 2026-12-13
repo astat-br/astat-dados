@@ -285,3 +285,4 @@ svg.graf{width:100%;height:auto;display:block;margin-top:6px;font-family:'Space 
 a.logo-s{text-decoration:none}a.logo-s:hover{color:var(--nv)}
 @media (max-width:900px){.logo-s{display:inline!important;font-size:13.5px}}
 .nav2 a.ext{color:var(--az)}
+.br.hd span:nth-child(2){display:block}@media (max-width:900px){.br.hd span:nth-child(2){display:none}}
