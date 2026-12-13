@@ -16,6 +16,12 @@ const BREVE_EXTRA = { empresas: ['Empresas abertas e fechadas (Receita Federal) 
 const NIVN = { BR: 'Brasil', UF: 'UF', MU: 'Município' };
 const CORES = ['#14245E', '#F2551D', '#1C3AA9', '#0B4D35', '#D99A00', '#C0272D', '#005F73', '#6E1A24', '#7A8590', '#4E9BC9', '#D9783F', '#3E6B50'];
 const MAXG = 12;
+// cor fixa de cada UF, agrupada por região (Norte verdes, Nordeste laranjas e amarelos, Sudeste azuis, Sul petróleo, Centro-Oeste vermelhos e vinhos)
+const UFCOR = { RO: '#0B4D35', AC: '#12704B', AM: '#1E8A5C', RR: '#3D6B50', PA: '#2FA36F', AP: '#4E7F2A', TO: '#6E9A2E',
+  MA: '#B83C10', PI: '#D9481A', CE: '#F2551D', RN: '#E8702C', PB: '#F28A3C', PE: '#A35A00', AL: '#C27E00', SE: '#D99A00', BA: '#E0A21C',
+  MG: '#1C3AA9', ES: '#4E9BC9', RJ: '#2E6FD8', SP: '#14245E', PR: '#005F73', SC: '#2A8C9E', RS: '#00404D',
+  MS: '#E0566B', MT: '#8E3A5A', GO: '#6E1A24', DF: '#C0272D' };
+const TRACOS = ['', '7 4', '2 3', '10 3 2 3', '1 4', '12 4'];
 const EXT = new Set(['pessoas', 'unidades', 'domicílios', 'nascimentos', 'R$ mil', 'km²']);   // grandezas que somam
 const medNome = (i) => EXT.has(i.unidade) ? 'Média BR por UF (Brasil ÷ 27)' : 'Média BR (valor do Brasil)';
 const CINZA = '#8A949C';
@@ -167,7 +173,7 @@ function grafLinha(series, un, opt = {}) {
     const pts = s.pts.filter(p => p[1] != null && pos[p[0]] != null); if (!pts.length) return;
     let d = '', ant = -2;
     pts.forEach(p => { const k = pos[p[0]]; d += (k === ant + 1 ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Yp(p[1]).toFixed(1); ant = k; });
-    g += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="${s.fino ? 1.5 : opt.w ? 3 : 2.4}"${s.fino ? ' stroke-opacity=".45"' : ''}${s.tracejado ? ' stroke-dasharray="7 5"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+    g += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="${s.fino ? 1.5 : opt.w ? 3 : 2.4}"${s.fino ? ' stroke-opacity=".45"' : ''}${s.tracejado ? ' stroke-dasharray="7 5"' : s.traco ? ` stroke-dasharray="${s.traco}"` : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
     if (!s.fino && (pts.length === 1 || P.length < 30)) g += pts.map(p => `<circle cx="${X(pos[p[0]])}" cy="${Yp(p[1])}" r="${P.length < 15 ? 3 : 2}" fill="${s.cor}"/>`).join('');
     if (rot) { const u = pts[pts.length - 1]; g += `<text x="${X(pos[u[0]]) + 8}" y="${Yp(u[1]) + 4}" font-size="11.5" font-weight="700" fill="${s.cor}">${esc(fmt(u[1], un, true))}</text>`; }
   });
@@ -251,7 +257,7 @@ async function indPg(ids, q) {
       <aside class="sel" id="sel"><h2 class="sel-t">Territórios</h2>
         ${niv.has('BR') ? `<div class="s-b"><h4>Brasil</h4><label class="ck"><input type="checkbox" data-c="1"> Brasil</label></div>` : ''}
         ${niv.has('UF') ? `<div class="s-b"><div class="s-h"><h4>Unidades da Federação</h4><button data-a="ufall">todas</button><button data-a="ufnone">nenhuma</button></div>
-          <div class="ufg">${UFS.slice().sort((a, b) => a.uf.localeCompare(b.uf)).map(u => `<button data-c="${u.codigo}" title="${esc(u.nome)}">${u.uf}</button>`).join('')}</div></div>` : ''}
+          <div class="ufg">${UFS.slice().sort((a, b) => a.uf.localeCompare(b.uf)).map(u => `<button data-c="${u.codigo}" title="${esc(u.nome)}" style="box-shadow:inset 0 -3px 0 ${UFCOR[u.uf]}">${u.uf}</button>`).join('')}</div></div>` : ''}
         ${niv.has('MU') ? `<div class="s-b"><div class="s-h"><h4>Municípios</h4><button data-a="muglobal" id="mu-todos" hidden>todos</button><button data-a="munoneall">nenhum</button></div>
           <div class="mu-s"><input id="mu-q" class="inp" type="search" placeholder="Pesquisar pelo nome" autocomplete="off" aria-label="Pesquisar município"><ul id="mu-r" class="mu-r" hidden></ul></div>
           <select id="mu-uf" aria-label="Escolher a UF"><option value="">ou escolha a UF…</option>${UFS.map(u => `<option value="${u.uf}">${esc(u.nome)} (${u.uf})</option>`).join('')}</select>
@@ -331,9 +337,12 @@ async function atualiza() {
   const st = estado, tok = ++st.tok;
   history.replaceState(null, '', urlEstado());
   const muitos = st.sel.length > MAXG;   // acima de 12, cor não distingue: tudo na cor da marca
-  const corDe = (c) => muitos ? '#14245E' : CORES[st.sel.indexOf(c) % CORES.length];
+  const corDe = (c) => { const t = TMAP[c]; return t.nivel === 'BR' ? '#141414' : UFCOR[t.uf] || '#7A8590'; };
+  // quando dois territórios da seleção têm a mesma cor (municípios da mesma UF), o segundo em diante ganha traço diferente
+  const vistos = {}, tracoDe = {}; st.sel.forEach(c => { const k = corDe(c); tracoDe[c] = TRACOS[(vistos[k] = (vistos[k] ?? -1) + 1) % TRACOS.length]; });
+  st.tracoDe = tracoDe;
   $('#inds').innerHTML = st.inds.length > 1 ? '<span class="mut">Combinado com</span>' + st.inds.slice(1).map(id => `<span class="pl"><i style="background:${corTema(IND[id].tema)}"></i>${esc(IND[id].nome)}<button data-x="${id}" aria-label="Tirar ${esc(IND[id].nome)}">×</button></span>`).join('') : '';
-  const chip = (c) => `<span class="pl">${muitos ? '' : `<i style="background:${corDe(c)}"></i>`}${esc(rotulo(c))}<button data-x="${c}" aria-label="Tirar ${esc(rotulo(c))}">×</button></span>`;
+  const chip = (c) => `<span class="pl"><svg class="sw" width="18" height="6" aria-hidden="true"><line x1="1" x2="17" y1="3" y2="3" stroke="${corDe(c)}" stroke-width="3" stroke-linecap="round"${tracoDe[c] ? ` stroke-dasharray="${tracoDe[c]}"` : ''}/></svg>${esc(rotulo(c))}<button data-x="${c}" aria-label="Tirar ${esc(rotulo(c))}">×</button></span>`;
   const vis = muitos && !st.chipsAbertos ? st.sel.slice(0, 10) : st.sel;
   $('#chips').innerHTML = st.sel.length ? `${muitos ? `<span class="mut ctt">${st.sel.length} selecionados</span>` : ''}` + vis.map(chip).join('')
     + (muitos ? `<button class="lk" data-a="chips">${st.chipsAbertos ? 'mostrar menos' : `e mais ${st.sel.length - 10} ▾`}</button>` : '')
@@ -408,11 +417,11 @@ async function atualiza() {
         exp = { sub: `${un} · ${per(ate)}`, leg: [], corpo: () => svgBarras(it, un, de, ate) };
         corpo = (umP && st.v === 'linha' && P.length > 1 ? '<p class="mut" style="font-size:13px">O intervalo tem um período só. Por isso aparece a comparação.</p>' : '') + barras(it, un, de, ate);
       } else {
-        const sg = ok.slice(0, 80).map(s => ({ nome: rotulo(s.c), cor: corDe(s.c), fino: muitos, pts: s.pts.filter(p => dentro(p[0])) }));
+        const sg = ok.slice(0, 80).map(s => ({ nome: rotulo(s.c), cor: corDe(s.c), traco: tracoDe[s.c], fino: muitos, pts: s.pts.filter(p => dentro(p[0])) }));
         if (d.med) sg.push({ nome: medNome(i), cor: CINZA, tracejado: true, pts: d.med.filter(p => dentro(p[0])) });
         const g = grafLinha(sg, un);
         exp = { sub: `${un} · ${per(de)} a ${per(ate)}`, leg: sg, corpo: () => grafLinha(sg, un, { w: 1080, h: 520 }) };
-        if (g) { corpo = (d.med ? `<div class="leg"><span class="tr"><i></i>${esc(medNome(i))}</span></div>` : '') + g.html + (muitos ? `<p class="mut" style="font-size:13px">Com mais de ${MAXG} territórios, as linhas ficam na mesma cor. Passe o mouse no gráfico para ver o valor de cada um.${ok.length > 80 ? ` O gráfico mostra 80 linhas. A tabela, a comparação e o CSV trazem todos os ${ok.length}.` : ''}</p>` : ''); bind = g.bind; }
+        if (g) { corpo = (d.med ? `<div class="leg"><span class="tr"><i></i>${esc(medNome(i))}</span></div>` : '') + g.html + (muitos ? `<p class="mut" style="font-size:13px">Com mais de ${MAXG} territórios, as linhas ficam finas. Passe o mouse no gráfico para ver o valor de cada um.${ok.length > 80 ? ` O gráfico mostra 80 linhas. A tabela, a comparação e o CSV trazem todos os ${ok.length}.` : ''}</p>` : ''); bind = g.bind; }
       }
     }
     const avisos = [faltaNiv.length ? `Este indicador não existe por ${faltaNiv.map(n => NIVN[n].toLowerCase()).join(' nem por ')}.` : '', sem.length && !faltaNiv.length ? `Sem dado para: ${sem.slice(0, 8).join(', ')}${sem.length > 8 ? '…' : ''}.` : '', d.cortado ? 'Indicadores com recortes aceitam até 60 territórios por vez.' : ''].filter(Boolean).join(' ');
@@ -484,7 +493,7 @@ async function montarSVG(o) {
   s += `<text x="${P}" y="${y}" font-family="Space Mono" font-weight="700" font-size="14" letter-spacing="3" fill="#14245E">BASE DE DADOS ASTAT</text>`; y += 52;
   quebra(o.titulo, 46).forEach(l => { s += `<text x="${P}" y="${y}" font-family="Schibsted Grotesk" font-weight="800" font-size="42" letter-spacing="-1.3" fill="#141414">${esc(l)}</text>`; y += 48; });
   s += `<text x="${P}" y="${y - 6}" font-family="Schibsted Grotesk" font-size="20" fill="#5B6670">${esc(o.sub)}</text>`; y += 24;
-  if (o.leg && o.leg.length) { let x = P; y += 14; o.leg.forEach(l => { const tw = l.nome.length * 8.6 + 46; if (x + tw > W - P) { x = P; y += 30; } s += `<line x1="${x}" x2="${x + 22}" y1="${y - 6}" y2="${y - 6}" stroke="${l.cor}" stroke-width="4"${l.tracejado ? ' stroke-dasharray="6 4"' : ''}/><text x="${x + 30}" y="${y}" font-family="Schibsted Grotesk" font-size="17" fill="#2a3440">${esc(l.nome)}</text>`; x += tw; }); y += 14; }
+  if (o.leg && o.leg.length) { let x = P; y += 14; o.leg.forEach(l => { const tw = l.nome.length * 8.6 + 46; if (x + tw > W - P) { x = P; y += 30; } s += `<line x1="${x}" x2="${x + 22}" y1="${y - 6}" y2="${y - 6}" stroke="${l.cor}" stroke-width="4"${l.tracejado ? ' stroke-dasharray="6 4"' : l.traco ? ` stroke-dasharray="${l.traco}"` : ''}/><text x="${x + 30}" y="${y}" font-family="Schibsted Grotesk" font-size="17" fill="#2a3440">${esc(l.nome)}</text>`; x += tw; }); y += 14; }
   y += 18;
   const sc = Math.min(1.111, cw / corpo.w); s += `<g transform="translate(${P + (cw - corpo.w * sc) / 2},${y}) scale(${sc})">${corpo.svg}</g>`; y += corpo.h * sc + 34;
   s += `<line x1="${P}" x2="${W - P}" y1="${y}" y2="${y}" stroke="#DDE3E6" stroke-width="1.5"/>`; y += 34;
@@ -586,6 +595,7 @@ function metodoPg() {
   <h3>De onde vêm os dados</h3><p>A Astat baixa as séries oficiais direto de duas fontes: o IBGE, pelo SIDRA, que é o banco de tabelas do instituto, e o Tesouro Nacional, pelo Siconfi. Cada indicador informa a tabela e a variável de origem. A Astat não altera nenhum valor oficial.</p>
   <h3>Contas da Astat</h3><p>Algumas séries são contas que a Astat faz com dados oficiais, como o PIB por habitante e os estabelecimentos por mil habitantes. Elas aparecem com o selo <span class="tag as">Astat</span>, e a conta está descrita na fonte. O IBGE não publica estimativa de população no ano do Censo. Em 2022, a conta usa a população do Censo.</p>
   <h3>Atualização e conferência</h3><p>Uma rotina automática baixa os dados do IBGE nos dias 3 e 18 de cada mês. As contas públicas são baixadas uma vez por ano, entre maio e julho, depois que prefeituras e estados entregam as contas ao Tesouro. Antes de publicar, a rotina confere duas somas nas séries que somam. A soma dos municípios precisa bater com a UF. A soma das UFs precisa bater com o Brasil. Quando a diferença é esperada, como nos nascimentos, a nota do indicador explica o motivo.</p>
+  <h3>Cores</h3><p>Cada UF tem uma cor fixa em todos os indicadores, e as UFs da mesma região ficam na mesma família de cor: verdes no Norte, laranjas e amarelos no Nordeste, azuis no Sudeste, petróleo no Sul e vermelhos no Centro-Oeste. O Brasil aparece em preto. Os municípios usam a cor da sua UF. Quando dois municípios da mesma UF estão no mesmo gráfico, o segundo ganha uma linha tracejada.</p>
   <h3>Mapa das UFs</h3><p>O mapa usa um quadrado do mesmo tamanho para cada UF, na posição aproximada do território. Assim o Amazonas não ocupa mais espaço que o Distrito Federal. As cores dividem as UFs em cinco classes, os quintis. Cada classe tem cerca de 1/5 das UFs no período escolhido.</p>
   <h3>Códigos e agregações</h3><p>Os territórios usam os códigos do IBGE: 1 para o Brasil, 2 dígitos para as UFs e 7 dígitos para os municípios.</p>
   <h3>Licença e citação</h3><p>Os dados estão sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>: você pode usar, inclusive comercialmente, desde que cite a fonte. Como citar: <b>Astat. Base de dados Astat. Brasília: Astat, ${new Date().getFullYear()}. Disponível em: dados.astat.com.br.</b> Cite também a fonte original de cada série.</p>

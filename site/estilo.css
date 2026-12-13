@@ -280,3 +280,4 @@ svg.graf{width:100%;height:auto;display:block;margin-top:6px;font-family:'Space 
 @media (max-width:900px){.lp-g{grid-template-columns:1fr;gap:18px}.lp-n2{position:static;flex-direction:row;flex-wrap:wrap}.lp-n2 button{padding:8px 11px;border:1px solid var(--cz2)}.lp-n2 button span{margin-left:6px}.lt th{top:56px}}
 .so-mob{display:none}@media (max-width:900px){.so-mob{display:inline-block;font-weight:700}}
 .leg3 .ctt{font-size:13.5px;font-weight:700;color:var(--ink);margin-right:4px}.leg3 .pl:not(:has(i)){padding-left:12px}
+.leg3 .pl .sw{flex:none}
