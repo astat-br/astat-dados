@@ -90,6 +90,8 @@ est.append(pd.DataFrame(dict(indicador='idx001_posicao', nivel='MU', codigo=ic['
 for col, nm in DIMS.items():   # dimensões entram como recorte do próprio índice
     pos = ic[col].rank(ascending=False, method='min')
     est.append(pd.DataFrame(dict(indicador='idx001_posicao', nivel='MU', codigo=ic['Código IBGE'], periodo='2022', valor=pos.astype(float), recorte='Dimensão ' + nm)))
+    est.append(pd.DataFrame(dict(indicador='idx001_pontos', nivel='MU', codigo=ic['Código IBGE'], periodo='2022', valor=ic[col].astype(float), recorte='Dimensão ' + nm)))
+est.append(pd.DataFrame(dict(indicador='idx001_pontos', nivel='MU', codigo=ic['Código IBGE'], periodo='2022', valor=ic['ÍNDICE'].astype(float), recorte='')))
 UFC = {u['sigla']: str(u['id']) for u in ufs}
 pi = pd.read_csv(E + 'indicador-001-participacao-serie-2002-2024.csv', sep=';', decimal=',', encoding='utf-8-sig')
 pl = pi.melt(id_vars=['sigla', 'estado'], var_name='periodo', value_name='valor')
@@ -99,7 +101,8 @@ est.append(pd.DataFrame(dict(indicador='ind001_peso', nivel='UF', codigo=pw.sigl
 D = pd.concat([D] + est, ignore_index=True)
 AN = 'Índice Astat Nº 001 · Caminhabilidade (dez. 2026), com Censo 2022 e CNEFE (IBGE)'
 ASTAT.update({
- 'idx001_posicao': dict(tema='estudos', nome='Caminhabilidade: posição no Índice Astat Nº 001', un='posição', ordem='asc', fonte=AN, nota='Posição entre as 47 cidades do índice: as 27 capitais e as cidades com mais de 500 mil habitantes. A 1ª é a mais caminhável. Escolha o índice geral ou uma das 6 dimensões: calçada, acessibilidade, mobilidade, desenho viário, ambiente e atração. O estudo completo está em astat.com.br/indice-001.'),
+ 'idx001_posicao': dict(tema='estudos', nome='Caminhabilidade: posição no Índice Astat Nº 001', un='posição', ordem='asc', par='idx001_pontos', fonte=AN, nota='Posição entre as 47 cidades do índice: as 27 capitais e as cidades com mais de 500 mil habitantes. A 1ª é a mais caminhável. Escolha o índice geral ou uma das 6 dimensões: calçada, acessibilidade, mobilidade, desenho viário, ambiente e atração. O estudo completo está em astat.com.br/indice-001.'),
+ 'idx001_pontos': dict(tema='estudos', nome='Caminhabilidade: pontuação no Índice Astat Nº 001', un='pontos', fonte=AN, par='idx001_posicao', nota='Pontuação de 0 a 100 de cada uma das 47 cidades do índice, no índice geral ou em cada uma das 6 dimensões. Quanto maior, mais o entorno das casas favorece quem anda a pé. A posição de cada cidade está no indicador de posição.'),
  'ind001_participacao': dict(tema='estudos', nome='Participação da indústria de transformação na economia do estado', un='%', fonte='Indicador Astat Nº 001 · Peso industrial (dez. 2026), com Contas Regionais (IBGE)', nota='Participação da indústria no valor adicionado do estado. Estudo em astat.com.br/indicador-001.'),
  'ind001_peso': dict(tema='estudos', nome='Indicador Astat Nº 001: peso industrial (0 a 1)', un='índice 0 a 1', fonte='Indicador Astat Nº 001 · Peso industrial (dez. 2026), com Contas Regionais (IBGE)', nota='Participação da indústria de transformação no valor adicionado do estado em 2024, dividida pela maior participação desde 2002. O valor 1 significa que o estado está no auge; 0,5, que a indústria pesa a metade do que já pesou. Estudo em astat.com.br/indicador-001.'),
 })
@@ -148,7 +151,7 @@ for ind in D.indicador.unique():
         base['fonte'] = f"IBGE, tabela {s['t']} (SIDRA), variável {s['v']}"; base['tabela'] = s['t']
     else:
         base['fonte'] = a['fonte']
-        for k in ('ordem', 'nota'):
+        for k in ('ordem', 'nota', 'par'):
             if a.get(k): base[k] = a[k]
     if s and s.get('nota'): base['nota'] = s['nota']
     cat.append(base)
