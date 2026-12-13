@@ -284,3 +284,4 @@ svg.graf{width:100%;height:auto;display:block;margin-top:6px;font-family:'Space 
 .logo-w{display:flex;align-items:center;gap:10px}.logo:hover .logo-t{text-decoration:underline;text-underline-offset:4px}
 a.logo-s{text-decoration:none}a.logo-s:hover{color:var(--nv)}
 @media (max-width:900px){.logo-s{display:inline!important;font-size:13.5px}}
+.nav2 a.ext{color:var(--az)}
