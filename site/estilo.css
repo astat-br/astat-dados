@@ -286,3 +286,19 @@ a.logo-s{text-decoration:none}a.logo-s:hover{color:var(--nv)}
 @media (max-width:900px){.logo-s{display:inline!important;font-size:13.5px}}
 .nav2 a.ext{color:var(--az)}
 .br.hd span:nth-child(2){display:block}@media (max-width:900px){.br.hd span:nth-child(2){display:none}}
+
+/* destaque de linha e tela cheia */
+.graf .sg{transition:opacity .15s}
+.graf.foco .sg{opacity:.12}
+.graf.foco .sg.on{opacity:1}
+.graf.foco .sg.on path{stroke-width:3.4;stroke-opacity:1}
+.graf .hit{cursor:pointer;pointer-events:stroke}
+.gw .amp{position:static;width:max-content;margin:0 0 4px auto;display:flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--cz2);border-radius:8px;background:#fff;font:600 13px inherit;font-family:inherit;color:var(--ink,#141414);cursor:pointer}
+.gw .amp:hover{background:#F4F6F8}
+.gw .dica{margin:6px 0 0;font-size:12.5px;color:#5B6670}
+.tela{position:fixed;inset:0;z-index:50;background:#fff;padding:16px 32px;overflow:auto}
+.tela-h{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}
+.tela-h b{font-size:18px}
+.tela-l{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:8px;font-size:13px}
+.tela-l .pl{display:inline-flex;align-items:center;gap:6px;border:0;padding:0;background:none}
+@media(max-width:600px){.tela{padding:12px}}

@@ -43,6 +43,11 @@ jobs:
       - if: ${{ !inputs.series }}
         uses: actions/configure-pages@v5
       - if: ${{ !inputs.series }}
+        name: Versão dos arquivos (evita cache velho no navegador)
+        run: |
+          v=${GITHUB_SHA::8}-$(date +%s)
+          sed -i "s|href=\"estilo.css\"|href=\"estilo.css?v=$v\"|; s|src=\"app.js\"|src=\"app.js?v=$v\"|" site/index.html
+      - if: ${{ !inputs.series }}
         uses: actions/upload-pages-artifact@v3
         with: { path: site }
       - if: ${{ !inputs.series }}

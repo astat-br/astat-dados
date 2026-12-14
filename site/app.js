@@ -163,7 +163,7 @@ function grafLinha(series, un, opt = {}) {
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (lo > 0 && lo / hi < 0.55) lo = 0;
   const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.1 || 1; if (lo !== 0) lo -= pad; hi += pad;
-  const cw = ($('#out') || {}).clientWidth || 880, w = opt.w || Math.max(340, Math.min(880, cw - 40)), h = opt.h || (w < 600 ? 300 : 330), rot = series.length <= 4 && w >= 600, L = Math.max(54, 20 + 7.4 * Math.max(...vals.map(v => fmt(v, un, true).length))), R = rot ? 104 : 24, T = 14, B = 34;
+  const cw = ($('#out') || {}).clientWidth || 880, w = opt.w || opt.W || Math.max(340, Math.min(880, cw - 40)), h = opt.h || opt.H || (w < 600 ? 300 : 330), rot = series.length <= 4 && w >= 600, L = Math.max(54, 20 + 7.4 * Math.max(...vals.map(v => fmt(v, un, true).length))), R = rot ? 104 : 24, T = 14, B = 34;
   const tn = (p) => String(p).length === 6 ? +String(p).slice(0, 4) + (+String(p).slice(4) - 1) / 12 : +p, t0 = tn(P[0]), t1 = tn(P[P.length - 1]);
   const X = (k) => L + (w - L - R) * (tn(P[k]) - t0) / (t1 - t0 || 1), Xt = (t) => L + (w - L - R) * (t - t0) / (t1 - t0 || 1), Y = (v) => T + (h - T - B) * (1 - (v - lo) / (hi - lo));
   if (un === 'posição') { const y0 = Y; lo = Math.min(...vals) - 0.5; hi = Math.max(...vals) + 0.5; }
@@ -183,18 +183,23 @@ function grafLinha(series, un, opt = {}) {
     ys.forEach(a => { const x = Xt(a); g += `<line x1="${x}" x2="${x}" y1="${h - B}" y2="${h - B + 5}" stroke="#AEB7BD"/><text x="${x}" y="${h - 12}" text-anchor="${x < L + 12 ? 'start' : x > w - R - 12 ? 'end' : 'middle'}" font-size="11" fill="#5B6670">${a}</text>`; });
   }
   const pos = Object.fromEntries(P.map((p, k) => [p, k])), fins = [];
-  series.forEach(s => {
+  const sgs = [], hits = [];
+  series.forEach((s, j) => {
     const pts = s.pts.filter(p => p[1] != null && pos[p[0]] != null); if (!pts.length) return;
+    const g0 = g; g = '';
     let d = '', ant = -2;
     pts.forEach((p, q) => { const k = pos[p[0]]; d += (q ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Yp(p[1]).toFixed(1); ant = k; });
     g += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="${s.fino ? 1.5 : opt.w ? 3 : 2.4}"${s.fino ? ' stroke-opacity=".45"' : ''}${s.tracejado ? ' stroke-dasharray="7 5"' : s.traco ? ` stroke-dasharray="${s.traco}"` : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
     if (!s.fino && (pts.length === 1 || P.length < 30)) g += pts.map(p => `<circle cx="${X(pos[p[0]])}" cy="${Yp(p[1])}" r="${P.length < 15 ? 3 : 2}" fill="${s.cor}"/>`).join('');
-    if (rot) { const u = pts[pts.length - 1]; fins.push({ x: X(pos[u[0]]) + 8, y: Yp(u[1]) + 4, cor: s.cor, t: fmt(u[1], un, true) }); }
+    if (rot) { const u = pts[pts.length - 1]; fins.push({ x: X(pos[u[0]]) + 8, y: Yp(u[1]) + 4, cor: s.cor, t: fmt(u[1], un, true), j }); }
+    if (!opt.w) hits.push(`<path class="hit" data-s="${j}" d="${d}" fill="none" stroke="transparent" stroke-width="14" stroke-linejoin="round"/>`);
+    sgs.push(`<g class="sg" data-s="${j}">${g}</g>`); g = g0;
   });
+  g += sgs.join('');
   fins.sort((a, b) => a.y - b.y).forEach((f, k, A) => { if (k && f.y - A[k - 1].y < 16) f.y = A[k - 1].y + 16; });
-  fins.forEach(f => g += `<text x="${f.x}" y="${f.y}" font-size="11.5" font-weight="700" fill="${f.cor}">${esc(f.t)}</text>`);
+  fins.forEach(f => g += `<text class="sg" data-s="${f.j}" x="${f.x}" y="${f.y}" font-size="11.5" font-weight="700" fill="${f.cor}">${esc(f.t)}</text>`);
   if (opt.w) return { svg: `<g font-family="Space Mono">${g}</g>`, w, h };
-  const html = `<div class="gw"><svg class="graf" viewBox="0 0 ${w} ${h}" role="img">${g}<line class="hx" x1="0" x2="0" y1="${T}" y2="${h - B}" stroke="#14245E" stroke-dasharray="3 3" visibility="hidden"/><rect class="hov" x="${L}" y="${T}" width="${w - L - R}" height="${h - T - B}" fill="transparent"/></svg><div class="tip" hidden></div></div>`;
+  const html = `<div class="gw">${opt.W ? '' : '<button class="amp" type="button" aria-label="Ampliar o gráfico em tela cheia" title="Ampliar"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Ampliar</button>'}<svg class="graf" viewBox="0 0 ${w} ${h}" role="img">${g}<line class="hx" x1="0" x2="0" y1="${T}" y2="${h - B}" stroke="#14245E" stroke-dasharray="3 3" visibility="hidden"/><rect class="hov" x="${L}" y="${T}" width="${w - L - R}" height="${h - T - B}" fill="transparent"/>${hits.join('')}</svg><div class="tip" hidden></div>${series.length > 1 ? '<p class="dica">Clique numa linha para destacar. Clique fora dela para voltar.</p>' : ''}</div>`;
   const bind = (el) => {
     const svg = $('svg', el), rect = $('.hov', el), ln = $('.hx', el), tip = $('.tip', el);
     const mapa = series.map(s => Object.fromEntries(s.pts.map(p => [p[0], p[1]])));
@@ -202,15 +207,45 @@ function grafLinha(series, un, opt = {}) {
       const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) * w / b.width;
       let k = 0; P.forEach((_, j) => { if (Math.abs(X(j) - x) < Math.abs(X(k) - x)) k = j; }); const p = P[k];
       ln.setAttribute('x1', X(k)); ln.setAttribute('x2', X(k)); ln.setAttribute('visibility', 'visible');
-      const it = series.map((s, j) => ({ s, v: mapa[j][p] })).filter(x => x.v != null).sort((a, c) => un === 'posição' ? a.v - c.v : c.v - a.v);
+      const it = series.map((s, j) => ({ s, j, v: mapa[j][p] })).filter(x => x.v != null && (foco == null || x.j === foco)).sort((a, c) => un === 'posição' ? a.v - c.v : c.v - a.v);
       tip.innerHTML = `<b>${esc(per(p))}</b>` + (it.length > 14 ? it.slice(0, 7).concat([{ s: { cor: 'transparent', nome: `… mais ${it.length - 14}` }, v: null }], it.slice(-7)) : it).map(x => `<div><i style="background:${x.s.cor}"></i><span>${esc(x.s.nome)}</span><em>${x.v == null ? '' : esc(fmt(x.v, un))}</em></div>`).join('');
       tip.hidden = false;
       const px = X(k) / w * b.width; tip.style.left = (px > b.width * 0.6 ? px - tip.offsetWidth - 14 : px + 14) + 'px';
     };
-    rect.addEventListener('mousemove', mover);
-    rect.addEventListener('mouseleave', () => { tip.hidden = true; ln.setAttribute('visibility', 'hidden'); });
+    let foco = null;
+    const focar = (j) => {
+      foco = j; svg.classList.toggle('foco', j != null);
+      svg.querySelectorAll('.sg').forEach(e => e.classList.toggle('on', j != null && +e.dataset.s === j));
+      if (j != null) svg.querySelectorAll(`.sg[data-s="${j}"]`).forEach(e => svg.insertBefore(e, ln));
+    };
+    const sair = () => { tip.hidden = true; ln.setAttribute('visibility', 'hidden'); };
+    rect.addEventListener('mousemove', mover); rect.addEventListener('mouseleave', sair);
+    rect.addEventListener('click', () => focar(null));
+    svg.querySelectorAll('.hit').forEach(e => {
+      e.addEventListener('mousemove', mover); e.addEventListener('mouseleave', sair);
+      e.addEventListener('click', (ev) => { ev.stopPropagation(); const j = +e.dataset.s; focar(foco === j ? null : j); mover(ev); });
+    });
+    const fora = (ev) => { if (!el.isConnected) return document.removeEventListener('click', fora); if (foco != null && !svg.contains(ev.target)) focar(null); };
+    document.addEventListener('click', fora);
+    const amp = $('.amp', el);
+    if (amp) amp.addEventListener('click', (ev) => { ev.stopPropagation(); ampliar(series, un, opt, amp); });
   };
   return { html, bind };
+}
+function ampliar(series, un, opt, volta) {
+  const ov = document.createElement('div'); ov.className = 'tela'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  const tit = ($('#out h1') || $('h1') || {}).textContent || 'Gráfico';
+  ov.setAttribute('aria-label', tit);
+  const W = Math.max(340, innerWidth - 64), H = Math.max(260, innerHeight - 150);
+  const g = grafLinha(series, un, { ...opt, W, H });
+  const leg = series.map(s => `<span class="pl"><svg class="sw" width="18" height="6" aria-hidden="true"><line x1="1" x2="17" y1="3" y2="3" stroke="${s.cor}" stroke-width="3" stroke-linecap="round"${s.tracejado ? ' stroke-dasharray="7 5"' : s.traco ? ` stroke-dasharray="${s.traco}"` : ''}/></svg>${esc(s.nome)}</span>`).join('');
+  ov.innerHTML = `<div class="tela-h"><b>${esc(tit)}</b><button class="btn sec2 fechar" type="button">Fechar ✕</button></div><div class="tela-l">${leg}</div>${g ? g.html : ''}`;
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  if (g) g.bind(ov);
+  const fechar = () => { ov.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', esc1); volta && volta.focus(); };
+  const esc1 = (e) => { if (e.key === 'Escape') fechar(); };
+  document.addEventListener('keydown', esc1);
+  const bf = $('.fechar', ov); bf.addEventListener('click', fechar); bf.focus();
 }
 function barras(itens, un, de, ate) {
   if (!itens.length) return '<p class="mut">Sem dado no período escolhido.</p>';

@@ -2,6 +2,8 @@
 name: Auditar site
 on:
   workflow_dispatch:
+    inputs:
+      script: { description: "auditar.mjs ou interacao.mjs", default: auditar.mjs }
 permissions:
   contents: write
 jobs:
@@ -15,7 +17,7 @@ jobs:
       - name: Instalar Playwright
         run: cd auditoria && npm init -y >/dev/null && npm i playwright@1.49.1 && npx playwright install --with-deps chromium
       - name: Auditar
-        run: cd auditoria && node auditar.mjs https://dados.astat.com.br saida
+        run: cd auditoria && node ${{ inputs.script || 'auditar.mjs' }} https://dados.astat.com.br saida
       - name: Publicar no ramo auditoria
         run: |
           cd auditoria/saida
