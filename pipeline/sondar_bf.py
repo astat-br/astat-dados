@@ -15,7 +15,7 @@ show('MI Social cidadania', 'https://aplicacoes.cidadania.gov.br/sagi/servicos/m
 show('VIS DATA 3 (mds)', 'https://aplicacoes.mds.gov.br/sagi/vis/data3/v.php?q[]=r6JtZJCug7BtxKW25rV%2FfmJhhJFkl21kmKSa1p6dX5Ozoq2e5Km1bQ%3D%3D')
 show('VIS DATA 3 página', 'https://aplicacoes.mds.gov.br/sagi/vis/data3/', 400)
 show('VIS DATA cidadania', 'https://aplicacoes.cidadania.gov.br/vis/data3/', 400)
-for ym in ('202510', '202509'):
+for ym in ('202303', '202601', '202606', '202609', '202610', '202611', '202612'):
     show(f'Portal Transparência arquivo {ym}', f'https://portaldatransparencia.gov.br/download-de-dados/novo-bolsa-familia/{ym}', head=True)
 show('dados.gov.br CKAN', 'https://dados.gov.br/dados/api/publico/conjuntos-dados?nomeConjuntoDados=bolsa', 800)
 show('Transparência API com chave', 'https://api.portaldatransparencia.gov.br/api-de-dados/novo-bolsa-familia-por-municipio?mesAno=202510&codigoIbge=3550308&pagina=1', 600) if not os.environ.get('TRANSPARENCIA_KEY') else None
