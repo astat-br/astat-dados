@@ -18,8 +18,8 @@ def norma(t):
     t = unicodedata.normalize('NFKD', str(t)).encode('ascii', 'ignore').decode().upper()
     t = re.sub(r"[`´'’\-]", ' ', t); return re.sub(r'\s+', ' ', t).strip()
 IBGE = {(uf_do(m), norma(m['nome'])): str(m['id']) for m in mus}
-APELIDO = {   # grafias do SIAFI que diferem do IBGE (completar quando a rotina acusar)
-}
+# tabela SIAFI → IBGE: github.com/kelvins/municipios-brasileiros (licença MIT), copiada em dados_fixos/siafi_ibge.csv
+SIAFI = pd.read_csv('dados_fixos/siafi_ibge.csv', dtype=str).set_index('siafi_id').codigo_ibge.to_dict()
 def meses(args):
     hoje = datetime.date.today(); fim = hoje.year * 100 + hoje.month
     todos = [a * 100 + m for a in range(2023, hoje.year + 1) for m in range(1, 13) if 202303 <= a * 100 + m < fim]
@@ -53,11 +53,11 @@ def somar(m, arq):
             partes.append(pd.DataFrame(dict(uf=ch[cU], siafi=ch[cS], mun=ch[cN], nis=ch[cI], v=ch.v)))
     d = pd.concat(partes, ignore_index=True); del partes
     g = d.groupby(['uf', 'siafi', 'mun'], dropna=False).agg(familias=('nis', 'nunique'), pagamentos=('v', 'size'), valor=('v', 'sum')).reset_index()
-    g['codigo'] = [APELIDO.get((u, norma(n))) or IBGE.get((u, norma(n))) for u, n in zip(g.uf, g.mun)]
+    g['codigo'] = [SIAFI.get(str(c).zfill(4)) or IBGE.get((u, norma(n))) for c, u, n in zip(g.siafi, g.uf, g.mun)]
     sem = g[g.codigo.isna()]
     if len(sem):
         print(f'{m}: {len(sem)} municípios sem código IBGE ({sem.familias.sum():,} famílias):'); print(sem[['uf', 'siafi', 'mun', 'familias']].to_string(index=False))
-    if sem.familias.sum() > 0.001 * g.familias.sum(): raise SystemExit(f'{m}: mais de 0,1% das famílias sem município. Completar APELIDO.')
+    if sem.familias.sum() > 0.001 * g.familias.sum(): raise SystemExit(f'{m}: mais de 0,1% das famílias sem município. Conferir dados_fixos/siafi_ibge.csv.')
     o = g.dropna(subset=['codigo']).groupby('codigo')[['familias', 'pagamentos', 'valor']].sum().reset_index()
     o['valor'] = o.valor.round(2); o.to_csv(f'{OUT}/{m}.csv', index=False)
     print(f'{m}: {len(o)} municípios, {o.familias.sum():,} famílias, R$ {o.valor.sum():,.0f}, {len(d):,} linhas lidas')
