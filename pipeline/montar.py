@@ -81,6 +81,25 @@ if sic:
     })
     print('Siconfi:', len(X), 'linhas, exercícios', sorted(X.periodo.unique()))
 
+# ---------- Novo Bolsa Família (Portal da Transparência, dados_fixos/bolsa_familia/<AAAAMM>.csv, por município)
+bfs = sorted(glob.glob('dados_fixos/bolsa_familia/*.csv'))
+if bfs:
+    B = pd.concat([pd.read_csv(f, dtype={'codigo': str}).assign(periodo=os.path.basename(f)[:6]) for f in bfs], ignore_index=True)
+    B['valor'] = B.valor / 1000                                   # reais → R$ mil
+    niv = [B.assign(nivel='MU'), B.assign(nivel='UF', codigo=B.codigo.str[:2]), B.assign(nivel='BR', codigo='1')]
+    B = pd.concat(niv).groupby(['nivel', 'codigo', 'periodo'])[['familias', 'valor']].sum()
+    bf = []
+    for k, col in (('bf_familias', 'familias'), ('bf_valor', 'valor')):
+        x = B[col].rename('valor').reset_index(); x['indicador'] = k; x['recorte'] = ''; bf.append(x)
+    m = (B.valor / B.familias * 1000).rename('valor').reset_index(); m['indicador'] = 'bf_valor_medio'; m['recorte'] = ''; bf.append(m)
+    D = pd.concat([D] + bf, ignore_index=True)
+    FB = 'CGU, Portal da Transparência: pagamentos do Novo Bolsa Família (arquivo mensal)'
+    NB = 'Pagamentos feitos no mês, somados pelo município de quem recebe. Cada família conta uma vez por município no mês, pelo NIS de quem recebe. O valor inclui parcelas de meses anteriores pagas no mês. A série começa em março de 2023, com o Novo Bolsa Família.'
+    EXTRA['bf_familias'] = dict(tema='assistencia', nome='Famílias que receberam o Bolsa Família', un='famílias', fonte=FB, nota=NB)
+    EXTRA['bf_valor'] = dict(tema='assistencia', nome='Valor pago pelo Bolsa Família', un='R$ mil', fonte=FB, nota=NB)
+    ASTAT['bf_valor_medio'] = dict(tema='assistencia', nome='Valor médio do Bolsa Família por família', un='R$', fonte='Conta Astat: valor pago ÷ famílias que receberam (Portal da Transparência, CGU)', nota=NB)
+    ps = sorted(B.reset_index().periodo.unique()); print('Bolsa Família:', len(bfs), 'meses,', ps[0], 'a', ps[-1])
+
 # ---------- estudos da Astat (arquivos fixos em dados_fixos/estudos)
 E = 'dados_fixos/estudos/'
 ic = pd.read_csv(E + 'indice001_cidades.csv', sep=';', decimal=',', encoding='utf-8-sig', dtype={'Código IBGE': str})

@@ -22,7 +22,7 @@ const UFCOR = { RO: '#0B4D35', AC: '#12704B', AM: '#1E8A5C', RR: '#3D6B50', PA: 
   MG: '#1C3AA9', ES: '#4E9BC9', RJ: '#2E6FD8', SP: '#14245E', PR: '#005F73', SC: '#2A8C9E', RS: '#00404D',
   MS: '#E0566B', MT: '#8E3A5A', GO: '#6E1A24', DF: '#C0272D' };
 const TRACOS = ['', '7 4', '2 3', '10 3 2 3', '1 4', '12 4'];
-const EXT = new Set(['pessoas', 'unidades', 'domicílios', 'nascimentos', 'R$ mil', 'km²']);   // grandezas que somam
+const EXT = new Set(['pessoas', 'unidades', 'domicílios', 'nascimentos', 'famílias', 'R$ mil', 'km²']);   // grandezas que somam
 const medNome = (i) => EXT.has(i.unidade) ? 'Média BR por UF (Brasil ÷ 27)' : 'Média BR (valor do Brasil)';
 const CINZA = '#8A949C';
 const POS = { RR: [2, 0], AP: [4, 0], AM: [1, 1], RO: [2, 1], PA: [3, 1], MA: [4, 1], CE: [5, 1], RN: [6, 1], AC: [1, 2], MT: [2, 2], TO: [3, 2], PI: [4, 2], PE: [5, 2], PB: [6, 2],
@@ -54,7 +54,7 @@ function fmt(v, un, curto) {
     case '%': return nf(1).format(v) + '%';
     case 'índice': case 'hab./km²': case 'por mil hab.': return nf(1).format(v);
     case 'salários mínimos': case 'moradores por domicílio': return nf(2).format(v);
-    case 'pessoas': case 'unidades': case 'domicílios': case 'nascimentos': return curto ? abrev(v) : nf(0).format(v);
+    case 'pessoas': case 'unidades': case 'domicílios': case 'nascimentos': case 'famílias': return curto ? abrev(v) : nf(0).format(v);
     case 'km²': return curto ? abrev(v) : nf(0).format(v);
     case 'posição': return nf(0).format(v) + 'º';
     case 'índice 0 a 1': return nf(2).format(v);
@@ -91,7 +91,7 @@ function rota() {
 const PRIM = ['pop', 'pop_censo', 'pop_idade_sexo', 'nascimentos', 'domicilios', 'moradores_dom', 'densidade', 'area_km2', 'pib', 'pib_pc', 'vab', 'part_agro', 'part_ind', 'part_serv', 'part_adm',
   'unidades_locais', 'estab_mil', 'estab_var', 'empresas', 'pessoal_ocupado', 'pessoal_assalariado', 'salario_medio_rs', 'salario_medio_sm', 'salarios', 'varejo_volume', 'varejo_volume_12m', 'varejo_receita',
   'servicos_volume', 'servicos_volume_12m', 'servicos_receita', 'receita_total', 'receita_corrente', 'receita_tributaria', 'receita_propria_pc', 'transferencias_correntes', 'dependencia_transf',
-  'despesa_total', 'despesa_pessoal', 'pessoal_pct', 'pessoal_pc', 'despesa_capital', 'investimentos', 'receita_capital', 'idx001_posicao', 'idx001_pontos', 'ind001_peso', 'ind001_participacao'];
+  'despesa_total', 'despesa_pessoal', 'pessoal_pct', 'pessoal_pc', 'despesa_capital', 'investimentos', 'receita_capital', 'idx001_posicao', 'idx001_pontos', 'ind001_peso', 'ind001_participacao', 'bf_familias', 'bf_valor', 'bf_valor_medio'];
 const ordemI = (i) => { const k = PRIM.indexOf(i.id); return k < 0 ? 999 : k; };
 function listaPg(q) {
   const temas = Object.keys(TEMAS);

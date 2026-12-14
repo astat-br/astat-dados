@@ -7,7 +7,7 @@ on:
   schedule:
     - cron: '17 9 3,18 * *'   # dias 3 e 18 de cada mês, 06h17 em Brasília
   workflow_run:   # commits do robô do Siconfi não disparam push; roda quando a rotina termina
-    workflows: ['Baixar Siconfi']
+    workflows: ['Baixar Siconfi', 'Baixar Bolsa Família']
     types: [completed]
   workflow_dispatch:
     inputs:
