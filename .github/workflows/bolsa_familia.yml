@@ -1,0 +1,29 @@
+# Pagamentos do Novo Bolsa Família (Portal da Transparência), somados por município. Roda todo mês e guarda o resultado no repositório.
+name: Baixar Bolsa Família
+on:
+  schedule:
+    - cron: '41 9 12,22 * *'   # dias 12 e 22: pega o mês novo assim que a CGU publica
+  workflow_dispatch:
+    inputs:
+      meses: { description: 'Anos (2025) ou meses (202610), separados por vírgula; vazio = só os novos', default: '' }
+permissions: { contents: write }
+jobs:
+  baixar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix:
+        lote: ${{ fromJSON(inputs.meses && format('["{0}"]', join(fromJSON(format('[{0}]', inputs.meses)), '","')) || '["novos"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', cache: 'pip' }
+      - run: pip install -r pipeline/requirements.txt
+      - run: python pipeline/baixar_bolsa_familia.py ${{ matrix.lote }}
+      - name: Guardar no repositório
+        run: |
+          git config user.name "astat-bot"; git config user.email "bot@astat.com.br"
+          git add dados_fixos/bolsa_familia && git commit -m "Bolsa Família ${{ matrix.lote }}" || exit 0
+          for i in 1 2 3 4 5 6; do git pull --rebase -q && git push && break; sleep 15; done
