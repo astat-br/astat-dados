@@ -201,7 +201,7 @@ function grafLinha(series, un, opt = {}) {
   if (opt.w) return { svg: `<g font-family="Space Mono">${g}</g>`, w, h };
   const html = `<div class="gw">${opt.W ? '' : '<button class="amp" type="button" aria-label="Ampliar o gráfico em tela cheia" title="Ampliar"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Ampliar</button>'}<svg class="graf" viewBox="0 0 ${w} ${h}" role="img">${g}<line class="hx" x1="0" x2="0" y1="${T}" y2="${h - B}" stroke="#14245E" stroke-dasharray="3 3" visibility="hidden"/><rect class="hov" x="${L}" y="${T}" width="${w - L - R}" height="${h - T - B}" fill="transparent"/>${hits.join('')}</svg><div class="tip" hidden></div>${series.length > 1 ? '<p class="dica">Clique numa linha para destacar. Clique fora dela para voltar.</p>' : ''}</div>`;
   const bind = (el) => {
-    const svg = $('svg', el), rect = $('.hov', el), ln = $('.hx', el), tip = $('.tip', el);
+    const svg = $('svg.graf', el), rect = $('.hov', el), ln = $('.hx', el), tip = $('.tip', el);
     const mapa = series.map(s => Object.fromEntries(s.pts.map(p => [p[0], p[1]])));
     const mover = (ev) => {
       const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) * w / b.width;
