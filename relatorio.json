@@ -1,0 +1,1720 @@
+[
+ {
+  "nome": "lista",
+  "url": "https://dados.astat.com.br/#/?x=1797211476247",
+  "arq": "saida/000-lista.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "metodo",
+  "url": "https://dados.astat.com.br/#/metodo?x=1797211477313",
+  "arq": "saida/001-metodo.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "baixar",
+  "url": "https://dados.astat.com.br/#/baixar?x=1797211478294",
+  "arq": "saida/002-baixar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "area_km2_padrao",
+  "url": "https://dados.astat.com.br/#/i/area_km2?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/003-area_km2_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "area_km2_tabela",
+  "url": "https://dados.astat.com.br/#/i/area_km2?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/004-area_km2_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "area_km2_mapa",
+  "url": "https://dados.astat.com.br/#/i/area_km2?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/005-area_km2_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "area_km2_mistura",
+  "url": "https://dados.astat.com.br/#/i/area_km2?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/006-area_km2_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "densidade_padrao",
+  "url": "https://dados.astat.com.br/#/i/densidade?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/007-densidade_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "densidade_tabela",
+  "url": "https://dados.astat.com.br/#/i/densidade?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/008-densidade_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "densidade_mapa",
+  "url": "https://dados.astat.com.br/#/i/densidade?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/009-densidade_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "densidade_mistura",
+  "url": "https://dados.astat.com.br/#/i/densidade?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/010-densidade_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "domicilios_padrao",
+  "url": "https://dados.astat.com.br/#/i/domicilios?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/011-domicilios_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "domicilios_tabela",
+  "url": "https://dados.astat.com.br/#/i/domicilios?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/012-domicilios_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "domicilios_mapa",
+  "url": "https://dados.astat.com.br/#/i/domicilios?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/013-domicilios_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "domicilios_mistura",
+  "url": "https://dados.astat.com.br/#/i/domicilios?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/014-domicilios_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "empresas_padrao",
+  "url": "https://dados.astat.com.br/#/i/empresas?t=1",
+  "arq": "saida/015-empresas_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "empresas_comparar",
+  "url": "https://dados.astat.com.br/#/i/empresas?t=1&v=comparar",
+  "arq": "saida/016-empresas_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "empresas_tabela",
+  "url": "https://dados.astat.com.br/#/i/empresas?t=1&v=tabela",
+  "arq": "saida/017-empresas_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "empresas_mapa",
+  "url": "https://dados.astat.com.br/#/i/empresas?t=1&v=mapa",
+  "arq": "saida/018-empresas_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "empresas_mistura",
+  "url": "https://dados.astat.com.br/#/i/empresas?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/019-empresas_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "impostos_padrao",
+  "url": "https://dados.astat.com.br/#/i/impostos?t=1",
+  "arq": "saida/020-impostos_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "impostos_comparar",
+  "url": "https://dados.astat.com.br/#/i/impostos?t=1&v=comparar",
+  "arq": "saida/021-impostos_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "impostos_tabela",
+  "url": "https://dados.astat.com.br/#/i/impostos?t=1&v=tabela",
+  "arq": "saida/022-impostos_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "impostos_mapa",
+  "url": "https://dados.astat.com.br/#/i/impostos?t=1&v=mapa",
+  "arq": "saida/023-impostos_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "impostos_mistura",
+  "url": "https://dados.astat.com.br/#/i/impostos?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/024-impostos_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "moradores_dom_padrao",
+  "url": "https://dados.astat.com.br/#/i/moradores_dom?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/025-moradores_dom_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "moradores_dom_tabela",
+  "url": "https://dados.astat.com.br/#/i/moradores_dom?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/026-moradores_dom_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "moradores_dom_mapa",
+  "url": "https://dados.astat.com.br/#/i/moradores_dom?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/027-moradores_dom_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "moradores_dom_mistura",
+  "url": "https://dados.astat.com.br/#/i/moradores_dom?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/028-moradores_dom_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "nascimentos_padrao",
+  "url": "https://dados.astat.com.br/#/i/nascimentos?t=1",
+  "arq": "saida/029-nascimentos_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "nascimentos_comparar",
+  "url": "https://dados.astat.com.br/#/i/nascimentos?t=1&v=comparar",
+  "arq": "saida/030-nascimentos_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "nascimentos_tabela",
+  "url": "https://dados.astat.com.br/#/i/nascimentos?t=1&v=tabela",
+  "arq": "saida/031-nascimentos_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "nascimentos_mapa",
+  "url": "https://dados.astat.com.br/#/i/nascimentos?t=1&v=mapa",
+  "arq": "saida/032-nascimentos_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "nascimentos_mistura",
+  "url": "https://dados.astat.com.br/#/i/nascimentos?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/033-nascimentos_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_adm_padrao",
+  "url": "https://dados.astat.com.br/#/i/part_adm?t=1",
+  "arq": "saida/034-part_adm_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_adm_comparar",
+  "url": "https://dados.astat.com.br/#/i/part_adm?t=1&v=comparar",
+  "arq": "saida/035-part_adm_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_adm_tabela",
+  "url": "https://dados.astat.com.br/#/i/part_adm?t=1&v=tabela",
+  "arq": "saida/036-part_adm_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_adm_mapa",
+  "url": "https://dados.astat.com.br/#/i/part_adm?t=1&v=mapa",
+  "arq": "saida/037-part_adm_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_adm_mistura",
+  "url": "https://dados.astat.com.br/#/i/part_adm?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/038-part_adm_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_agro_padrao",
+  "url": "https://dados.astat.com.br/#/i/part_agro?t=1",
+  "arq": "saida/039-part_agro_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_agro_comparar",
+  "url": "https://dados.astat.com.br/#/i/part_agro?t=1&v=comparar",
+  "arq": "saida/040-part_agro_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_agro_tabela",
+  "url": "https://dados.astat.com.br/#/i/part_agro?t=1&v=tabela",
+  "arq": "saida/041-part_agro_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_agro_mapa",
+  "url": "https://dados.astat.com.br/#/i/part_agro?t=1&v=mapa",
+  "arq": "saida/042-part_agro_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_agro_mistura",
+  "url": "https://dados.astat.com.br/#/i/part_agro?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/043-part_agro_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_ind_padrao",
+  "url": "https://dados.astat.com.br/#/i/part_ind?t=1",
+  "arq": "saida/044-part_ind_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_ind_comparar",
+  "url": "https://dados.astat.com.br/#/i/part_ind?t=1&v=comparar",
+  "arq": "saida/045-part_ind_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_ind_tabela",
+  "url": "https://dados.astat.com.br/#/i/part_ind?t=1&v=tabela",
+  "arq": "saida/046-part_ind_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_ind_mapa",
+  "url": "https://dados.astat.com.br/#/i/part_ind?t=1&v=mapa",
+  "arq": "saida/047-part_ind_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_ind_mistura",
+  "url": "https://dados.astat.com.br/#/i/part_ind?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/048-part_ind_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_serv_padrao",
+  "url": "https://dados.astat.com.br/#/i/part_serv?t=1",
+  "arq": "saida/049-part_serv_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_serv_comparar",
+  "url": "https://dados.astat.com.br/#/i/part_serv?t=1&v=comparar",
+  "arq": "saida/050-part_serv_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_serv_tabela",
+  "url": "https://dados.astat.com.br/#/i/part_serv?t=1&v=tabela",
+  "arq": "saida/051-part_serv_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_serv_mapa",
+  "url": "https://dados.astat.com.br/#/i/part_serv?t=1&v=mapa",
+  "arq": "saida/052-part_serv_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "part_serv_mistura",
+  "url": "https://dados.astat.com.br/#/i/part_serv?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/053-part_serv_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_assalariado_padrao",
+  "url": "https://dados.astat.com.br/#/i/pessoal_assalariado?t=1",
+  "arq": "saida/054-pessoal_assalariado_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_assalariado_comparar",
+  "url": "https://dados.astat.com.br/#/i/pessoal_assalariado?t=1&v=comparar",
+  "arq": "saida/055-pessoal_assalariado_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_assalariado_tabela",
+  "url": "https://dados.astat.com.br/#/i/pessoal_assalariado?t=1&v=tabela",
+  "arq": "saida/056-pessoal_assalariado_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_assalariado_mapa",
+  "url": "https://dados.astat.com.br/#/i/pessoal_assalariado?t=1&v=mapa",
+  "arq": "saida/057-pessoal_assalariado_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_assalariado_mistura",
+  "url": "https://dados.astat.com.br/#/i/pessoal_assalariado?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/058-pessoal_assalariado_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_ocupado_padrao",
+  "url": "https://dados.astat.com.br/#/i/pessoal_ocupado?t=1",
+  "arq": "saida/059-pessoal_ocupado_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_ocupado_comparar",
+  "url": "https://dados.astat.com.br/#/i/pessoal_ocupado?t=1&v=comparar",
+  "arq": "saida/060-pessoal_ocupado_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_ocupado_tabela",
+  "url": "https://dados.astat.com.br/#/i/pessoal_ocupado?t=1&v=tabela",
+  "arq": "saida/061-pessoal_ocupado_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_ocupado_mapa",
+  "url": "https://dados.astat.com.br/#/i/pessoal_ocupado?t=1&v=mapa",
+  "arq": "saida/062-pessoal_ocupado_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_ocupado_mistura",
+  "url": "https://dados.astat.com.br/#/i/pessoal_ocupado?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/063-pessoal_ocupado_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pib_padrao",
+  "url": "https://dados.astat.com.br/#/i/pib?t=1",
+  "arq": "saida/064-pib_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pib_comparar",
+  "url": "https://dados.astat.com.br/#/i/pib?t=1&v=comparar",
+  "arq": "saida/065-pib_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pib_tabela",
+  "url": "https://dados.astat.com.br/#/i/pib?t=1&v=tabela",
+  "arq": "saida/066-pib_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pib_mapa",
+  "url": "https://dados.astat.com.br/#/i/pib?t=1&v=mapa",
+  "arq": "saida/067-pib_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pib_mistura",
+  "url": "https://dados.astat.com.br/#/i/pib?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/068-pib_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_padrao",
+  "url": "https://dados.astat.com.br/#/i/pop?t=1",
+  "arq": "saida/069-pop_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_comparar",
+  "url": "https://dados.astat.com.br/#/i/pop?t=1&v=comparar",
+  "arq": "saida/070-pop_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_tabela",
+  "url": "https://dados.astat.com.br/#/i/pop?t=1&v=tabela",
+  "arq": "saida/071-pop_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_mapa",
+  "url": "https://dados.astat.com.br/#/i/pop?t=1&v=mapa",
+  "arq": "saida/072-pop_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_mistura",
+  "url": "https://dados.astat.com.br/#/i/pop?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/073-pop_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_censo_padrao",
+  "url": "https://dados.astat.com.br/#/i/pop_censo?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/074-pop_censo_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_censo_tabela",
+  "url": "https://dados.astat.com.br/#/i/pop_censo?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/075-pop_censo_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_censo_mapa",
+  "url": "https://dados.astat.com.br/#/i/pop_censo?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/076-pop_censo_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_censo_mistura",
+  "url": "https://dados.astat.com.br/#/i/pop_censo?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/077-pop_censo_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_idade_sexo_padrao",
+  "url": "https://dados.astat.com.br/#/i/pop_idade_sexo?t=1&v=comparar&r_pop_idade_sexo=Homens+%C2%B7+0+a+4+anos",
+  "arq": "saida/078-pop_idade_sexo_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_idade_sexo_tabela",
+  "url": "https://dados.astat.com.br/#/i/pop_idade_sexo?t=1&v=tabela&r_pop_idade_sexo=Homens+%C2%B7+0+a+4+anos",
+  "arq": "saida/079-pop_idade_sexo_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_idade_sexo_mistura",
+  "url": "https://dados.astat.com.br/#/i/pop_idade_sexo?t=1%2C35%2C3550308%2C3304557%2C2304400&r_pop_idade_sexo=Homens+%C2%B7+0+a+4+anos",
+  "arq": "saida/080-pop_idade_sexo_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pop_idade_sexo_recorte2",
+  "url": "https://dados.astat.com.br/#/i/pop_idade_sexo?t=1%2C35%2C3550308%2C3304557%2C2304400&r_pop_idade_sexo=Homens+%C2%B7+0+a+4+anos",
+  "arq": "saida/081-pop_idade_sexo_recorte2.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salario_medio_rs_padrao",
+  "url": "https://dados.astat.com.br/#/i/salario_medio_rs?t=1",
+  "arq": "saida/082-salario_medio_rs_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salario_medio_rs_comparar",
+  "url": "https://dados.astat.com.br/#/i/salario_medio_rs?t=1&v=comparar",
+  "arq": "saida/083-salario_medio_rs_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salario_medio_rs_tabela",
+  "url": "https://dados.astat.com.br/#/i/salario_medio_rs?t=1&v=tabela",
+  "arq": "saida/084-salario_medio_rs_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salario_medio_rs_mapa",
+  "url": "https://dados.astat.com.br/#/i/salario_medio_rs?t=1&v=mapa",
+  "arq": "saida/085-salario_medio_rs_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salario_medio_rs_mistura",
+  "url": "https://dados.astat.com.br/#/i/salario_medio_rs?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/086-salario_medio_rs_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salario_medio_sm_padrao",
+  "url": "https://dados.astat.com.br/#/i/salario_medio_sm?t=1",
+  "arq": "saida/087-salario_medio_sm_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salario_medio_sm_comparar",
+  "url": "https://dados.astat.com.br/#/i/salario_medio_sm?t=1&v=comparar",
+  "arq": "saida/088-salario_medio_sm_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salario_medio_sm_tabela",
+  "url": "https://dados.astat.com.br/#/i/salario_medio_sm?t=1&v=tabela",
+  "arq": "saida/089-salario_medio_sm_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salario_medio_sm_mapa",
+  "url": "https://dados.astat.com.br/#/i/salario_medio_sm?t=1&v=mapa",
+  "arq": "saida/090-salario_medio_sm_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salario_medio_sm_mistura",
+  "url": "https://dados.astat.com.br/#/i/salario_medio_sm?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/091-salario_medio_sm_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salarios_padrao",
+  "url": "https://dados.astat.com.br/#/i/salarios?t=1",
+  "arq": "saida/092-salarios_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salarios_comparar",
+  "url": "https://dados.astat.com.br/#/i/salarios?t=1&v=comparar",
+  "arq": "saida/093-salarios_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salarios_tabela",
+  "url": "https://dados.astat.com.br/#/i/salarios?t=1&v=tabela",
+  "arq": "saida/094-salarios_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salarios_mapa",
+  "url": "https://dados.astat.com.br/#/i/salarios?t=1&v=mapa",
+  "arq": "saida/095-salarios_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "salarios_mistura",
+  "url": "https://dados.astat.com.br/#/i/salarios?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/096-salarios_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_receita_padrao",
+  "url": "https://dados.astat.com.br/#/i/servicos_receita?t=1",
+  "arq": "saida/097-servicos_receita_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_receita_comparar",
+  "url": "https://dados.astat.com.br/#/i/servicos_receita?t=1&v=comparar",
+  "arq": "saida/098-servicos_receita_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_receita_tabela",
+  "url": "https://dados.astat.com.br/#/i/servicos_receita?t=1&v=tabela",
+  "arq": "saida/099-servicos_receita_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_receita_mapa",
+  "url": "https://dados.astat.com.br/#/i/servicos_receita?t=1&v=mapa",
+  "arq": "saida/100-servicos_receita_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_receita_mistura",
+  "url": "https://dados.astat.com.br/#/i/servicos_receita?t=1%2C35",
+  "arq": "saida/101-servicos_receita_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_volume_padrao",
+  "url": "https://dados.astat.com.br/#/i/servicos_volume?t=1",
+  "arq": "saida/102-servicos_volume_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_volume_comparar",
+  "url": "https://dados.astat.com.br/#/i/servicos_volume?t=1&v=comparar",
+  "arq": "saida/103-servicos_volume_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_volume_tabela",
+  "url": "https://dados.astat.com.br/#/i/servicos_volume?t=1&v=tabela",
+  "arq": "saida/104-servicos_volume_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_volume_mapa",
+  "url": "https://dados.astat.com.br/#/i/servicos_volume?t=1&v=mapa",
+  "arq": "saida/105-servicos_volume_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_volume_mistura",
+  "url": "https://dados.astat.com.br/#/i/servicos_volume?t=1%2C35",
+  "arq": "saida/106-servicos_volume_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_volume_12m_padrao",
+  "url": "https://dados.astat.com.br/#/i/servicos_volume_12m?t=1",
+  "arq": "saida/107-servicos_volume_12m_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_volume_12m_comparar",
+  "url": "https://dados.astat.com.br/#/i/servicos_volume_12m?t=1&v=comparar",
+  "arq": "saida/108-servicos_volume_12m_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_volume_12m_tabela",
+  "url": "https://dados.astat.com.br/#/i/servicos_volume_12m?t=1&v=tabela",
+  "arq": "saida/109-servicos_volume_12m_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_volume_12m_mapa",
+  "url": "https://dados.astat.com.br/#/i/servicos_volume_12m?t=1&v=mapa",
+  "arq": "saida/110-servicos_volume_12m_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "servicos_volume_12m_mistura",
+  "url": "https://dados.astat.com.br/#/i/servicos_volume_12m?t=1%2C35",
+  "arq": "saida/111-servicos_volume_12m_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "unidades_locais_padrao",
+  "url": "https://dados.astat.com.br/#/i/unidades_locais?t=1",
+  "arq": "saida/112-unidades_locais_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "unidades_locais_comparar",
+  "url": "https://dados.astat.com.br/#/i/unidades_locais?t=1&v=comparar",
+  "arq": "saida/113-unidades_locais_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "unidades_locais_tabela",
+  "url": "https://dados.astat.com.br/#/i/unidades_locais?t=1&v=tabela",
+  "arq": "saida/114-unidades_locais_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "unidades_locais_mapa",
+  "url": "https://dados.astat.com.br/#/i/unidades_locais?t=1&v=mapa",
+  "arq": "saida/115-unidades_locais_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "unidades_locais_mistura",
+  "url": "https://dados.astat.com.br/#/i/unidades_locais?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/116-unidades_locais_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_padrao",
+  "url": "https://dados.astat.com.br/#/i/vab?t=1",
+  "arq": "saida/117-vab_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_comparar",
+  "url": "https://dados.astat.com.br/#/i/vab?t=1&v=comparar",
+  "arq": "saida/118-vab_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_tabela",
+  "url": "https://dados.astat.com.br/#/i/vab?t=1&v=tabela",
+  "arq": "saida/119-vab_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_mapa",
+  "url": "https://dados.astat.com.br/#/i/vab?t=1&v=mapa",
+  "arq": "saida/120-vab_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_mistura",
+  "url": "https://dados.astat.com.br/#/i/vab?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/121-vab_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_adm_padrao",
+  "url": "https://dados.astat.com.br/#/i/vab_adm?t=1",
+  "arq": "saida/122-vab_adm_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_adm_comparar",
+  "url": "https://dados.astat.com.br/#/i/vab_adm?t=1&v=comparar",
+  "arq": "saida/123-vab_adm_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_adm_tabela",
+  "url": "https://dados.astat.com.br/#/i/vab_adm?t=1&v=tabela",
+  "arq": "saida/124-vab_adm_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_adm_mapa",
+  "url": "https://dados.astat.com.br/#/i/vab_adm?t=1&v=mapa",
+  "arq": "saida/125-vab_adm_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_adm_mistura",
+  "url": "https://dados.astat.com.br/#/i/vab_adm?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/126-vab_adm_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_agro_padrao",
+  "url": "https://dados.astat.com.br/#/i/vab_agro?t=1",
+  "arq": "saida/127-vab_agro_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_agro_comparar",
+  "url": "https://dados.astat.com.br/#/i/vab_agro?t=1&v=comparar",
+  "arq": "saida/128-vab_agro_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_agro_tabela",
+  "url": "https://dados.astat.com.br/#/i/vab_agro?t=1&v=tabela",
+  "arq": "saida/129-vab_agro_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_agro_mapa",
+  "url": "https://dados.astat.com.br/#/i/vab_agro?t=1&v=mapa",
+  "arq": "saida/130-vab_agro_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_agro_mistura",
+  "url": "https://dados.astat.com.br/#/i/vab_agro?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/131-vab_agro_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_ind_padrao",
+  "url": "https://dados.astat.com.br/#/i/vab_ind?t=1",
+  "arq": "saida/132-vab_ind_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_ind_comparar",
+  "url": "https://dados.astat.com.br/#/i/vab_ind?t=1&v=comparar",
+  "arq": "saida/133-vab_ind_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_ind_tabela",
+  "url": "https://dados.astat.com.br/#/i/vab_ind?t=1&v=tabela",
+  "arq": "saida/134-vab_ind_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_ind_mapa",
+  "url": "https://dados.astat.com.br/#/i/vab_ind?t=1&v=mapa",
+  "arq": "saida/135-vab_ind_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_ind_mistura",
+  "url": "https://dados.astat.com.br/#/i/vab_ind?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/136-vab_ind_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_serv_padrao",
+  "url": "https://dados.astat.com.br/#/i/vab_serv?t=1",
+  "arq": "saida/137-vab_serv_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_serv_comparar",
+  "url": "https://dados.astat.com.br/#/i/vab_serv?t=1&v=comparar",
+  "arq": "saida/138-vab_serv_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_serv_tabela",
+  "url": "https://dados.astat.com.br/#/i/vab_serv?t=1&v=tabela",
+  "arq": "saida/139-vab_serv_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_serv_mapa",
+  "url": "https://dados.astat.com.br/#/i/vab_serv?t=1&v=mapa",
+  "arq": "saida/140-vab_serv_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "vab_serv_mistura",
+  "url": "https://dados.astat.com.br/#/i/vab_serv?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/141-vab_serv_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_receita_padrao",
+  "url": "https://dados.astat.com.br/#/i/varejo_receita?t=1",
+  "arq": "saida/142-varejo_receita_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_receita_comparar",
+  "url": "https://dados.astat.com.br/#/i/varejo_receita?t=1&v=comparar",
+  "arq": "saida/143-varejo_receita_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_receita_tabela",
+  "url": "https://dados.astat.com.br/#/i/varejo_receita?t=1&v=tabela",
+  "arq": "saida/144-varejo_receita_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_receita_mapa",
+  "url": "https://dados.astat.com.br/#/i/varejo_receita?t=1&v=mapa",
+  "arq": "saida/145-varejo_receita_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_receita_mistura",
+  "url": "https://dados.astat.com.br/#/i/varejo_receita?t=1%2C35",
+  "arq": "saida/146-varejo_receita_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_volume_padrao",
+  "url": "https://dados.astat.com.br/#/i/varejo_volume?t=1",
+  "arq": "saida/147-varejo_volume_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_volume_comparar",
+  "url": "https://dados.astat.com.br/#/i/varejo_volume?t=1&v=comparar",
+  "arq": "saida/148-varejo_volume_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_volume_tabela",
+  "url": "https://dados.astat.com.br/#/i/varejo_volume?t=1&v=tabela",
+  "arq": "saida/149-varejo_volume_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_volume_mapa",
+  "url": "https://dados.astat.com.br/#/i/varejo_volume?t=1&v=mapa",
+  "arq": "saida/150-varejo_volume_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_volume_mistura",
+  "url": "https://dados.astat.com.br/#/i/varejo_volume?t=1%2C35",
+  "arq": "saida/151-varejo_volume_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_volume_12m_padrao",
+  "url": "https://dados.astat.com.br/#/i/varejo_volume_12m?t=1",
+  "arq": "saida/152-varejo_volume_12m_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_volume_12m_comparar",
+  "url": "https://dados.astat.com.br/#/i/varejo_volume_12m?t=1&v=comparar",
+  "arq": "saida/153-varejo_volume_12m_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_volume_12m_tabela",
+  "url": "https://dados.astat.com.br/#/i/varejo_volume_12m?t=1&v=tabela",
+  "arq": "saida/154-varejo_volume_12m_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_volume_12m_mapa",
+  "url": "https://dados.astat.com.br/#/i/varejo_volume_12m?t=1&v=mapa",
+  "arq": "saida/155-varejo_volume_12m_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "varejo_volume_12m_mistura",
+  "url": "https://dados.astat.com.br/#/i/varejo_volume_12m?t=1%2C35",
+  "arq": "saida/156-varejo_volume_12m_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pib_pc_padrao",
+  "url": "https://dados.astat.com.br/#/i/pib_pc?t=1",
+  "arq": "saida/157-pib_pc_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pib_pc_comparar",
+  "url": "https://dados.astat.com.br/#/i/pib_pc?t=1&v=comparar",
+  "arq": "saida/158-pib_pc_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pib_pc_tabela",
+  "url": "https://dados.astat.com.br/#/i/pib_pc?t=1&v=tabela",
+  "arq": "saida/159-pib_pc_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pib_pc_mapa",
+  "url": "https://dados.astat.com.br/#/i/pib_pc?t=1&v=mapa",
+  "arq": "saida/160-pib_pc_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pib_pc_mistura",
+  "url": "https://dados.astat.com.br/#/i/pib_pc?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/161-pib_pc_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "estab_mil_padrao",
+  "url": "https://dados.astat.com.br/#/i/estab_mil?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/162-estab_mil_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "estab_mil_linha",
+  "url": "https://dados.astat.com.br/#/i/estab_mil?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/163-estab_mil_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "estab_mil_comparar",
+  "url": "https://dados.astat.com.br/#/i/estab_mil?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/164-estab_mil_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "estab_mil_tabela",
+  "url": "https://dados.astat.com.br/#/i/estab_mil?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/165-estab_mil_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "estab_mil_mapa",
+  "url": "https://dados.astat.com.br/#/i/estab_mil?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/166-estab_mil_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "estab_mil_mistura",
+  "url": "https://dados.astat.com.br/#/i/estab_mil?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/167-estab_mil_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "estab_var_padrao",
+  "url": "https://dados.astat.com.br/#/i/estab_var?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/168-estab_var_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "estab_var_linha",
+  "url": "https://dados.astat.com.br/#/i/estab_var?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/169-estab_var_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "estab_var_comparar",
+  "url": "https://dados.astat.com.br/#/i/estab_var?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/170-estab_var_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "estab_var_tabela",
+  "url": "https://dados.astat.com.br/#/i/estab_var?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/171-estab_var_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "estab_var_mapa",
+  "url": "https://dados.astat.com.br/#/i/estab_var?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/172-estab_var_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "estab_var_mistura",
+  "url": "https://dados.astat.com.br/#/i/estab_var?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/173-estab_var_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_corrente_padrao",
+  "url": "https://dados.astat.com.br/#/i/receita_corrente?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/174-receita_corrente_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_corrente_linha",
+  "url": "https://dados.astat.com.br/#/i/receita_corrente?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/175-receita_corrente_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_corrente_comparar",
+  "url": "https://dados.astat.com.br/#/i/receita_corrente?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/176-receita_corrente_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_corrente_tabela",
+  "url": "https://dados.astat.com.br/#/i/receita_corrente?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/177-receita_corrente_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_corrente_mapa",
+  "url": "https://dados.astat.com.br/#/i/receita_corrente?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/178-receita_corrente_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_corrente_mistura",
+  "url": "https://dados.astat.com.br/#/i/receita_corrente?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/179-receita_corrente_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_tributaria_padrao",
+  "url": "https://dados.astat.com.br/#/i/receita_tributaria?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/180-receita_tributaria_padrao.jpg",
+  "problemas": [
+   "vazio: Sem dado para a seleção neste período.",
+   "aviso: Sem dado para: Acre, Alagoas, Amapá, Amazonas, Bahia, Ceará, Distrito Federal, Espírito Santo…."
+  ]
+ },
+ {
+  "nome": "receita_tributaria_tabela",
+  "url": "https://dados.astat.com.br/#/i/receita_tributaria?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/181-receita_tributaria_tabela.jpg",
+  "problemas": [
+   "vazio: Sem dado para a seleção neste período.",
+   "aviso: Sem dado para: Acre, Alagoas, Amapá, Amazonas, Bahia, Ceará, Distrito Federal, Espírito Santo…."
+  ]
+ },
+ {
+  "nome": "receita_tributaria_mapa",
+  "url": "https://dados.astat.com.br/#/i/receita_tributaria?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/182-receita_tributaria_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_tributaria_mistura",
+  "url": "https://dados.astat.com.br/#/i/receita_tributaria?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/183-receita_tributaria_mistura.jpg",
+  "problemas": [
+   "aviso: Sem dado para: São Paulo."
+  ]
+ },
+ {
+  "nome": "transferencias_correntes_padrao",
+  "url": "https://dados.astat.com.br/#/i/transferencias_correntes?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/184-transferencias_correntes_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "transferencias_correntes_linha",
+  "url": "https://dados.astat.com.br/#/i/transferencias_correntes?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/185-transferencias_correntes_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "transferencias_correntes_comparar",
+  "url": "https://dados.astat.com.br/#/i/transferencias_correntes?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/186-transferencias_correntes_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "transferencias_correntes_tabela",
+  "url": "https://dados.astat.com.br/#/i/transferencias_correntes?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/187-transferencias_correntes_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "transferencias_correntes_mapa",
+  "url": "https://dados.astat.com.br/#/i/transferencias_correntes?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/188-transferencias_correntes_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "transferencias_correntes_mistura",
+  "url": "https://dados.astat.com.br/#/i/transferencias_correntes?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/189-transferencias_correntes_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_capital_padrao",
+  "url": "https://dados.astat.com.br/#/i/receita_capital?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/190-receita_capital_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_capital_linha",
+  "url": "https://dados.astat.com.br/#/i/receita_capital?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/191-receita_capital_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_capital_comparar",
+  "url": "https://dados.astat.com.br/#/i/receita_capital?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/192-receita_capital_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_capital_tabela",
+  "url": "https://dados.astat.com.br/#/i/receita_capital?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/193-receita_capital_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_capital_mapa",
+  "url": "https://dados.astat.com.br/#/i/receita_capital?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/194-receita_capital_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_capital_mistura",
+  "url": "https://dados.astat.com.br/#/i/receita_capital?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/195-receita_capital_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_total_padrao",
+  "url": "https://dados.astat.com.br/#/i/receita_total?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/196-receita_total_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_total_linha",
+  "url": "https://dados.astat.com.br/#/i/receita_total?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/197-receita_total_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_total_comparar",
+  "url": "https://dados.astat.com.br/#/i/receita_total?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/198-receita_total_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_total_tabela",
+  "url": "https://dados.astat.com.br/#/i/receita_total?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/199-receita_total_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_total_mapa",
+  "url": "https://dados.astat.com.br/#/i/receita_total?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/200-receita_total_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_total_mistura",
+  "url": "https://dados.astat.com.br/#/i/receita_total?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/201-receita_total_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_total_padrao",
+  "url": "https://dados.astat.com.br/#/i/despesa_total?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/202-despesa_total_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_total_linha",
+  "url": "https://dados.astat.com.br/#/i/despesa_total?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/203-despesa_total_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_total_comparar",
+  "url": "https://dados.astat.com.br/#/i/despesa_total?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/204-despesa_total_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_total_tabela",
+  "url": "https://dados.astat.com.br/#/i/despesa_total?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/205-despesa_total_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_total_mapa",
+  "url": "https://dados.astat.com.br/#/i/despesa_total?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/206-despesa_total_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_total_mistura",
+  "url": "https://dados.astat.com.br/#/i/despesa_total?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/207-despesa_total_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_pessoal_padrao",
+  "url": "https://dados.astat.com.br/#/i/despesa_pessoal?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/208-despesa_pessoal_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_pessoal_linha",
+  "url": "https://dados.astat.com.br/#/i/despesa_pessoal?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/209-despesa_pessoal_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_pessoal_comparar",
+  "url": "https://dados.astat.com.br/#/i/despesa_pessoal?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/210-despesa_pessoal_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_pessoal_tabela",
+  "url": "https://dados.astat.com.br/#/i/despesa_pessoal?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/211-despesa_pessoal_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_pessoal_mapa",
+  "url": "https://dados.astat.com.br/#/i/despesa_pessoal?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/212-despesa_pessoal_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_pessoal_mistura",
+  "url": "https://dados.astat.com.br/#/i/despesa_pessoal?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/213-despesa_pessoal_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_capital_padrao",
+  "url": "https://dados.astat.com.br/#/i/despesa_capital?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/214-despesa_capital_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_capital_linha",
+  "url": "https://dados.astat.com.br/#/i/despesa_capital?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/215-despesa_capital_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_capital_comparar",
+  "url": "https://dados.astat.com.br/#/i/despesa_capital?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/216-despesa_capital_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_capital_tabela",
+  "url": "https://dados.astat.com.br/#/i/despesa_capital?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/217-despesa_capital_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_capital_mapa",
+  "url": "https://dados.astat.com.br/#/i/despesa_capital?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/218-despesa_capital_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "despesa_capital_mistura",
+  "url": "https://dados.astat.com.br/#/i/despesa_capital?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/219-despesa_capital_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "investimentos_padrao",
+  "url": "https://dados.astat.com.br/#/i/investimentos?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/220-investimentos_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "investimentos_linha",
+  "url": "https://dados.astat.com.br/#/i/investimentos?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/221-investimentos_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "investimentos_comparar",
+  "url": "https://dados.astat.com.br/#/i/investimentos?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/222-investimentos_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "investimentos_tabela",
+  "url": "https://dados.astat.com.br/#/i/investimentos?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/223-investimentos_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "investimentos_mapa",
+  "url": "https://dados.astat.com.br/#/i/investimentos?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/224-investimentos_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "investimentos_mistura",
+  "url": "https://dados.astat.com.br/#/i/investimentos?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/225-investimentos_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "dependencia_transf_padrao",
+  "url": "https://dados.astat.com.br/#/i/dependencia_transf?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/226-dependencia_transf_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "dependencia_transf_linha",
+  "url": "https://dados.astat.com.br/#/i/dependencia_transf?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/227-dependencia_transf_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "dependencia_transf_comparar",
+  "url": "https://dados.astat.com.br/#/i/dependencia_transf?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/228-dependencia_transf_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "dependencia_transf_tabela",
+  "url": "https://dados.astat.com.br/#/i/dependencia_transf?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/229-dependencia_transf_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "dependencia_transf_mapa",
+  "url": "https://dados.astat.com.br/#/i/dependencia_transf?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/230-dependencia_transf_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "dependencia_transf_mistura",
+  "url": "https://dados.astat.com.br/#/i/dependencia_transf?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/231-dependencia_transf_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_pct_padrao",
+  "url": "https://dados.astat.com.br/#/i/pessoal_pct?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/232-pessoal_pct_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_pct_linha",
+  "url": "https://dados.astat.com.br/#/i/pessoal_pct?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/233-pessoal_pct_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_pct_comparar",
+  "url": "https://dados.astat.com.br/#/i/pessoal_pct?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/234-pessoal_pct_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_pct_tabela",
+  "url": "https://dados.astat.com.br/#/i/pessoal_pct?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/235-pessoal_pct_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_pct_mapa",
+  "url": "https://dados.astat.com.br/#/i/pessoal_pct?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/236-pessoal_pct_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_pct_mistura",
+  "url": "https://dados.astat.com.br/#/i/pessoal_pct?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/237-pessoal_pct_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_propria_pc_padrao",
+  "url": "https://dados.astat.com.br/#/i/receita_propria_pc?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/238-receita_propria_pc_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_propria_pc_linha",
+  "url": "https://dados.astat.com.br/#/i/receita_propria_pc?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/239-receita_propria_pc_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_propria_pc_comparar",
+  "url": "https://dados.astat.com.br/#/i/receita_propria_pc?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/240-receita_propria_pc_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_propria_pc_tabela",
+  "url": "https://dados.astat.com.br/#/i/receita_propria_pc?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/241-receita_propria_pc_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_propria_pc_mapa",
+  "url": "https://dados.astat.com.br/#/i/receita_propria_pc?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/242-receita_propria_pc_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "receita_propria_pc_mistura",
+  "url": "https://dados.astat.com.br/#/i/receita_propria_pc?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/243-receita_propria_pc_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_pc_padrao",
+  "url": "https://dados.astat.com.br/#/i/pessoal_pc?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/244-pessoal_pc_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_pc_linha",
+  "url": "https://dados.astat.com.br/#/i/pessoal_pc?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/245-pessoal_pc_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_pc_comparar",
+  "url": "https://dados.astat.com.br/#/i/pessoal_pc?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/246-pessoal_pc_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_pc_tabela",
+  "url": "https://dados.astat.com.br/#/i/pessoal_pc?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/247-pessoal_pc_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_pc_mapa",
+  "url": "https://dados.astat.com.br/#/i/pessoal_pc?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/248-pessoal_pc_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "pessoal_pc_mistura",
+  "url": "https://dados.astat.com.br/#/i/pessoal_pc?t=35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/249-pessoal_pc_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_familias_padrao",
+  "url": "https://dados.astat.com.br/#/i/bf_familias?t=1",
+  "arq": "saida/250-bf_familias_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_familias_comparar",
+  "url": "https://dados.astat.com.br/#/i/bf_familias?t=1&v=comparar",
+  "arq": "saida/251-bf_familias_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_familias_tabela",
+  "url": "https://dados.astat.com.br/#/i/bf_familias?t=1&v=tabela",
+  "arq": "saida/252-bf_familias_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_familias_mapa",
+  "url": "https://dados.astat.com.br/#/i/bf_familias?t=1&v=mapa",
+  "arq": "saida/253-bf_familias_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_familias_mistura",
+  "url": "https://dados.astat.com.br/#/i/bf_familias?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/254-bf_familias_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_valor_padrao",
+  "url": "https://dados.astat.com.br/#/i/bf_valor?t=1",
+  "arq": "saida/255-bf_valor_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_valor_comparar",
+  "url": "https://dados.astat.com.br/#/i/bf_valor?t=1&v=comparar",
+  "arq": "saida/256-bf_valor_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_valor_tabela",
+  "url": "https://dados.astat.com.br/#/i/bf_valor?t=1&v=tabela",
+  "arq": "saida/257-bf_valor_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_valor_mapa",
+  "url": "https://dados.astat.com.br/#/i/bf_valor?t=1&v=mapa",
+  "arq": "saida/258-bf_valor_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_valor_mistura",
+  "url": "https://dados.astat.com.br/#/i/bf_valor?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/259-bf_valor_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_valor_medio_padrao",
+  "url": "https://dados.astat.com.br/#/i/bf_valor_medio?t=1",
+  "arq": "saida/260-bf_valor_medio_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_valor_medio_comparar",
+  "url": "https://dados.astat.com.br/#/i/bf_valor_medio?t=1&v=comparar",
+  "arq": "saida/261-bf_valor_medio_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_valor_medio_tabela",
+  "url": "https://dados.astat.com.br/#/i/bf_valor_medio?t=1&v=tabela",
+  "arq": "saida/262-bf_valor_medio_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_valor_medio_mapa",
+  "url": "https://dados.astat.com.br/#/i/bf_valor_medio?t=1&v=mapa",
+  "arq": "saida/263-bf_valor_medio_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "bf_valor_medio_mistura",
+  "url": "https://dados.astat.com.br/#/i/bf_valor_medio?t=1%2C35%2C3550308%2C3304557%2C2304400",
+  "arq": "saida/264-bf_valor_medio_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "idx001_posicao_padrao",
+  "url": "https://dados.astat.com.br/#/i/idx001_posicao?t=1100205%2C1200401%2C1302603%2C1400100%2C1501402%2C1600303%2C1721000%2C2111300%2C2211001%2C2304400%2C2408102%2C2507507%2C2607901%2C2611606%2C2704302%2C2800308%2C2910800%2C2927408%2C3106200%2C3118601%2C3136702%2C3170206%2C3205002%2C3205309%2C3301702%2C3303500%2C3304557%2C3304904%2C3509502%2C3518800%2C3534401%2C3543402%2C3547809%2C3548708%2C3549904%2C3550308%2C3552205%2C4106902%2C4113700%2C4205407%2C4209102%2C4314902%2C5002704%2C5103403%2C5201405%2C5208707%2C5300108&v=comparar",
+  "arq": "saida/265-idx001_posicao_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "idx001_posicao_tabela",
+  "url": "https://dados.astat.com.br/#/i/idx001_posicao?t=1100205%2C1200401%2C1302603%2C1400100%2C1501402%2C1600303%2C1721000%2C2111300%2C2211001%2C2304400%2C2408102%2C2507507%2C2607901%2C2611606%2C2704302%2C2800308%2C2910800%2C2927408%2C3106200%2C3118601%2C3136702%2C3170206%2C3205002%2C3205309%2C3301702%2C3303500%2C3304557%2C3304904%2C3509502%2C3518800%2C3534401%2C3543402%2C3547809%2C3548708%2C3549904%2C3550308%2C3552205%2C4106902%2C4113700%2C4205407%2C4209102%2C4314902%2C5002704%2C5103403%2C5201405%2C5208707%2C5300108&v=tabela",
+  "arq": "saida/266-idx001_posicao_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "idx001_posicao_mistura",
+  "url": "https://dados.astat.com.br/#/i/idx001_posicao?t=3550308%2C3304557%2C2304400",
+  "arq": "saida/267-idx001_posicao_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "idx001_posicao_recorte2",
+  "url": "https://dados.astat.com.br/#/i/idx001_posicao?t=3550308%2C3304557%2C2304400&v=comparar&r_idx001_posicao=Dimens%C3%A3o+ambiente",
+  "arq": "saida/268-idx001_posicao_recorte2.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "idx001_pontos_padrao",
+  "url": "https://dados.astat.com.br/#/i/idx001_pontos?t=1100205%2C1200401%2C1302603%2C1400100%2C1501402%2C1600303%2C1721000%2C2111300%2C2211001%2C2304400%2C2408102%2C2507507%2C2607901%2C2611606%2C2704302%2C2800308%2C2910800%2C2927408%2C3106200%2C3118601%2C3136702%2C3170206%2C3205002%2C3205309%2C3301702%2C3303500%2C3304557%2C3304904%2C3509502%2C3518800%2C3534401%2C3543402%2C3547809%2C3548708%2C3549904%2C3550308%2C3552205%2C4106902%2C4113700%2C4205407%2C4209102%2C4314902%2C5002704%2C5103403%2C5201405%2C5208707%2C5300108&v=comparar",
+  "arq": "saida/269-idx001_pontos_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "idx001_pontos_tabela",
+  "url": "https://dados.astat.com.br/#/i/idx001_pontos?t=1100205%2C1200401%2C1302603%2C1400100%2C1501402%2C1600303%2C1721000%2C2111300%2C2211001%2C2304400%2C2408102%2C2507507%2C2607901%2C2611606%2C2704302%2C2800308%2C2910800%2C2927408%2C3106200%2C3118601%2C3136702%2C3170206%2C3205002%2C3205309%2C3301702%2C3303500%2C3304557%2C3304904%2C3509502%2C3518800%2C3534401%2C3543402%2C3547809%2C3548708%2C3549904%2C3550308%2C3552205%2C4106902%2C4113700%2C4205407%2C4209102%2C4314902%2C5002704%2C5103403%2C5201405%2C5208707%2C5300108&v=tabela",
+  "arq": "saida/270-idx001_pontos_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "idx001_pontos_mistura",
+  "url": "https://dados.astat.com.br/#/i/idx001_pontos?t=3550308%2C3304557%2C2304400",
+  "arq": "saida/271-idx001_pontos_mistura.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "idx001_pontos_recorte2",
+  "url": "https://dados.astat.com.br/#/i/idx001_pontos?t=3550308%2C3304557%2C2304400&v=comparar&r_idx001_pontos=Dimens%C3%A3o+ambiente",
+  "arq": "saida/272-idx001_pontos_recorte2.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "ind001_participacao_padrao",
+  "url": "https://dados.astat.com.br/#/i/ind001_participacao?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/273-ind001_participacao_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "ind001_participacao_linha",
+  "url": "https://dados.astat.com.br/#/i/ind001_participacao?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17",
+  "arq": "saida/274-ind001_participacao_linha.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "ind001_participacao_comparar",
+  "url": "https://dados.astat.com.br/#/i/ind001_participacao?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/275-ind001_participacao_comparar.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "ind001_participacao_tabela",
+  "url": "https://dados.astat.com.br/#/i/ind001_participacao?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/276-ind001_participacao_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "ind001_participacao_mapa",
+  "url": "https://dados.astat.com.br/#/i/ind001_participacao?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/277-ind001_participacao_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "ind001_peso_padrao",
+  "url": "https://dados.astat.com.br/#/i/ind001_peso?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=comparar",
+  "arq": "saida/278-ind001_peso_padrao.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "ind001_peso_tabela",
+  "url": "https://dados.astat.com.br/#/i/ind001_peso?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=tabela",
+  "arq": "saida/279-ind001_peso_tabela.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "ind001_peso_mapa",
+  "url": "https://dados.astat.com.br/#/i/ind001_peso?t=12%2C27%2C16%2C13%2C29%2C23%2C53%2C32%2C52%2C21%2C51%2C50%2C31%2C15%2C25%2C41%2C26%2C22%2C33%2C24%2C43%2C11%2C14%2C42%2C35%2C28%2C17&v=mapa",
+  "arq": "saida/280-ind001_peso_mapa.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "cel_lista",
+  "url": "https://dados.astat.com.br/#/?x=1797211755982",
+  "arq": "saida/281-cel_lista.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "cel_pop",
+  "url": "https://dados.astat.com.br/#/i/pop?t=1%2C35%2C3550308",
+  "arq": "saida/282-cel_pop.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "cel_idx",
+  "url": "https://dados.astat.com.br/#/i/idx001_posicao?t=1100205%2C1200401%2C1302603%2C1400100%2C1501402%2C1600303%2C1721000%2C2111300%2C2211001%2C2304400%2C2408102%2C2507507%2C2607901%2C2611606%2C2704302%2C2800308%2C2910800%2C2927408%2C3106200%2C3118601%2C3136702%2C3170206%2C3205002%2C3205309%2C3301702%2C3303500%2C3304557%2C3304904%2C3509502%2C3518800%2C3534401%2C3543402%2C3547809%2C3548708%2C3549904%2C3550308%2C3552205%2C4106902%2C4113700%2C4205407%2C4209102%2C4314902%2C5002704%2C5103403%2C5201405%2C5208707%2C5300108&v=comparar",
+  "arq": "saida/283-cel_idx.jpg",
+  "problemas": []
+ },
+ {
+  "nome": "cel_mapa",
+  "url": "https://dados.astat.com.br/#/i/pib_pc?t=35&v=mapa",
+  "arq": "saida/284-cel_mapa.jpg",
+  "problemas": []
+ }
+]
