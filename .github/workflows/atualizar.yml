@@ -46,7 +46,10 @@ jobs:
         name: Versão dos arquivos (evita cache velho no navegador)
         run: |
           v=${GITHUB_SHA::8}-$(date +%s)
-          sed -i "s|href=\"estilo.css\"|href=\"estilo.css?v=$v\"|; s|src=\"app.js\"|src=\"app.js?v=$v\"|" site/index.html
+          sed -i "s|href=\"/estilo.css\"|href=\"/estilo.css?v=$v\"|; s|src=\"/app.js\"|src=\"/app.js?v=$v\"|" site/index.html
+      - if: ${{ !inputs.series }}
+        name: Páginas por indicador, sitemap e robots.txt (para o Google)
+        run: python pipeline/paginas.py
       - if: ${{ !inputs.series }}
         uses: actions/upload-pages-artifact@v3
         with: { path: site }

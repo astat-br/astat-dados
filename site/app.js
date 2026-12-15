@@ -1,7 +1,7 @@
 /* Base de dados Astat · aplicação (sem dependências; JSZip só é carregado ao baixar vários temas) */
 (() => {
 'use strict';
-const D = 'dados/';
+const D = '/dados/';
 const TEMAS = {
   populacao: { nome: 'População', cor: '#1C3AA9' },
   economia: { nome: 'Economia e PIB', cor: '#0B4D35' },
@@ -80,7 +80,8 @@ async function iniciar() {
   window.addEventListener('hashchange', rota); rota();
 }
 function rota() {
-  const h = location.hash.replace(/^#\/?/, ''); const [cam, qs] = h.split('?'); const parts = cam.split('/');
+  const pg = location.pathname.match(/^\/i\/([^/]+)\/?$/);
+  const h = location.hash ? location.hash.replace(/^#\/?/, '') : pg ? 'i/' + decodeURIComponent(pg[1]) : ''; const [cam, qs] = h.split('?'); const parts = cam.split('/');
   const q = Object.fromEntries(new URLSearchParams(qs || ''));
   window.scrollTo(0, 0); fecharBusca();
   const r = ({ i: () => indPg(parts[1] || '', q), baixar: baixarPg, metodo: metodoPg, tema: () => listaPg({ tema: parts[1] }) })[parts[0]] || (() => listaPg(q));
@@ -536,7 +537,7 @@ function svgMapa(r, j, un, ordem) {
 let FONTES = null;
 async function fontesCSS() {
   if (FONTES) return FONTES;
-  const ld = async (f) => { const u = new Uint8Array(await (await fetch('fonts/' + f)).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const ld = async (f) => { const u = new Uint8Array(await (await fetch('/fonts/' + f)).arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
   const [a, b, c] = await Promise.all(['SchibstedGrotesk.ttf', 'SpaceMono-Regular.ttf', 'SpaceMono-Bold.ttf'].map(ld));
   return FONTES = `@font-face{font-family:'Schibsted Grotesk';font-weight:100 900;src:url(data:font/ttf;base64,${a})}@font-face{font-family:'Space Mono';font-weight:400;src:url(data:font/ttf;base64,${b})}@font-face{font-family:'Space Mono';font-weight:700;src:url(data:font/ttf;base64,${c})}`;
 }
