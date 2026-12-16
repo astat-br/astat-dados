@@ -19,6 +19,7 @@ def pagina(i):
     s = modelo
     s = re.sub(r'<title>.*?</title>', f'<title>{e(tit)}</title>', s, count=1, flags=re.S)
     s = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{e(desc)}">', s, count=1)
+    s = s.replace('<link rel="canonical" href="https://dados.astat.com.br/">\n', '')
     s = s.replace('</head>', f'<link rel="canonical" href="{url}">\n<meta property="og:title" content="{e(tit)}">\n<meta property="og:description" content="{e(desc)}">\n<meta property="og:url" content="{url}">\n</head>', 1)
     resumo = (f'<div class="wrap sec" id="pre"><p class="mut">{e(i["tema_nome"])}</p><h1>{e(i["nome"])}</h1>'
               f'<p>{e(i.get("unidade", ""))} · {e(i.get("periodicidade", ""))} · {e(tempo)} · {e(niv)}</p>'
